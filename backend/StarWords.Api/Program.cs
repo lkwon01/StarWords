@@ -84,4 +84,55 @@ app.MapGet("/api/words", async (IConfiguration config) =>
     return Results.Ok(words);
 });
 
+app.MapPost("/api/auth/login", async (LoginRequest request, IConfiguration config) =>
+{
+    if (string.IsNullOrWhiteSpace(request.Username))
+    {
+        return Results.BadRequest(new
+        {
+            success = false,
+            message = "Username is required."
+        });
+    }
+
+    var connectionString = config.GetConnectionString("StarWordsDb");
+
+    await using var connection = new SqlConnection(connectionString);
+    await connection.OpenAsync();
+
+    var command = new SqlCommand(
+        """
+        SELECT StudentId, Username, Email
+        FROM dbo.Students
+        WHERE Username = @Username;
+        """,
+        connection
+    );
+
+    command.Parameters.AddWithValue("@Username", request.Username);
+
+    await using var reader = await command.ExecuteReaderAsync();
+
+    if (!await reader.ReadAsync())
+    {
+        return Results.NotFound(new
+        {
+            success = false,
+            message = "Student not found."
+        });
+    }
+
+    var studentId = reader.GetInt32(0);
+    var username = reader.GetString(1);
+    var email = reader.IsDBNull(2) ? "" : reader.GetString(2);
+
+    return Results.Ok(new
+    {
+        success = true,
+        studentId = studentId,
+        username = username,
+        email = email
+    });
+});
 app.Run();
+record LoginRequest(string Username);
