@@ -26,8 +26,14 @@ jobs:
         run: |
           aws s3 sync lessons/ s3://starwords.space/lessons --delete
 
+      - name: Upload homepage to S3 (PROD)
+        run: |
+          aws s3 cp frontend/index.html s3://starwords.space/index.html \
+            --content-type "text/html"
+
       - name: Invalidate CloudFront (PROD)
         run: |
           aws cloudfront create-invalidation \
             --distribution-id E32I4RC42RAJL8 \
             --paths "/*"
+      
