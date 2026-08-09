@@ -1,4 +1,7 @@
-import { UserManager, WebStorageStateStore } from "oidc-client-ts";
+import {
+  UserManager,
+  WebStorageStateStore
+} from "https://cdn.jsdelivr.net/npm/oidc-client-ts@3.3.0/+esm";
 
 const cognitoAuthConfig = {
   authority:
