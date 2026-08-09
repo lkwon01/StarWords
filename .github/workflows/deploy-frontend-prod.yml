@@ -22,23 +22,16 @@ jobs:
           aws-region: us-east-1
           role-session-name: starwords-prod-deploy
 
-      - name: Sync lessons to S3 (PROD)
-        run: |
-          aws s3 sync frontend/lessons/ s3://starwords.space/lessons --delete
-
       - name: Upload homepage to S3 (PROD)
         run: |
           aws s3 cp frontend/index.html s3://starwords.space/index.html \
             --content-type "text/html"
-
-      - name: Upload homepage to S3 (PROD)
+      - name: Upload authentication JavaScript to S3 (PROD)
         run: |
-          aws s3 cp frontend/index.html s3://starwords.space/index.html \
-            --content-type "text/html"
-
+          aws s3 cp frontend/main.js s3://starwords.space/main.js \
+            --content-type "application/javascript"
       - name: Invalidate CloudFront (PROD)
         run: |
           aws cloudfront create-invalidation \
             --distribution-id E32I4RC42RAJL8 \
             --paths "/*"
-      

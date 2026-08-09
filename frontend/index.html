@@ -283,25 +283,32 @@ async function updateAuthenticationDisplay() {
         "Explorer";
 
       welcomeMessage.textContent = `Welcome, ${displayName}`;
-      const profileResponse = await fetch(
-  "https://z4dxftrec9.execute-api.us-east-1.amazonaws.com/users/me",
-  {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${user.access_token}`,
-      "Content-Type": "application/json"
+      try {
+  const profileResponse = await fetch(
+    "https://z4dxftrec9.execute-api.us-east-1.amazonaws.com/users/me",
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${user.access_token}`,
+        "Content-Type": "application/json"
+      }
     }
-  }
-);
+  );
 
-if (!profileResponse.ok) {
-  throw new Error(
-    `Profile API returned ${profileResponse.status}`
+  if (!profileResponse.ok) {
+    throw new Error(
+      `Profile API returned ${profileResponse.status}`
+    );
+  }
+
+  const profile = await profileResponse.json();
+  console.log("Star Words user profile:", profile);
+} catch (profileError) {
+  console.error(
+    "Could not load the Star Words user profile:",
+    profileError
   );
 }
-
-const profile = await profileResponse.json();
-console.log("Star Words user profile:", profile);
     }
   } catch (error) {
     console.error("Could not check the Cognito session:", error);
