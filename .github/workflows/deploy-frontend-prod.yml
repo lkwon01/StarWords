@@ -24,7 +24,12 @@ jobs:
 
       - name: Sync lessons to S3 (PROD)
         run: |
-          aws s3 sync lessons/ s3://starwords.space/lessons --delete
+          aws s3 sync frontend/lessons/ s3://starwords.space/lessons --delete
+
+      - name: Upload homepage to S3 (PROD)
+        run: |
+          aws s3 cp frontend/index.html s3://starwords.space/index.html \
+            --content-type "text/html"
 
       - name: Upload homepage to S3 (PROD)
         run: |
