@@ -22,9 +22,7 @@ jobs:
           aws-region: us-east-1
           role-session-name: starwords-prod-deploy
 
-      - name: Sync lessons to S3 (PROD)
-        run: |
-          aws s3 sync frontend/lessons/ s3://starwords.space/lessons --delete
+      
 
       - name: Upload homepage to S3 (PROD)
         run: |
