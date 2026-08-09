@@ -26,7 +26,10 @@ jobs:
         run: |
           aws s3 cp frontend/index.html s3://starwords.space/index.html \
             --content-type "text/html"
-
+      - name: Upload authentication JavaScript to S3 (PROD)
+        run: |
+          aws s3 cp frontend/main.js s3://starwords.space/main.js \
+            --content-type "application/javascript"
       - name: Invalidate CloudFront (PROD)
         run: |
           aws cloudfront create-invalidation \
