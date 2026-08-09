@@ -1,0 +1,17 @@
+import { defineConfig } from "vite";
+import { resolve } from "path";
+
+export default defineConfig({
+  build: {
+    rollupOptions: {
+      input: {
+        main: resolve(__dirname, "index.html"),
+        callback: resolve(__dirname, "auth/callback.html"),
+        mission: resolve(
+          __dirname,
+          "mission/mission-1/index.html"
+        )
+      }
+    }
+  }
+});
