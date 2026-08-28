@@ -525,7 +525,7 @@
     <header class="support-header">
       <div class="support-avatar" aria-hidden="true">S</div>
       <div class="support-heading">
-        <h2 id="support-title">Ask StarWords</h2>
+        <h2 id="support-title">Ask Star Words</h2>
         <p class="support-online">AI assistant · Online</p>
       </div>
       <button class="support-icon-button" id="support-close-button" type="button" aria-label="Minimize support chat">&minus;</button>
@@ -549,7 +549,7 @@
   </section>
   <button class="support-launcher" id="support-launcher" type="button" aria-controls="support-panel" aria-expanded="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>
-    <span>Ask StarWords</span>
+    <span>Ask Star Words</span>
   </button>
 </aside>
 
@@ -567,9 +567,12 @@
       </div>
       <div class="footer-column">
         <h2>Company</h2>
+
         <a href="about.html">About Star Words</a>
-        <a href="mailto:hello@starwords.ai">Contact</a>
-        <span class="footer-coming">Support · Ask STAR</span>
+
+        <a href="contact.html">Contact</a>
+
+        <a href="?support=open">Support · Ask Star Words</a>
       </div>
       <div class="footer-column">
         <h2>Legal</h2>
@@ -762,7 +765,7 @@ const supportSuggestions = document.getElementById("support-suggestions");
 function setSupportOpen(isOpen) {
   supportPanel.hidden = !isOpen;
   supportLauncher.setAttribute("aria-expanded", String(isOpen));
-  supportLauncher.querySelector("span").textContent = isOpen ? "Close" : "Ask StarWords";
+  supportLauncher.querySelector("span").textContent = isOpen ? "Close" : "Ask Star Words";
 
   if (isOpen) {
     window.setTimeout(() => supportQuestion.focus(), 0);
