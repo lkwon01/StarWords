@@ -265,6 +265,15 @@
       display: none !important;
     }
 
+    #welcome-message,
+    #sign-out-button {
+      display: none !important;
+    }
+
+    #show-login-button {
+      display: inline-block !important;
+    }
+
     [hidden] {
       display: none !important;
 }
@@ -457,27 +466,14 @@
   </style>
 </head>
 <body>
-  <nav class="site-nav" aria-label="Main navigation">
-    <a class="nav-brand" href="./">STAR WORDS</a>
-    <div class="course-search">
-      <label class="hidden" for="course-search-input">Search Korean lessons</label>
-      <input id="course-search-input" type="search" placeholder="Search lessons, topics, or missions..." autocomplete="off" aria-controls="search-results" aria-expanded="false">
-      <span class="search-icon" aria-hidden="true">⌕</span>
-      <div class="search-results" id="search-results" role="listbox" hidden></div>
-    </div>
-    <div class="nav-actions">
-      <div class="language-selector">
-        <label for="language-select" data-i18n="languageLabel">Language</label>
-        <select id="language-select">
-          <option value="en">English</option>
-          <option value="ko">한국어</option>
-        </select>
-      </div>
-      <button id="show-login-button" class="nav-auth-button">Sign in</button>
-      <span id="welcome-message" hidden></span>
-      <button id="sign-out-button" class="nav-auth-button" hidden>Sign Out</button>
-    </div>
-  </nav>
+  <!-- Interface language selector -->
+  <div class="language-selector">
+    <label for="language-select" data-i18n="languageLabel">Language</label>
+    <select id="language-select">
+      <option value="en">English</option>
+      <option value="ko">한국어</option>
+    </select>
+  </div>
 
   <!-- LOGO -->
   <header>
@@ -553,31 +549,8 @@
   </button>
 </aside>
 
-  <footer class="site-footer">
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <strong>STAR WORDS</strong>
-        <p>Learn to speak Korean through practical missions, guided practice, and personalized support.</p>
-      </div>
-      <div class="footer-column">
-        <h2>Learn</h2>
-        <a href="mission/mission-1/index.html">7-Day Korean Course</a>
-        <a href="mission/mission-2/index.html">Food &amp; Dining</a>
-        <a href="mission/mission-6/index.html">Health &amp; Help</a>
-      </div>
-      <div class="footer-column">
-        <h2>Company</h2>
-        <a href="mailto:support@starwords.ai">Contact</a>
-        <span class="footer-coming">About Star Words · Coming soon</span>
-        <span class="footer-coming">Support · Ask STAR</span>
-      </div>
-      <div class="footer-column">
-        <h2>Legal</h2>
-        <a href="privacy/privacy.html">Privacy Policy</a>
-        <span class="footer-coming">Terms of Service · Coming soon</span>
-      </div>
-    </div>
-    <div class="footer-bottom">&copy; 2026 Star Words LLC. All rights reserved.</div>
+  <footer>
+    &copy; 2025 Star Words. All rights reserved.
   </footer>
 
  <script type="module">
@@ -866,3 +839,4 @@ supportButton.addEventListener("click", async () => {
 </script>
 </body>
 </html>
+
