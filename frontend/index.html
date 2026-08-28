@@ -16,6 +16,120 @@
       min-height: 100vh;
     }
 
+    .site-nav {
+      position: relative;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: auto minmax(240px, 560px) auto;
+      align-items: center;
+      gap: 20px;
+      padding: 12px 20px;
+      border-bottom: 1px solid #242424;
+      background: rgba(5, 5, 5, 0.96);
+    }
+
+    .nav-brand {
+      color: #feda4a;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .course-search {
+      position: relative;
+    }
+
+    .course-search input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px 42px 11px 16px;
+      border: 1px solid #343434;
+      border-radius: 10px;
+      background: #151515;
+      color: white;
+      font-size: 0.95rem;
+    }
+
+    .course-search input:focus {
+      border-color: #feda4a;
+      outline: 2px solid rgba(254, 218, 74, 0.25);
+    }
+
+    .search-icon {
+      position: absolute;
+      top: 50%;
+      right: 14px;
+      color: #aaa;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .search-results {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      max-height: 360px;
+      overflow-y: auto;
+      border: 1px solid #343434;
+      border-radius: 12px;
+      background: #111;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.72);
+    }
+
+    .search-result,
+    .search-empty {
+      display: block;
+      padding: 12px 14px;
+      color: white;
+      text-decoration: none;
+      line-height: 1.35;
+    }
+
+    .search-result + .search-result {
+      border-top: 1px solid #292929;
+    }
+
+    .search-result:hover,
+    .search-result:focus-visible {
+      background: #24200e;
+      outline: none;
+    }
+
+    .search-result strong,
+    .search-result span {
+      display: block;
+    }
+
+    .search-result span {
+      margin-top: 3px;
+      color: #aaa;
+      font-size: 0.82rem;
+    }
+
+    .search-empty {
+      color: #aaa;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .nav-auth-button {
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 999px;
+      background: #feda4a;
+      color: #080808;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
     header {
       text-align: center;
       padding: 40px 10px 20px;
@@ -164,18 +278,74 @@
       display: none !important;
 }
 
-    footer {
-      text-align: center;
-      color: #888;
+    .site-footer {
+      margin-top: 34px;
+      padding: 42px max(24px, calc((100% - 1100px) / 2)) 20px;
+      border-top: 1px solid #292929;
+      background: #090909;
+      color: #a7a7a7;
       font-size: 0.9rem;
-      padding: 10px 0;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr repeat(3, 1fr);
+      gap: 36px;
+      padding-bottom: 34px;
+    }
+
+    .footer-brand strong,
+    .footer-column h2 {
+      color: white;
+    }
+
+    .footer-brand strong {
+      color: #feda4a;
+      font-size: 1.15rem;
+    }
+
+    .footer-brand p {
+      max-width: 280px;
+      line-height: 1.55;
+    }
+
+    .footer-column h2 {
+      margin: 0 0 14px;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .footer-column a {
+      display: block;
+      width: fit-content;
+      margin: 10px 0;
+      color: #a7a7a7;
+      text-decoration: none;
+    }
+
+    .footer-column a:hover,
+    .footer-column a:focus-visible {
+      color: #feda4a;
+    }
+
+    .footer-coming {
+      display: block;
+      margin: 10px 0;
+      color: #737373;
+    }
+
+    .footer-bottom {
+      padding-top: 18px;
+      border-top: 1px solid #242424;
+      text-align: center;
     }
     .language-selector {
       display: flex;
       justify-content: flex-end;
       align-items: center;
       gap: 8px;
-      padding: 16px 20px 0;
+      padding: 0;
     }
 
     .language-selector label {
@@ -227,6 +397,33 @@
     .support-send:disabled { cursor: wait; opacity: .55; }
     .support-disclaimer { margin: 0 12px 10px; color: #777a84; text-align: center; font-size: .68rem; }
     @media (max-width: 640px) {
+      .site-nav {
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+        padding: 10px 12px;
+      }
+
+      .course-search {
+        grid-column: 1 / -1;
+        grid-row: 2;
+      }
+
+      .language-selector label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+      }
+
+      .language-selector select {
+        max-width: 100px;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 28px 22px;
+      }
       header {
         padding: 24px 10px 12px;
       }
@@ -260,6 +457,11 @@
       .support-widget { right: 12px; bottom: 12px; }
       .support-panel { bottom: 64px; width: calc(100vw - 24px); height: min(560px, calc(100dvh - 92px)); border-radius: 16px; }
       .support-launcher { min-height: 50px; padding: 0 16px; }
+    }
+
+    @media (max-width: 420px) {
+      .footer-grid { grid-template-columns: 1fr; }
+      .nav-auth-button { padding: 9px 12px; }
     }
   </style>
 </head>
@@ -306,15 +508,6 @@
       "Start Mission" keeps the original guest/static path.
       "Join the Rebellion" starts the new database-backed login path.
     -->
-    <button id="show-login-button">
-  Join the Rebellion
-</button>
-
-<span id="welcome-message" class="hidden"></span>
-
-<button id="sign-out-button" class="hidden">
-  Sign Out
-</button>
   </div>
 
   <!--
@@ -371,6 +564,73 @@
 
   const signOutButton =
     document.getElementById("sign-out-button");
+
+  const courseSearchInput = document.getElementById("course-search-input");
+  const searchResults = document.getElementById("search-results");
+
+  const lessons = [
+    { title: "Day 1: Introduce Yourself", description: "Greetings and Korean introductions", keywords: "beginner name hello greeting self introduction", url: "mission/mission-1/index.html" },
+    { title: "Day 2: Street Food Supply Run", description: "Order food at a Korean night market", keywords: "food restaurant dining order street market", url: "mission/mission-2/index.html" },
+    { title: "Day 3: Hobbies and Likes", description: "Discuss hobbies and things you enjoy", keywords: "hobbies likes interests fun", url: "mission/mission-3/index.html" },
+    { title: "Day 4: Family Introduction", description: "Introduce your family in Korean", keywords: "family parents children relatives", url: "mission/mission-4/index.html" },
+    { title: "Day 5: Work and School", description: "Ask about jobs, work, and school", keywords: "work job career student school", url: "mission/mission-5/index.html" },
+    { title: "Day 6: Health and Help", description: "Say you are sick and ask for help", keywords: "health sick doctor emergency help", url: "mission/mission-6/index.html" },
+    { title: "Day 7: Invite a Friend", description: "Make plans and invite someone out", keywords: "friend invitation plans together", url: "mission/mission-7/index.html" }
+  ];
+
+  function renderSearchResults(query) {
+    const normalizedQuery = query.trim().toLowerCase();
+    searchResults.replaceChildren();
+
+    if (!normalizedQuery) {
+      searchResults.hidden = true;
+      courseSearchInput.setAttribute("aria-expanded", "false");
+      return;
+    }
+
+    const matches = lessons.filter((lesson) =>
+      `${lesson.title} ${lesson.description} ${lesson.keywords}`.toLowerCase().includes(normalizedQuery)
+    );
+
+    if (matches.length === 0) {
+      const emptyMessage = document.createElement("div");
+      emptyMessage.className = "search-empty";
+      emptyMessage.textContent = `No lessons found for “${query.trim()}”.`;
+      searchResults.appendChild(emptyMessage);
+    } else {
+      matches.forEach((lesson) => {
+        const result = document.createElement("a");
+        result.className = "search-result";
+        result.href = lesson.url;
+        result.setAttribute("role", "option");
+
+        const title = document.createElement("strong");
+        title.textContent = lesson.title;
+        const description = document.createElement("span");
+        description.textContent = lesson.description;
+        result.append(title, description);
+        searchResults.appendChild(result);
+      });
+    }
+
+    searchResults.hidden = false;
+    courseSearchInput.setAttribute("aria-expanded", "true");
+  }
+
+  courseSearchInput.addEventListener("input", (event) => renderSearchResults(event.target.value));
+  courseSearchInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      const firstResult = searchResults.querySelector(".search-result");
+      if (firstResult) {
+        event.preventDefault();
+        window.location.assign(firstResult.href);
+      }
+    }
+    if (event.key === "Escape") renderSearchResults("");
+  });
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".course-search")) renderSearchResults("");
+  });
 
 async function updateAuthenticationDisplay() {
   try {
