@@ -771,6 +771,12 @@ function setSupportOpen(isOpen) {
   }
 }
 
+const urlParams = new URLSearchParams(window.location.search);
+
+if (urlParams.get("support") === "open") {
+  setSupportOpen(true);
+}
+
 function addSupportMessage(message, sender) {
   const messageElement = document.createElement("div");
   messageElement.className = `support-message support-message--${sender}`;
