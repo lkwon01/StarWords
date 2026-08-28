@@ -161,7 +161,89 @@
       font-size: 0.9rem;
       padding: 10px 0;
     }
+    .language-selector {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 20px 0;
+    }
 
+    .language-selector label {
+      color: #feda4a;
+      font-size: 0.95rem;
+    }
+
+    .language-selector select {
+      background-color: #111;
+      color: #feda4a;
+      border: 1px solid #feda4a;
+      border-radius: 5px;
+      padding: 8px 12px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .language-selector select:focus {
+      outline: 2px solid #ffe870;
+      outline-offset: 2px;
+    }
+    .support-panel {
+      width: min(520px, 88%);
+      margin: 0 auto 32px;
+      padding: 22px;
+      border: 1px solid #feda4a;
+      border-radius: 10px;
+      background-color: rgba(0, 0, 0, 0.92);
+      box-shadow: 0 0 18px rgba(254, 218, 74, 0.25);
+    }
+
+    .support-panel h2 {
+      margin-top: 0;
+      text-align: center;
+    }
+
+    .support-panel textarea {
+      width: 100%;
+      min-height: 100px;
+      box-sizing: border-box;
+      padding: 12px;
+      border: 1px solid #feda4a;
+      border-radius: 5px;
+      background-color: #111;
+      color: white;
+      font-size: 1rem;
+      resize: vertical;
+    }
+
+    .support-panel button {
+      display: block;
+      margin: 14px auto 0;
+      background-color: #feda4a;
+      color: black;
+      border: none;
+      border-radius: 5px;
+      padding: 12px 22px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .support-panel button:hover {
+      background-color: #ffe870;
+    }
+
+    #support-answer {
+      margin-top: 18px;
+      color: white;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    #support-status {
+      margin-top: 12px;
+      text-align: center;
+      color: #ffe870;
+    }
     @media (max-width: 640px) {
       header {
         padding: 24px 10px 12px;
@@ -197,7 +279,17 @@
   </style>
 </head>
 <body>
+  <!-- Interface language selector -->
+  <div class="language-selector">
+    <label for="language-select" data-i18n="languageLabel">
+  Language
+</label>
 
+    <select id="language-select">
+      <option value="en">English</option>
+      <option value="ko">한국어</option>
+    </select>
+  </div>
   <!-- LOGO -->
   <header>
     <h1>STAR<br>WORDS</h1>
@@ -351,7 +443,73 @@ async function updateAuthenticationDisplay() {
     alert("Sign-out could not be completed.");
   }
 });
+const supportQuestion =
+  document.getElementById("support-question");
 
+const supportButton =
+  document.getElementById("support-submit-button");
+
+const supportStatus =
+  document.getElementById("support-status");
+
+const supportAnswer =
+  document.getElementById("support-answer");
+
+supportButton.addEventListener("click", async () => {
+  const question = supportQuestion.value.trim();
+
+  if (!question) {
+    supportStatus.textContent = "Please enter a question.";
+    return;
+  }
+
+  supportButton.disabled = true;
+  supportStatus.textContent = "Thinking...";
+  supportAnswer.textContent = "";
+
+  try {
+    const response = await fetch(
+      "https://3azsin0ah3.execute-api.us-east-1.amazonaws.com/starwords-support-dev",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          question: question
+        })
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(
+        `Support API returned ${response.status}`
+      );
+    }
+
+    const data = await response.json();
+
+    let result = data;
+
+    if (typeof data.body === "string") {
+      result = JSON.parse(data.body);
+    }
+
+    supportAnswer.textContent =
+      result.answer ||
+      "Sorry, I couldn't generate an answer.";
+
+    supportStatus.textContent = "";
+
+  } catch (error) {
+    console.error("Support request failed:", error);
+
+    supportStatus.textContent =
+      "Sorry, support is temporarily unavailable.";
+  } finally {
+    supportButton.disabled = false;
+  }
+});
   updateAuthenticationDisplay();
 </script>
 </body>
