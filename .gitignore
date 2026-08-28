@@ -30,3 +30,7 @@ obj/
 
 # publish output
 publish/
+
+# Node.js dependencies and Vite build output
+node_modules/
+frontend/dist/
