@@ -473,7 +473,13 @@
           <option value="ko">한국어</option>
         </select>
       </div>
-      <button id="show-login-button" class="nav-auth-button">Sign in</button>
+      <button
+        id="show-login-button"
+        class="nav-auth-button"
+        data-i18n="signIn"
+      >
+        Sign in
+      </button>
       <span id="welcome-message" hidden></span>
       <button id="sign-out-button" class="nav-auth-button" hidden>Sign Out</button>
     </div>
@@ -487,24 +493,29 @@
   <!-- STAR WARS CRAWL -->
   <div class="star-wars">
     <div class="crawl">
-      <p>🌠 <strong>Backstory</strong></p>
-      <p>
-        A long time ago, in a galaxy filled with silenced voices, the ancient language of Hangul was nearly forgotten across the stars.
-        A powerful Empire known as The Grammar Order suppressed free speech and erased cultural knowledge.
-      </p>
-      <p>
-        But a small group of rebels discovered ancient scrolls containing the secrets of Hangul.
-        You are one of them — a young Padawan of language, chosen by the Hangul Force.
-      </p>
-      <p>
-        Your mission: restore language, defeat confusion, and bring clarity to the galaxy… one Hangul word at a time.
-      </p>
+      <p data-i18n="backstoryTitle">
+  📜 <strong>Backstory</strong>
+</p>
+
+<p data-i18n="backstory1">
+  A long time ago, in a galaxy filled with silenced voices, the ancient language of Hangul was nearly forgotten across the stars.
+  A powerful Empire known as The Grammar Order suppressed free speech and erased cultural knowledge.
+</p>
+
+<p data-i18n="backstory2">
+  But a small group of rebels discovered ancient scrolls containing the secrets of Hangul.
+  You are one of them — a young Padawan of language, chosen by the Hangul Force.
+</p>
+
+<p data-i18n="missionText">
+  Your mission: restore language, defeat confusion, and bring clarity to the galaxy... one Hangul word at a time.
+</p>
     </div>
   </div>
 
   <!-- ACTION BUTTONS -->
   <div class="buttons">
-    <a class="sw-btn" href="mission/mission-1/index.html">Start Mission</a>
+    <a class="sw-btn" href="mission/mission-1/index.html"  data-i18n="startMission">Start Mission</a>
 
     <!--
       CI/CD RESEARCH CHANGE:
@@ -531,7 +542,7 @@
       <button class="support-icon-button" id="support-close-button" type="button" aria-label="Minimize support chat">&minus;</button>
     </header>
     <div class="support-messages" id="support-messages" aria-live="polite">
-      <div class="support-message support-message--bot">안녕하세요! I’m STAR. How can I help with your Korean mission?</div>
+      <div class="support-message support-message--bot">안녕하세요! I’m Star Words. How can I help with your Korean mission?</div>
       <div class="support-suggestions" id="support-suggestions">
         <button class="support-suggestion" type="button">How do I start learning Korean?</button>
         <button class="support-suggestion" type="button">Is Star Words free?</button>
@@ -549,7 +560,7 @@
   </section>
   <button class="support-launcher" id="support-launcher" type="button" aria-controls="support-panel" aria-expanded="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>
-    <span>Ask Star Words</span>
+    <span data-i18n="supportLauncher">Ask Star Words</span>
   </button>
 </aside>
 
@@ -557,27 +568,27 @@
     <div class="footer-grid">
       <div class="footer-brand">
         <strong>STAR WORDS</strong>
-        <p>Learn to speak Korean through practical missions, guided practice, and personalized support.</p>
+        <p data-i18n="footerDescription">Learn to speak Korean through practical missions, guided practice, and personalized support.</p>
       </div>
       <div class="footer-column">
-        <h2>Learn</h2>
-        <a href="mission/mission-1/index.html">7-Day Korean Course</a>
-        <a href="mission/mission-2/index.html">Food &amp; Dining</a>
-        <a href="mission/mission-6/index.html">Health &amp; Help</a>
+        <h2 data-i18n="learnTitle">LEARN</h2>
+        <a href="mission/mission-1/index.html" data-i18n="sevenDayCourse">7-Day Korean Course</a>
+        <a href="mission/mission-2/index.html"  data-i18n="foodDining">Food &amp; Dining</a>
+        <a href="mission/mission-6/index.html"  data-i18n="healthHelp">Health &amp; Help</a>
       </div>
       <div class="footer-column">
-        <h2>Company</h2>
+        <h2 data-i18n="companyTitle">COMPANY</h2>
 
-        <a href="about.html">About Star Words</a>
+        <a href="about.html" data-i18n="aboutStarWords">About Star Words</a>
 
-        <a href="contact.html">Contact</a>
+        <a href="contact.html " data-i18n="contact">Contact</a>
 
-        <a href="?support=open">Support · Ask Star Words</a>
+        <a href="?support=open" data-i18n="support">Support · Ask Star Words</a>
       </div>
       <div class="footer-column">
-        <h2>Legal</h2>
-        <a href="privacy/privacy.html">Privacy Policy</a>
-        <span class="footer-coming">Terms of Service · Coming soon</span>
+        <h2 data-i18n="legalTitle">LEGAL</h2>
+        <a href="privacy/privacy.html" data-i18n="privacy">Privacy Policy</a>
+        <span class="footer-coming" data-i18n="terms">Terms of Service · Coming soon</span>
       </div>
     </div>
     <div class="footer-bottom">&copy; 2026 Star Words LLC. All rights reserved.</div>
@@ -765,7 +776,12 @@ const supportSuggestions = document.getElementById("support-suggestions");
 function setSupportOpen(isOpen) {
   supportPanel.hidden = !isOpen;
   supportLauncher.setAttribute("aria-expanded", String(isOpen));
-  supportLauncher.querySelector("span").textContent = isOpen ? "Close" : "Ask Star Words";
+  const lang = localStorage.getItem("starwords-language") || "en";
+
+  supportLauncher.querySelector("span").textContent =
+    isOpen
+      ? translations[lang].close
+      : translations[lang].supportLauncher;
 
   if (isOpen) {
     window.setTimeout(() => supportQuestion.focus(), 0);
@@ -873,5 +889,6 @@ supportButton.addEventListener("click", async () => {
 });
   updateAuthenticationDisplay();
 </script>
+<script src="i18n.js"></script>
 </body>
 </html>
