@@ -22,14 +22,17 @@ jobs:
           aws-region: us-east-1
           role-session-name: starwords-prod-deploy
 
-      - name: Configure production API URL
+      - name: Configure production API URLs
         run: |
           sed -i 's#https://z4dxtfrec9.execute-api.us-east-1.amazonaws.com/users/me#https://1p7cxf8zv5.execute-api.us-east-1.amazonaws.com/users/me#g' frontend/index.html
+          sed -i 's#https://3azsin0ah3.execute-api.us-east-1.amazonaws.com/default/starwords-support-dev#https://8w4kq9fpu0.execute-api.us-east-1.amazonaws.com/default/starwords-support-prod#g' frontend/index.html
+
           grep -F "https://1p7cxf8zv5.execute-api.us-east-1.amazonaws.com/users/me" frontend/index.html
+          grep -F "https://8w4kq9fpu0.execute-api.us-east-1.amazonaws.com/default/starwords-support-prod" frontend/index.html
 
       - name: Sync frontend to S3 (PROD)
         run: |
-          aws s3 sync frontend/ s3://starwords.space --delete
+          aws s3 sync frontend/ s3://starwords.space
 
       - name: Invalidate CloudFront (PROD)
         run: |
