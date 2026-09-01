@@ -1,0 +1,146 @@
+const translations = {
+  en: {
+    languageLabel: "Language",
+    signIn: "Sign in",
+    signOut: "Sign Out",
+    
+    footerDescription:
+      "Learn to speak Korean through practical missions, guided practice, and personalized support.",
+  
+
+
+
+    searchPlaceholder: "Search lessons, topics, or missions...",
+
+    backstoryTitle: "📜 Backstory",
+
+    backstory1:
+      "A long time ago, in a galaxy filled with silenced voices, the ancient language of Hangul was nearly forgotten across the stars.",
+
+    backstory2:
+      "But a small group of rebels discovered ancient scrolls containing the secrets of Hangul.",
+
+    missionText:
+      "Your mission: restore language, defeat confusion, and bring clarity to the galaxy... one Hangul word at a time.",
+
+    startMission: "Start Mission",
+
+    learnTitle: "LEARN",
+    sevenDayCourse: "7-Day Korean Course",
+    foodDining: "Food & Dining",
+    healthHelp: "Health & Help",
+
+    companyTitle: "COMPANY",
+    aboutStarWords: "About Star Words",
+    contact: "Contact",
+    support: "Support · Ask Star Words",
+
+    legalTitle: "LEGAL",
+    privacy: "Privacy",
+    terms: "Terms",
+
+    supportTitle: "Ask Star Words",
+    supportOnline: "AI assistant · Online",
+    supportGreeting:
+      "안녕하세요! I’m STAR. How can I help with your Korean mission?",
+    supportPlaceholder: "Ask a question...",
+    close: "Close",
+    supportLauncher: "Ask Star Words",
+
+  },
+
+  ko: {
+    languageLabel: "언어",
+    signIn: "로그인",
+    signOut: "로그아웃",
+
+    footerDescription:
+      "실용적인 미션, 단계별 연습, 개인 맞춤 지원을 통해 한국어 말하기를 배워보세요.",
+
+
+    
+    searchPlaceholder: "레슨, 주제 또는 미션 검색...",
+
+    backstoryTitle: "📜 이야기의 시작",
+
+    backstory1:
+      "아주 오래전, 침묵된 목소리로 가득한 은하계에서 한글이라는 고대 언어는 점차 잊혀지고 있었습니다.",
+
+    backstory2:
+      "그러던 중 작은 반란군이 한글의 비밀이 담긴 고대 문서를 발견했습니다.",
+
+    missionText:
+      "당신의 미션은 언어를 되찾고, 혼란을 물리치며, 한글 한 단어씩 은하계에 다시 빛을 가져오는 것입니다.",
+
+    startMission: "미션 시작",
+
+    learnTitle: "배우기",
+    sevenDayCourse: "7일 한국어 과정",
+    foodDining: "음식과 식사",
+    healthHelp: "건강과 도움",
+
+    companyTitle: "회사",
+    aboutStarWords: "Star Words 소개",
+    contact: "문의하기",
+    support: "고객 지원 · STAR에게 질문하기",
+
+    legalTitle: "법적 정보",
+    privacy: "개인정보 처리방침",
+    terms: "이용약관",
+
+    supportTitle: "STAR에게 물어보세요",
+    supportOnline: "AI 도우미 · 온라인",
+    supportGreeting:
+      "안녕하세요! 저는 STAR입니다. 한국어 학습을 어떻게 도와드릴까요?",
+    supportPlaceholder: "질문을 입력하세요...",
+    close: "닫기",
+    supportLauncher: "STAR에게 물어보기",
+  }
+};
+
+
+function setLanguage(lang) {
+  const selected = translations[lang] ? lang : "en";
+
+  document.documentElement.lang = selected;
+
+  document.querySelectorAll("[data-i18n]").forEach((element) => {
+    const key = element.dataset.i18n;
+
+    if (translations[selected][key]) {
+      element.textContent = translations[selected][key];
+    }
+  });
+
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+    const key = element.dataset.i18nPlaceholder;
+
+    if (translations[selected][key]) {
+      element.placeholder = translations[selected][key];
+    }
+  });
+
+  const languageSelect = document.getElementById("language-select");
+
+  if (languageSelect) {
+    languageSelect.value = selected;
+  }
+
+  localStorage.setItem("starwords-language", selected);
+}
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  const languageSelect = document.getElementById("language-select");
+
+  const savedLanguage =
+    localStorage.getItem("starwords-language") || "en";
+
+  setLanguage(savedLanguage);
+
+  if (languageSelect) {
+    languageSelect.addEventListener("change", (event) => {
+      setLanguage(event.target.value);
+    });
+  }
+});
