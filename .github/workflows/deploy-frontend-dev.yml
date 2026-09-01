@@ -6,7 +6,7 @@ permissions:
 
 on:
   push:
-    branches: [ "main", "restructure-project", "about", "fix/korean-translation" ]
+    branches: [ "main", "restructure-project", "about", "fix/korean-translations" ]
     paths:
       - "frontend/**"
       - ".github/workflows/deploy-frontend-dev.yml"
