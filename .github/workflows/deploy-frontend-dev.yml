@@ -7,7 +7,7 @@ permissions:
 on:
   workflow_dispatch:
   push:
-    branches: [ "main", "restructure-project", "about" ]
+    branches: [ "main" ]
     paths:
       - "frontend/**"
       - ".github/workflows/deploy-frontend-dev.yml"

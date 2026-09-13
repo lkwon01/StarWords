@@ -461,7 +461,7 @@
     <a class="nav-brand" href="./">STAR WORDS</a>
     <div class="course-search">
       <label class="hidden" for="course-search-input">Search Korean lessons</label>
-      <input id="course-search-input" type="search" placeholder="Search lessons, topics, or missions..." autocomplete="off" aria-controls="search-results" aria-expanded="false">
+      <input id="course-search-input" type="search" placeholder="Search lessons, topics, or missions..." data-i18n-placeholder="searchPlaceholder" autocomplete="off" aria-controls="search-results" aria-expanded="false">
       <span class="search-icon" aria-hidden="true">⌕</span>
       <div class="search-results" id="search-results" role="listbox" hidden></div>
     </div>
@@ -473,9 +473,9 @@
           <option value="ko">한국어</option>
         </select>
       </div>
-      <button id="show-login-button" class="nav-auth-button">Sign in</button>
+      <button id="show-login-button" class="nav-auth-button" data-i18n="signIn">Sign in</button>
       <span id="welcome-message" hidden></span>
-      <button id="sign-out-button" class="nav-auth-button" hidden>Sign Out</button>
+      <button id="sign-out-button" class="nav-auth-button" data-i18n="signOut" hidden>Sign Out</button>
     </div>
   </nav>
 
@@ -487,16 +487,16 @@
   <!-- STAR WARS CRAWL -->
   <div class="star-wars">
     <div class="crawl">
-      <p>🌠 <strong>Backstory</strong></p>
-      <p>
+      <p>🌠 <strong data-i18n="backstoryTitle">Backstory</strong></p>
+      <p data-i18n="backstory1">
         A long time ago, in a galaxy filled with silenced voices, the ancient language of Hangul was nearly forgotten across the stars.
         A powerful Empire known as The Grammar Order suppressed free speech and erased cultural knowledge.
       </p>
-      <p>
+      <p data-i18n="backstory2">
         But a small group of rebels discovered ancient scrolls containing the secrets of Hangul.
         You are one of them — a young Padawan of language, chosen by the Hangul Force.
       </p>
-      <p>
+      <p data-i18n="missionText">
         Your mission: restore language, defeat confusion, and bring clarity to the galaxy… one Hangul word at a time.
       </p>
     </div>
@@ -504,7 +504,7 @@
 
   <!-- ACTION BUTTONS -->
   <div class="buttons">
-    <a class="sw-btn" href="mission/mission-1/index.html">Start Mission</a>
+    <a class="sw-btn" href="mission/mission-1/index.html" data-i18n="startMission">Start Mission</a>
 
     <!--
       CI/CD RESEARCH CHANGE:
@@ -525,31 +525,31 @@
     <header class="support-header">
       <div class="support-avatar" aria-hidden="true">S</div>
       <div class="support-heading">
-        <h2 id="support-title">Ask Star Words</h2>
-        <p class="support-online">AI assistant · Online</p>
+        <h2 id="support-title" data-i18n="supportTitle">Ask Star Words</h2>
+        <p class="support-online" data-i18n="supportOnline">AI assistant · Online</p>
       </div>
       <button class="support-icon-button" id="support-close-button" type="button" aria-label="Minimize support chat">&minus;</button>
     </header>
     <div class="support-messages" id="support-messages" aria-live="polite">
-      <div class="support-message support-message--bot">안녕하세요! I’m STAR. How can I help with your Korean mission?</div>
+      <div class="support-message support-message--bot" data-i18n="supportGreeting">안녕하세요! I’m STAR. How can I help with your Korean mission?</div>
       <div class="support-suggestions" id="support-suggestions">
-        <button class="support-suggestion" type="button">How do I start learning Korean?</button>
-        <button class="support-suggestion" type="button">Is Star Words free?</button>
-        <button class="support-suggestion" type="button">How does the 7-day course work?</button>
+        <button class="support-suggestion" type="button" data-i18n="supportSuggestionStart">How do I start learning Korean?</button>
+        <button class="support-suggestion" type="button" data-i18n="supportSuggestionFree">Is Star Words free?</button>
+        <button class="support-suggestion" type="button" data-i18n="supportSuggestionCourse">How does the 7-day course work?</button>
       </div>
     </div>
     <div id="support-status" role="status"></div>
     <div class="support-composer">
-      <textarea id="support-question" rows="1" maxlength="1000" placeholder="Ask a question..." aria-label="Your support question"></textarea>
+      <textarea id="support-question" rows="1" maxlength="1000" placeholder="Ask a question..." data-i18n-placeholder="supportPlaceholder" aria-label="Your support question"></textarea>
       <button class="support-send" id="support-submit-button" type="button" aria-label="Send question">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>
       </button>
     </div>
-    <p class="support-disclaimer">AI answers may make mistakes. Please verify important information.</p>
+    <p class="support-disclaimer" data-i18n="supportDisclaimer">AI answers may make mistakes. Please verify important information.</p>
   </section>
   <button class="support-launcher" id="support-launcher" type="button" aria-controls="support-panel" aria-expanded="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>
-    <span>Ask Star Words</span>
+    <span data-i18n="supportLauncher">Ask Star Words</span>
   </button>
 </aside>
 
@@ -557,30 +557,30 @@
     <div class="footer-grid">
       <div class="footer-brand">
         <strong>STAR WORDS</strong>
-        <p>Learn to speak Korean through practical missions, guided practice, and personalized support.</p>
+        <p data-i18n="footerDescription">Learn to speak Korean through practical missions, guided practice, and personalized support.</p>
       </div>
       <div class="footer-column">
-        <h2>Learn</h2>
-        <a href="mission/mission-1/index.html">7-Day Korean Course</a>
-        <a href="mission/mission-2/index.html">Food &amp; Dining</a>
-        <a href="mission/mission-6/index.html">Health &amp; Help</a>
+        <h2 data-i18n="learnTitle">Learn</h2>
+        <a href="mission/mission-1/index.html" data-i18n="sevenDayCourse">7-Day Korean Course</a>
+        <a href="mission/mission-2/index.html" data-i18n="foodDining">Food &amp; Dining</a>
+        <a href="mission/mission-6/index.html" data-i18n="healthHelp">Health &amp; Help</a>
       </div>
       <div class="footer-column">
-        <h2>Company</h2>
+        <h2 data-i18n="companyTitle">Company</h2>
 
-        <a href="about.html">About Star Words</a>
+        <a href="about.html" data-i18n="aboutStarWords">About Star Words</a>
 
-        <a href="contact.html">Contact</a>
+        <a href="contact.html" data-i18n="contact">Contact</a>
 
-        <a href="?support=open">Support · Ask Star Words</a>
+        <a href="?support=open" data-i18n="support">Support · Ask Star Words</a>
       </div>
       <div class="footer-column">
-        <h2>Legal</h2>
-        <a href="privacy/privacy.html">Privacy Policy</a>
-        <span class="footer-coming">Terms of Service · Coming soon</span>
+        <h2 data-i18n="legalTitle">Legal</h2>
+        <a href="privacy/privacy.html" data-i18n="privacy">Privacy Policy</a>
+        <span class="footer-coming" data-i18n="terms">Terms of Service · Coming soon</span>
       </div>
     </div>
-    <div class="footer-bottom">&copy; 2026 Star Words LLC. All rights reserved.</div>
+    <div class="footer-bottom" data-i18n="copyright">&copy; 2026 Star Words LLC. All rights reserved.</div>
   </footer>
 
  <script type="module">
@@ -765,7 +765,10 @@ const supportSuggestions = document.getElementById("support-suggestions");
 function setSupportOpen(isOpen) {
   supportPanel.hidden = !isOpen;
   supportLauncher.setAttribute("aria-expanded", String(isOpen));
-  supportLauncher.querySelector("span").textContent = isOpen ? "Close" : "Ask Star Words";
+  const labelKey = isOpen ? "close" : "supportLauncher";
+  const fallbackLabel = isOpen ? "Close" : "Ask Star Words";
+  supportLauncher.querySelector("span").textContent =
+    window.starWordsI18n?.translate(labelKey) || fallbackLabel;
 
   if (isOpen) {
     window.setTimeout(() => supportQuestion.focus(), 0);
@@ -796,6 +799,13 @@ function resizeSupportQuestion() {
 supportLauncher.addEventListener("click", () => setSupportOpen(supportPanel.hidden));
 supportCloseButton.addEventListener("click", () => setSupportOpen(false));
 supportQuestion.addEventListener("input", resizeSupportQuestion);
+
+document.addEventListener("starwords:languagechange", () => {
+  const labelKey = supportPanel.hidden ? "supportLauncher" : "close";
+  supportLauncher.querySelector("span").textContent =
+    window.starWordsI18n?.translate(labelKey) ||
+    (supportPanel.hidden ? "Ask Star Words" : "Close");
+});
 
 supportQuestion.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && !event.shiftKey) {
@@ -873,5 +883,6 @@ supportButton.addEventListener("click", async () => {
 });
   updateAuthenticationDisplay();
 </script>
+<script src="i18n.js"></script>
 </body>
 </html>
