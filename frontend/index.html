@@ -662,7 +662,18 @@
     if (!event.target.closest(".course-search")) renderSearchResults("");
   });
 
+const PRODUCTION_ORIGIN = "https://starwordskorean.com";
+const authenticationRunsHere =
+  window.location.origin === PRODUCTION_ORIGIN;
+
 async function updateAuthenticationDisplay() {
+  if (!authenticationRunsHere) {
+    joinButton.hidden = false;
+    welcomeMessage.hidden = true;
+    signOutButton.hidden = true;
+    return;
+  }
+
   try {
     const user = await userManager.getUser();
     const isSignedIn = user && !user.expired;
@@ -716,6 +727,11 @@ async function updateAuthenticationDisplay() {
 }
 
   joinButton.addEventListener("click", async () => {
+    if (!authenticationRunsHere) {
+      window.location.assign(`${PRODUCTION_ORIGIN}/`);
+      return;
+    }
+
     try {
       await userManager.signinRedirect();
     } catch (error) {
