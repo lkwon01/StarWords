@@ -11,6 +11,14 @@
   <script type="module">
     import { userManager } from "../main.js";
 
+    const PRODUCTION_ORIGIN = "https://starwordskorean.com";
+
+    if (window.location.origin !== PRODUCTION_ORIGIN) {
+      document.getElementById("message").textContent =
+        "Sign-in is available on the production site. Redirecting...";
+
+      window.location.replace(`${PRODUCTION_ORIGIN}/`);
+    } else {
     try {
       const user = await userManager.signinRedirectCallback();
 
@@ -55,6 +63,7 @@
         "Sign-in failed. Please try again.";
 
       alert(`Sign-in failed: ${error.message}`);
+    }
     }
   </script>
 </body>
