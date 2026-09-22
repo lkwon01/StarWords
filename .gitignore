@@ -34,3 +34,13 @@ publish/
 # Node.js dependencies and Vite build output
 node_modules/
 frontend/dist/
+
+# Personal source recording and original audio backups
+/Koreanwords.m4a
+/.audio-backups/
+
+/Koreanwords2.m4a
+
+/Koreanvoice4.m4a
+
+/Koreanvoicemovie.m4a

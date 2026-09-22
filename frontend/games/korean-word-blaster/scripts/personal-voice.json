@@ -1,0 +1,359 @@
+[
+  {
+    "id": "hyung",
+    "start": 66.046,
+    "end": 67.36,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "oppa",
+    "start": 69.244,
+    "end": 69.996,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "eonni",
+    "start": 74.594,
+    "end": 75.408,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "nuna",
+    "start": 71.364,
+    "end": 72.068,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "daegu",
+    "start": 138.633,
+    "end": 139.327,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "hello",
+    "start": 0,
+    "end": 2.371,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "me",
+    "start": 3.327,
+    "end": 3.885,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "name",
+    "start": 4.973,
+    "end": 5.682,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "usa",
+    "start": 7.265,
+    "end": 7.95,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "korea",
+    "start": 19.461,
+    "end": 20.288,
+    "source": "Koreanwords.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "came",
+    "start": 21.24,
+    "end": 22.207,
+    "source": "Koreanwords.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "belgium",
+    "start": 11.981,
+    "end": 12.874,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "tteokbokki",
+    "start": 16.599,
+    "end": 18.283,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "gimbap",
+    "start": 19.245,
+    "end": 20.053,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "ramyeon",
+    "start": 21.726,
+    "end": 22.629,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "hotteok",
+    "start": 24.688,
+    "end": 25.448,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "water",
+    "start": 27.113,
+    "end": 27.802,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "price",
+    "start": 29.114,
+    "end": 30.509,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "like",
+    "start": 43.171,
+    "end": 44.205,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "what",
+    "start": 45.918,
+    "end": 46.545,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "tennis",
+    "start": 48.398,
+    "end": 49.18,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "mom",
+    "start": 51.406,
+    "end": 52.135,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "dad",
+    "start": 54.157,
+    "end": 54.938,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "brother",
+    "start": 56.419,
+    "end": 57.547,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "sister",
+    "start": 58.793,
+    "end": 59.96,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "family",
+    "start": 61.437,
+    "end": 62.123,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "person",
+    "start": 64.136,
+    "end": 65.007,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "student",
+    "start": 78.66,
+    "end": 79.578,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "teacher",
+    "start": 81.509,
+    "end": 82.592,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "developer",
+    "start": 84.695,
+    "end": 85.751,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "job",
+    "start": 87.932,
+    "end": 88.661,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "highschool",
+    "start": 90.127,
+    "end": 92.08,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "middleschool",
+    "start": 97.003,
+    "end": 97.951,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "school",
+    "start": 94.352,
+    "end": 95.13,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "stomach",
+    "start": 100.371,
+    "end": 101.733,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "head",
+    "start": 103.858,
+    "end": 104.607,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "hurts",
+    "start": 106.676,
+    "end": 107.611,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "dizzy",
+    "start": 110.065,
+    "end": 111.319,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "helpword",
+    "start": 1.98,
+    "end": 3.86,
+    "source": "Koreanvoice4.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "hospital",
+    "start": 116.088,
+    "end": 118.304,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "seoul",
+    "start": 120.484,
+    "end": 121.316,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "busan",
+    "start": 123.239,
+    "end": 124.359,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "jeju",
+    "start": 125.788,
+    "end": 127.756,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "gyeongju",
+    "start": 129.933,
+    "end": 130.837,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "where",
+    "start": 133.138,
+    "end": 133.866,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "go",
+    "start": 135.814,
+    "end": 136.587,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "seaweed",
+    "start": 31.296,
+    "end": 32.696,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "music",
+    "start": 34.754,
+    "end": 35.905,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "game",
+    "start": 37.729,
+    "end": 38.432,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "swim",
+    "start": 39.639,
+    "end": 41.26,
+    "source": "Koreanwords2.m4a",
+    "voice": "User recording"
+  },
+  {
+    "id": "movie",
+    "start": 1.47,
+    "end": 2.44,
+    "source": "Koreanvoicemovie.m4a",
+    "voice": "User recording"
+  }
+]

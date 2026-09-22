@@ -1,0 +1,32 @@
+/*
+ * Game styles: start here, then open the file for the screen you want to change.
+ * Import order preserves the cascade: shared rules, responsive rules, then arcade.
+ * Each file uses one declaration per line so individual changes are easy to read.
+ */
+
+/* Shared colors, page layout, typography and header. */
+@import './styles/base.css';
+
+/* Home screen, shared buttons and day planets. */
+@import './styles/home.css';
+
+/* Vocabulary discovery, labels and listening controls. */
+@import './styles/learning.css';
+
+/* Flight controls, picture targets, jet and laser. */
+@import './styles/flight.css';
+
+/* Mission rewards and the cosmetic shop. */
+@import './styles/shop.css';
+
+/* Settings, dialogs, keyboard access and basic animations. */
+@import './styles/accessibility.css';
+
+/* Small-screen adjustments for the home, lessons and shop. */
+@import './styles/responsive.css';
+
+/* Five-picture sizes, visible English labels and mastery rings. */
+@import './styles/vocabulary.css';
+
+/* Moving scenery, route, boosts, staggered targets and compact flight layout. */
+@import './styles/arcade.css';

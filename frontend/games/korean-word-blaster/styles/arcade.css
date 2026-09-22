@@ -1,0 +1,493 @@
+/* Moving scenery, route, boosts, staggered targets and compact flight layout. */
+
+.arcade-route {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 23px 0;
+  color: var(--mint);
+  font-size: 12px;
+}
+
+.route-caption {
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.route-track {
+  height: 5px;
+  background: #688da33b;
+  position: relative;
+  flex: 1;
+  border-radius: 8px;
+}
+
+.route-fill {
+  display: block;
+  width: var(--route);
+  height: 100%;
+  background: var(--mint);
+  transition: width 1s;
+}
+
+.route-jet {
+  position: absolute;
+  left: var(--route);
+  top: 50%;
+  transform: translate(-50%,-50%) rotate(90deg);
+  transition: left 1s;
+  width: 30px;
+  height: 38px;
+  color: #d0f5ee;
+}
+
+.route-ship {
+  width: 100%;
+  height: 100%;
+}
+
+.route-planet {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%,#fff,var(--planet-color) 30%,#122a46);
+  box-shadow: 0 0 18px #9ae7d34a;
+}
+
+.route-distance {
+  min-width: 35px;
+}
+
+.arcade-sky {
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 0%,#163b51,#050d1b 65%);
+}
+
+.space-stream {
+  position: absolute;
+  inset: -100% 0 0;
+  pointer-events: none;
+  z-index: -1;
+  background-image: radial-gradient(circle,#d5f7ff 1px,transparent 2px),radial-gradient(circle,#75b4d4 1px,transparent 2px);
+  background-size: 97px 113px,151px 173px;
+  background-position: 20px 10px,62px 45px;
+  animation: star-travel 1.2s linear infinite;
+  animation-delay: var(--star-offset);
+}
+
+.stream-far {
+  opacity: .35;
+  animation-duration: 2.4s;
+}
+
+.stream-near {
+  opacity: .75;
+}
+
+.destination-planet {
+  position: absolute;
+  left: calc(50% - 42px);
+  top: -32px;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%,#eefbff,var(--planet-color) 30%,#142c48 75%);
+  transform: scale(calc(.65 + var(--journey)*.7));
+  box-shadow: 0 0 45px #70afda44;
+  transition: transform 1s;
+  z-index: -1;
+}
+
+.flight-lanes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-conic-gradient(from 160deg at 50% -40%,transparent 0deg 11deg,#71b6cb09 11deg 11.4deg,transparent 11.4deg 22deg);
+  z-index: -1;
+}
+
+.arcade-sky .targets {
+  transform-origin: 50% 0%;
+}
+
+.arcade-sky .player-jet {
+  left: 50%;
+  margin-left: -60px;
+  transition: left .2s ease-out,transform .12s;
+  translate: 0 calc(var(--journey)*-25px);
+}
+
+.arcade-sky .player-jet .ship-art {
+  animation: jet-cruise 2s ease-in-out infinite;
+}
+
+.boost-message {
+  position: absolute;
+  bottom: 165px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--mint);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 7px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.boosting .boost-message {
+  animation: boost-label .26s ease-out both;
+}
+
+.boosting .player-jet {
+  animation: jet-boost .26s ease-in-out both;
+}
+
+.boosting .engine-glow {
+  scale: 1.5 2.5;
+  filter: brightness(1.8);
+}
+
+.boosting .targets {
+  opacity: .2;
+  transition: opacity .5s;
+}
+
+@keyframes star-travel {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(50%);
+  }
+}
+
+@keyframes jet-cruise {
+  50% {
+    translate: 0 -5px;
+  }
+}
+
+@keyframes jet-boost {
+  0%,100% {
+    translate: 0 calc(var(--journey)*-25px);
+  }
+
+  45% {
+    translate: 0 -105px;
+    scale: .88;
+  }
+}
+
+@keyframes boost-label {
+  15%,70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-40px);
+  }
+}
+
+.paused .space-stream, .paused .player-jet, .paused .targets {
+  animation-play-state: paused !important;
+}
+
+.still .arcade-sky .targets {
+  opacity: 1;
+}
+
+.still .boost-message {
+  display: none;
+}
+
+@media (max-width:800px) {
+  .arcade-sky .player-jet {
+    margin-left: -46px;
+  }
+
+  .route-caption {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .arcade-sky .targets {
+    transform: none;
+    opacity: 1;
+  }
+
+  .boost-message {
+    display: none;
+  }
+}
+
+.arcade-sky .targets-5 {
+  display: block;
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  animation: wave-arrival .3s cubic-bezier(.2,.7,.2,1) both;
+}
+
+.arcade-sky .targets-5 .picture-target {
+  position: absolute;
+  left: calc(var(--target-x) + var(--dx));
+  top: calc(var(--target-y) + var(--dy));
+  margin: 0;
+  translate: -50% 0;
+  transition: opacity .55s,box-shadow .2s;
+}
+
+.arcade-sky [data-slot="0"] {
+  --target-x: 10%;
+  --target-y: 24px;
+}
+
+.arcade-sky [data-slot="1"] {
+  --target-x: 30%;
+  --target-y: 155px;
+}
+
+.arcade-sky [data-slot="2"] {
+  --target-x: 50%;
+  --target-y: 48px;
+}
+
+.arcade-sky [data-slot="3"] {
+  --target-x: 70%;
+  --target-y: 170px;
+}
+
+.arcade-sky [data-slot="4"] {
+  --target-x: 90%;
+  --target-y: 30px;
+}
+
+.arcade-sky.boosting .targets {
+  opacity: 0;
+  transform: translateY(35px) scale(1.04);
+  transition: opacity .22s,transform .25s;
+}
+
+@keyframes wave-arrival {
+  from {
+    opacity: 0;
+    transform: translateY(-28px) scale(.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width:800px) {
+  .flight-sky.arcade-sky:has(.targets-5) {
+    height: 680px;
+  }
+
+  .arcade-sky [data-slot="0"] {
+    --target-x: 25%;
+    --target-y: 25px;
+  }
+
+  .arcade-sky [data-slot="1"] {
+    --target-x: 75%;
+    --target-y: 65px;
+  }
+
+  .arcade-sky [data-slot="2"] {
+    --target-x: 25%;
+    --target-y: 235px;
+  }
+
+  .arcade-sky [data-slot="3"] {
+    --target-x: 75%;
+    --target-y: 270px;
+  }
+
+  .arcade-sky [data-slot="4"] {
+    --target-x: 40%;
+    --target-y: 435px;
+  }
+}
+
+@media (max-width:480px) {
+  .flight-sky.arcade-sky:has(.targets-5) {
+    height: 620px;
+  }
+
+  .arcade-sky [data-slot="2"] {
+    --target-y: 195px;
+  }
+
+  .arcade-sky [data-slot="3"] {
+    --target-y: 230px;
+  }
+
+  .arcade-sky [data-slot="4"] {
+    --target-y: 370px;
+  }
+}
+
+.still .arcade-sky .targets {
+  animation: none;
+  transform: none;
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .arcade-sky .targets {
+    animation: none;
+    transform: none;
+  }
+}
+
+body:has(.flight-panel) .shell {
+  max-width: none;
+  padding: 0 14px;
+}
+
+body:has(.flight-panel) .topbar {
+  padding: 4px 0;
+  gap: 8px;
+}
+
+body:has(.flight-panel) .brand-mark {
+  font-size: 26px;
+}
+
+body:has(.flight-panel) .brand small {
+  display: none;
+}
+
+body:has(.flight-panel) .brand {
+  font-size: 10px;
+  letter-spacing: 1px;
+  gap: 6px;
+}
+
+body:has(.flight-panel) .pilot-hud {
+  gap: 6px;
+}
+
+body:has(.flight-panel) .level-badge {
+  padding: 5px 8px;
+}
+
+body:has(.flight-panel) main {
+  padding: 6px 0 8px;
+  min-height: 0;
+}
+
+.flight-panel .flight-heading {
+  gap: 8px;
+  min-height: 44px;
+}
+
+.flight-panel .flight-heading>div:first-child {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.flight-panel .flight-heading .eyebrow {
+  margin: 0;
+  font-size: 9px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.flight-panel .flight-heading h2 {
+  font-size: 18px;
+  letter-spacing: -.3px;
+}
+
+.flight-panel .flight-stats {
+  gap: 10px;
+}
+
+.flight-panel .flight-stats strong {
+  font-size: 20px;
+}
+
+.flight-panel .round-counter {
+  display: none;
+}
+
+.flight-panel .arcade-route {
+  margin: 3px 0 7px;
+  gap: 12px;
+  font-size: 10px;
+}
+
+.flight-panel .route-planet {
+  width: 16px;
+  height: 16px;
+}
+
+.flight-panel .route-jet {
+  width: 21px;
+  height: 27px;
+}
+
+.flight-panel .listening-bar {
+  padding: 4px 10px;
+  gap: 8px;
+}
+
+.flight-panel .listening-bar strong {
+  font-size: 12px;
+  margin: 0;
+}
+
+.flight-panel .listening-bar #status {
+  font-size: 10px;
+}
+
+.flight-panel .listening-bar .control, .flight-panel .flight-heading .control {
+  min-height: 44px;
+  width: 44px;
+  padding: 10px;
+}
+
+.flight-panel .flight-sky.arcade-sky:has(.targets-5) {
+  height: max(460px,calc(100svh - 225px));
+}
+
+.flight-panel .flight-controls {
+  margin-top: 5px;
+  padding: 0;
+}
+
+@media (max-width:800px) {
+  body:has(.flight-panel) .shell {
+    padding: 0 8px;
+  }
+
+  .flight-panel .flight-heading h2 {
+    font-size: 15px;
+  }
+
+  .flight-panel .flight-heading>div:first-child {
+    display: block;
+  }
+
+  .flight-panel .flight-heading .eyebrow {
+    font-size: 8px;
+  }
+
+  .flight-panel .flight-sky.arcade-sky:has(.targets-5) {
+    height: max(680px,calc(100svh - 215px));
+  }
+}
+
+@media (max-width:480px) {
+  .flight-panel .flight-sky.arcade-sky:has(.targets-5) {
+    height: max(620px,calc(100svh - 215px));
+  }
+}

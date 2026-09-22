@@ -20,6 +20,27 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Build and verify Word Blaster
+        run: |
+          npm ci
+          node --test frontend/games/korean-word-blaster/tests/game.test.js
+          npm run build
+
+      - name: Prepare development site
+        run: |
+          mkdir -p "$RUNNER_TEMP/starwords-dev-site"
+          # Keep existing static pages intact; deploy the game as compiled assets.
+          rsync -a --exclude='/dist/' --exclude='/games/korean-word-blaster/' frontend/ "$RUNNER_TEMP/starwords-dev-site/"
+          mkdir -p "$RUNNER_TEMP/starwords-dev-site/games/korean-word-blaster"
+          cp frontend/dist/games/korean-word-blaster/index.html "$RUNNER_TEMP/starwords-dev-site/games/korean-word-blaster/index.html"
+          cp -a frontend/dist/assets "$RUNNER_TEMP/starwords-dev-site/"
+
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -28,7 +49,7 @@ jobs:
 
       - name: Sync frontend to S3 (DEV)
         run: |
-          aws s3 sync frontend/ s3://starwords-dev-laura-20251226 --delete
+          aws s3 sync "$RUNNER_TEMP/starwords-dev-site/" s3://starwords-dev-laura-20251226 --delete
 
       - name: Invalidate CloudFront (DEV)
         run: |

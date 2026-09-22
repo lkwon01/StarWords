@@ -1,0 +1,515 @@
+/* Small-screen adjustments for the home, lessons and shop. */
+
+@media (max-width:1000px) {
+  .shell {
+    padding: 0 28px;
+  }
+
+  .hero-ship>.ship-art {
+    width: 240px;
+  }
+
+  .orbit-ring {
+    width: 280px;
+    height: 280px;
+  }
+
+  .mission-path {
+    grid-template-columns: repeat(3,1fr);
+  }
+
+  .home-hero {
+    min-height: 400px;
+  }
+
+  .shop-grid {
+    grid-template-columns: repeat(2,1fr);
+  }
+
+  .shop-layout {
+    align-items: start;
+  }
+
+  .shop-item {
+    min-height: 180px;
+  }
+}
+
+@media (max-width:650px) {
+  .shell {
+    padding: 0 17px;
+  }
+
+  .topbar {
+    padding: 15px 0;
+    gap: 8px;
+  }
+
+  .brand {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    gap: 8px;
+  }
+
+  .brand-mark {
+    font-size: 30px;
+  }
+
+  .brand small {
+    font-size: 6px;
+    letter-spacing: 1px;
+  }
+
+  .pilot-hud {
+    gap: 6px;
+  }
+
+  .icon-button {
+    width: 39px;
+    min-height: 44px;
+  }
+
+  .pilot-hud .coin-count {
+    font-size: 12px;
+    gap: 3px;
+  }
+
+  .coin-count .icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .level-badge {
+    font-size: 11px;
+    padding: 7px 9px;
+  }
+
+  main {
+    padding: 25px 0 30px;
+  }
+
+  .home-hero {
+    display: block;
+    min-height: 590px;
+  }
+
+  .hero-copy {
+    position: relative;
+  }
+
+  .home-hero h1 {
+    font-size: 53px;
+    letter-spacing: -2.6px;
+    max-width: 370px;
+  }
+
+  .hero-sub {
+    font-size: 14px;
+  }
+
+  .eyebrow {
+    font-size: 8px;
+    letter-spacing: 1.6px;
+  }
+
+  .hero-cta {
+    margin-top: 25px;
+    gap: 9px;
+  }
+
+  .control.launch {
+    padding: 15px 19px;
+    min-height: 62px;
+  }
+
+  .control {
+    font-size: 11px;
+    padding: 12px 14px;
+  }
+
+  .hero-ship {
+    height: 250px;
+    margin-top: -5px;
+    pointer-events: none;
+  }
+
+  .hero-ship>.ship-art {
+    width: 170px;
+  }
+
+  .orbit-ring {
+    width: 240px;
+    height: 220px;
+  }
+
+  .ship-caption {
+    bottom: 7px;
+    font-size: 7px;
+    right: 4px;
+  }
+
+  .how-it-works {
+    margin-top: 24px;
+    font-size: 11px;
+    gap: 10px;
+  }
+
+  .parent-note {
+    font-size: 10px;
+  }
+
+  .hero-copy .parent-note {
+    margin-top: 12px;
+  }
+
+  .section-heading {
+    gap: 10px;
+    margin-top: 0;
+  }
+
+  .section-heading h2 {
+    font-size: 20px;
+    max-width: 250px;
+  }
+
+  .section-heading .compact span {
+    display: none;
+  }
+
+  .mission-path {
+    gap: 8px;
+  }
+
+  .mission-card {
+    padding: 14px 5px;
+  }
+
+  .mission-card strong {
+    font-size: 10px;
+  }
+
+  .mini-planet {
+    width: 57px;
+    height: 57px;
+    margin-bottom: 10px;
+  }
+
+  .mini-planet .picture {
+    width: 43px;
+    height: 43px;
+  }
+
+  .mission-stars {
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+
+  .learning-panel, .reward-panel {
+    padding: 17px 16px;
+    border-radius: 20px;
+  }
+
+  .lesson-top .eyebrow {
+    font-size: 8px;
+    letter-spacing: 1.2px;
+  }
+
+  .learning-panel h2, .reward-panel h2 {
+    font-size: 29px;
+  }
+
+  .discovery-picture {
+    width: 175px;
+    height: 175px;
+    margin: 21px auto;
+  }
+
+  .discovery-picture .picture {
+    width: 130px;
+    height: 130px;
+  }
+
+  .lesson-actions {
+    gap: 10px;
+  }
+
+  .lesson-actions .control span {
+    display: none;
+  }
+
+  .lesson-actions .control {
+    width: 82px;
+    min-height: 65px;
+  }
+
+  .lesson-actions .icon {
+    width: 31px;
+    height: 31px;
+  }
+
+  .status {
+    font-size: 12px;
+  }
+
+  .step-dots {
+    margin-top: 5px;
+  }
+
+  .flight-heading h2 {
+    font-size: 23px;
+  }
+
+  .flight-stats {
+    gap: 13px;
+  }
+
+  .flight-stats strong {
+    font-size: 22px;
+  }
+
+  .listening-bar {
+    padding: 11px 12px;
+    gap: 10px;
+  }
+
+  .listening-bar strong {
+    font-size: 12px;
+  }
+
+  .listening-bar #status {
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .listening-bar .icon-only {
+    width: 42px;
+    min-height: 44px;
+    padding: 9px;
+  }
+
+  .listening-icon {
+    display: none;
+  }
+
+  .flight-sky {
+    height: 410px;
+  }
+
+  .picture-target {
+    width: 118px;
+    height: 118px;
+    flex-basis: 118px;
+  }
+
+  .picture-target .picture {
+    width: 80px;
+    height: 80px;
+  }
+
+  .player-jet {
+    width: 92px;
+    height: 120px;
+    left: calc(50% - 46px);
+    bottom: 8px;
+  }
+
+  .crosshair {
+    width: 46px;
+    height: 46px;
+  }
+
+  .cockpit-label {
+    left: 15px;
+    bottom: 16px;
+    font-size: 6px;
+    letter-spacing: 1px;
+  }
+
+  .flight-controls>span {
+    font-size: 9px;
+    line-height: 1.6;
+    max-width: 175px;
+  }
+
+  .fire-button {
+    min-width: 95px;
+  }
+
+  .picture-target .optional-label {
+    position: absolute;
+    top: 100%;
+    font-size: 9px;
+    background: #09202beb;
+    border-radius: 8px;
+    padding: 4px;
+    z-index: 3;
+  }
+
+  .picture-target .optional-label strong {
+    font-size: 13px;
+  }
+
+  .rewards {
+    gap: 20px;
+  }
+
+  .rewards strong, .rewards .coin-count {
+    font-size: 24px;
+  }
+
+  .rewards small {
+    font-size: 6px;
+  }
+
+  .center-actions .control {
+    gap: 7px;
+  }
+
+  .word-replay {
+    gap: 7px;
+  }
+
+  .word-replay .picture {
+    width: 42px;
+    height: 42px;
+  }
+
+  .word-replay button {
+    padding: 8px;
+  }
+
+  .word-replay .optional-label strong {
+    font-size: 13px;
+  }
+
+  .shop-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 22px;
+  }
+
+  .shop-preview {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 18px;
+    column-gap: 15px;
+  }
+
+  .preview-art {
+    height: 180px;
+    grid-row: 1/7;
+  }
+
+  .preview-art .ship-art {
+    width: 135px;
+  }
+
+  .preview-art .picture {
+    width: 115px;
+    height: 115px;
+  }
+
+  .shop-preview .eyebrow {
+    font-size: 7px;
+    margin: 0;
+  }
+
+  .shop-preview h3 {
+    font-size: 21px;
+    margin: 8px 0;
+  }
+
+  .shop-preview p {
+    font-size: 10px;
+  }
+
+  .shop-preview .parent-note {
+    margin-top: 9px;
+  }
+
+  .shop-grid {
+    grid-template-columns: repeat(3,1fr);
+    gap: 8px;
+  }
+
+  .shop-item {
+    min-height: 160px;
+    padding: 11px 5px;
+    gap: 8px;
+  }
+
+  .shop-item strong {
+    font-size: 9px;
+  }
+
+  .item-art {
+    height: 82px;
+  }
+
+  .item-art .ship-art {
+    width: 62px;
+  }
+
+  .item-art .picture {
+    width: 60px;
+    height: 60px;
+  }
+
+  .engine-item {
+    height: 65px;
+  }
+
+  .engine-preview {
+    bottom: 0;
+    width: 35px;
+    left: calc(50% - 40px);
+  }
+
+  footer {
+    font-size: 8px;
+    gap: 15px;
+  }
+
+  .grownup {
+    max-width: 210px;
+  }
+
+  .grownup p {
+    font-size: 11px;
+  }
+
+  .grownup label {
+    font-size: 11px;
+  }
+}
+
+@media (max-width:360px) {
+  .shell {
+    padding: 0 12px;
+  }
+
+  .brand small {
+    display: none;
+  }
+
+  .pilot-hud {
+    gap: 4px;
+  }
+
+  .level-badge {
+    padding: 6px;
+  }
+
+  .home-hero h1 {
+    font-size: 47px;
+  }
+
+  .shop-link {
+    padding: 12px;
+  }
+
+  .hero-ship {
+    height: 230px;
+  }
+}

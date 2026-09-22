@@ -6,6 +6,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, "index.html"),
+        wordBlaster: resolve(__dirname, "games/korean-word-blaster/index.html"),
         callback: resolve(__dirname, "auth/callback.html"),
         mission: resolve(
           __dirname,

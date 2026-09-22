@@ -1,0 +1,220 @@
+/* Mission rewards and the cosmetic shop. */
+
+.reward-panel {
+  padding-top: 35px;
+}
+
+.medal {
+  margin: 10px auto 25px;
+  width: 90px;
+  height: 90px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(#f9cc8230,#f9cc8205);
+  border: 1px solid #f9cc8270;
+  border-radius: 50%;
+}
+
+.medal .icon {
+  width: 48px;
+  height: 48px;
+  color: var(--gold);
+}
+
+.big-stars {
+  color: var(--gold);
+  font-size: 40px;
+  letter-spacing: 10px;
+}
+
+.rewards {
+  display: flex;
+  justify-content: center;
+  gap: 35px;
+  margin: 27px 0;
+}
+
+.rewards strong, .rewards .coin-count {
+  font-size: 29px;
+  font-weight: 550;
+}
+
+.rewards small {
+  display: block;
+  font-size: 7px;
+  letter-spacing: 1px;
+  color: var(--muted);
+  margin-top: 9px;
+}
+
+.xp-track {
+  max-width: 330px;
+  margin: auto;
+}
+
+.word-replay {
+  display: flex;
+  gap: 9px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.word-replay button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px;
+}
+
+.word-replay .picture {
+  width: 60px;
+  height: 60px;
+}
+
+.word-replay .icon {
+  width: 17px;
+  height: 17px;
+  margin-top: 7px;
+}
+
+.shop-layout {
+  display: grid;
+  grid-template-columns: .9fr 1.1fr;
+  gap: 30px;
+  margin: 35px 0 20px;
+}
+
+.shop-preview {
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 50% 30%,#26435699,#061420cc);
+  padding: 20px 20px 25px;
+}
+
+.preview-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 240px;
+}
+
+.preview-art .ship-art {
+  width: 185px;
+  transform: rotate(20deg);
+}
+
+.preview-art .picture {
+  width: 165px;
+  height: 165px;
+}
+
+.shop-preview .eyebrow {
+  margin: 16px 0 12px;
+}
+
+.shop-preview h3 {
+  font-size: 27px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.shop-preview p {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.buy .coin-count {
+  color: #46311d;
+}
+
+.buy.dim .coin-count {
+  color: var(--gold);
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 12px;
+}
+
+.shop-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 8px;
+  background: #0d202dd9;
+}
+
+.shop-item.selected {
+  border-color: var(--mint);
+}
+
+.shop-item strong {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.shop-item .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.item-art {
+  height: 103px;
+  display: grid;
+  place-items: center;
+}
+
+.item-art .ship-art {
+  width: 75px;
+  transform: rotate(20deg);
+}
+
+.item-art .picture {
+  width: 72px;
+  height: 72px;
+}
+
+.shop-item > span {
+  font-size: 12px;
+}
+
+.engine-item {
+  display: block;
+  width: 30px;
+  height: 77px;
+  background: linear-gradient(#fff,var(--engine-color) 30%,transparent);
+  border-radius: 50% 50% 15% 15%;
+  box-shadow: 0 -7px 15px color-mix(in srgb,var(--engine-color) 40%,transparent);
+  transform: rotate(20deg);
+}
+
+.engine-preview {
+  position: absolute;
+  width: 55px;
+  height: 90px;
+  bottom: -3px;
+  left: calc(50% - 51px);
+  background: linear-gradient(var(--engine-color),transparent);
+  filter: blur(10px);
+  transform: rotate(20deg);
+}
+
+body[data-trail="violet"] {
+  --trail: #d599ff;
+}
+
+body[data-trail="comet"] {
+  --trail: #67f1fb;
+}
+
+body[data-trail="violet"] .player-jet .jet-svg {
+  filter: drop-shadow(0 10px 10px #d599ff55);
+}
+
+body[data-trail="comet"] .player-jet .jet-svg {
+  filter: drop-shadow(0 10px 12px #67f1fb66);
+}

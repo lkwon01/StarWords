@@ -1,0 +1,36 @@
+const clips=import.meta.glob('./assets/audio/**/*.wav',{eager:true,query:'?url',import:'default'});
+export class GameAudio{
+  constructor(enabled){this.enabled=enabled;this.revision=0;this.current=null;this.context=null;}
+  unlock(){try{this.context||=new(window.AudioContext||window.webkitAudioContext)();this.context.resume().catch(()=>{});}catch{}}
+  stop(){this.revision++;if(this.current){this.current.pause();this.finish?.(false);}}
+  setEnabled(value){this.enabled=value;if(!value)this.stop();}
+  async sequence(entries){
+    this.stop();const revision=this.revision;
+    if(!this.enabled)return false;
+    for(const entry of entries){
+      if(revision!==this.revision)return false;
+      const ok=await this.clip(clips['./assets/audio/'+entry+'.wav']);
+      if(!ok||revision!==this.revision)return false;
+    }
+    return true;
+  }
+  clip(url){
+    if(!url)return Promise.resolve(false);
+    return new Promise(resolve=>{
+      const audio=new Audio(url);this.current=audio;let settled=false;
+      const done=ok=>{if(settled)return;settled=true;clearTimeout(timer);audio.pause();audio.onended=null;audio.onerror=null;if(this.current===audio){this.current=null;this.finish=null;}resolve(ok);};
+      const timer=setTimeout(()=>done(false),30000);
+      this.finish=done;audio.onended=()=>done(true);audio.onerror=()=>done(false);
+      audio.play().catch(()=>done(false));
+    });
+  }
+  effect(kind='laser'){
+    if(!this.enabled||!this.context)return;
+    const ctx=this.context,oscillator=ctx.createOscillator(),gain=ctx.createGain();
+    oscillator.connect(gain);gain.connect(ctx.destination);oscillator.type=kind==='wrong'?'triangle':kind==='laser'?'triangle':'sine';
+    oscillator.frequency.setValueAtTime(kind==='wrong'?220:kind==='laser'?1000:660,ctx.currentTime);
+    oscillator.frequency.exponentialRampToValueAtTime(kind==='wrong'?90:kind==='laser'?130:1100,ctx.currentTime+.2);
+    gain.gain.setValueAtTime(.055,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.25);
+    oscillator.start();oscillator.stop(ctx.currentTime+.26);
+  }
+}
