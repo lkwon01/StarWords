@@ -66,22 +66,32 @@ function missionCards(practice) {
   return stages.map((stage,i)=>`<button class="mission-card ${i===progress.unlocked?'current':''}" data-stage="${i}" data-practice="${practice}" ${!practice&&i>progress.unlocked?'disabled':''} aria-label="${practice?'Practice':'Day'} ${i+1}: ${stage.title}" style="--planet-color:${stage.color}"><span class="mini-planet" style="--mastery:${masteryTotal(progress.mastery[i],i)/(stage.ids.length*2)*100}%">${picture(stage.icon)}${!practice&&i>progress.unlocked?`<span class="locked">${icon('lock')}</span>`:''}</span><span class="mission-number">Day ${i+1}</span><strong>${stage.title}</strong><span class="mastery-count">${masteryTotal(progress.mastery[i],i)} / ${stage.ids.length*2} recognitions</span><span class="mission-stars" aria-label="${progress.stars[i]} of 3 stars">${'★'.repeat(progress.stars[i])}${'☆'.repeat(3-progress.stars[i])}</span></button>`).join('');
 }
 function practice(){leaveSession();view(`<section class="page-heading"><span class="eyebrow">FREE FLIGHT</span><h2>Choose your little adventure.</h2><p>Replay any mission. Earn coins at your own pace.</p></section><div class="mission-path">${missionCards(true)}</div><div class="center-actions">${button('home','home','Home')}</div><p id="status" class="status"></p>`,'practice');}
-function start(stage=progress.unlocked,practiceMode=false){
+function start(stage=progress.unlocked,practiceMode=false,waitForSound=false){
   if(!progress.sound){pendingStart=()=>start(stage,practiceMode);soundGate();return;}
   if(!stages[stage]||(!practiceMode&&stage>progress.unlocked))return;
-  audio.unlock();
+  if(!waitForSound)audio.unlock();
   const counts=practiceMode?{}:{...progress.mastery[stage]};
   session={counts,queue:roundQueue(stage,counts),stage,practice:practiceMode,teachIndex:0,index:0,phase:'teach',score:0,streak:0,correct:0,coins:0,attempts:0,hinted:false,paused:false,startLevel:levelFor(progress.xp),levelUp:false,completed:false};
-  teaching();
+  teaching(waitForSound);
 }
 function soundGate(){
   view(`<section class="solo-panel"><div class="large-symbol">${icon('speaker')}</div><h2>Sound powers this adventure.</h2><p>Tap the speaker to hear Korean and spoken directions.</p>${button('enable-sound','speaker','Turn sound on','primary large')}${button('home','home','Home')}</section>`,'sound-gate');
 }
 function label(item){return `<div class="optional-label"><span class="english-meaning" lang="en">${item.en}</span><strong lang="ko">${item.ko}</strong></div>`;}
-function teaching(){
+function teaching(waitForSound=false){
   const s=session,stage=stages[s.stage],item=items[stage.ids[s.teachIndex]];s.phase='teach';
   view(`<section class="learning-panel"><div class="lesson-top"><span class="eyebrow">${stage.title} · DISCOVER</span>${button('pause','pause','Pause','icon-only')}</div><div class="step-dots" aria-label="Sound ${s.teachIndex+1} of ${stage.ids.length}">${stage.ids.map((_,i)=>`<i class="${i<=s.teachIndex?'lit':''}"></i>`).join('')}</div><h2>Meet a new sound.</h2><button class="discovery-picture ${item.icon==='wave'?'wave':''}" data-action="teach-replay" aria-label="Hear ${item.en}">${picture(item.icon)}</button>${label(item)}<div class="sound-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="lesson-actions">${button('teach-replay','speaker','Listen again')}${button('teach-next','arrow','Next','primary large')}</div><p id="status" class="status">Listen and look. You don’t need to read.</p></section>`,'teach');
-  playTeaching();
+  if(waitForSound){
+    s.phase='awaiting-sound';
+    s.resume=playTeaching;
+    app.querySelector('[data-action="teach-next"]').disabled=true;
+    const listen=app.querySelector('[data-action="teach-replay"].control');
+    listen.innerHTML=icon('speaker')+'<span>Tap to hear</span>';
+    listen.setAttribute('aria-label','Tap to hear');
+    listen.setAttribute('title','Tap to hear');
+    listen.classList.add('primary');
+    status('Tap the picture or speaker to hear your first Korean word.');
+  }else playTeaching();
 }
 function playTeaching(){
   const s=session,item=items[stages[s.stage].ids[s.teachIndex]];
@@ -262,4 +272,4 @@ reduced.addEventListener('change',settings);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 settings();save();
 const entryMode = new URLSearchParams(window.location.search).get('mode');
-if(entryMode==='mission')start();else if(entryMode==='practice')practice();else home();
+if(entryMode==='mission')start(progress.unlocked,false,true);else if(entryMode==='practice')practice();else home();
