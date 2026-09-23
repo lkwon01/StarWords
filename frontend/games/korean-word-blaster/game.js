@@ -261,4 +261,5 @@ document.querySelector('#labels').addEventListener('change',event=>{progress.lab
 reduced.addEventListener('change',settings);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 settings();save();
-if(new URLSearchParams(window.location.search).get('mode')==='practice')practice();else home();
+const entryMode = new URLSearchParams(window.location.search).get('mode');
+if(entryMode==='mission')start();else if(entryMode==='practice')practice();else home();
