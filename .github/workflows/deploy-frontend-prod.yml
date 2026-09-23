@@ -15,6 +15,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -30,9 +36,23 @@ jobs:
           grep -F "https://1p7cxf8zv5.execute-api.us-east-1.amazonaws.com/users/me" frontend/index.html
           grep -F "https://8w4kq9fpu0.execute-api.us-east-1.amazonaws.com/default/starwords-support-prod" frontend/index.html
 
+      - name: Build and verify Word Blaster
+        run: |
+          npm ci
+          node --test frontend/games/korean-word-blaster/tests/game.test.js
+          npm run build
+
+      - name: Prepare production site
+        run: |
+          mkdir -p "$RUNNER_TEMP/starwords-prod-site"
+          rsync -a --exclude='/dist/' --exclude='/games/korean-word-blaster/' frontend/ "$RUNNER_TEMP/starwords-prod-site/"
+          mkdir -p "$RUNNER_TEMP/starwords-prod-site/games/korean-word-blaster"
+          cp frontend/dist/games/korean-word-blaster/index.html "$RUNNER_TEMP/starwords-prod-site/games/korean-word-blaster/index.html"
+          cp -a frontend/dist/assets "$RUNNER_TEMP/starwords-prod-site/"
+
       - name: Sync frontend to S3 (PROD)
         run: |
-          aws s3 sync frontend/ s3://starwords.space
+          aws s3 sync "$RUNNER_TEMP/starwords-prod-site/" s3://starwords.space
 
       - name: Invalidate CloudFront (PROD)
         run: |
