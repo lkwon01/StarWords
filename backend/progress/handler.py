@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 
 import boto3
 from botocore.exceptions import ClientError
+from boto3.dynamodb.conditions import Key
 
 MISSION_IDS = {f"mission-{n}" for n in range(1, 8)}
 TABLE_NAME = os.environ.get("PROGRESS_TABLE", "")
@@ -37,7 +38,7 @@ def handler(event, context):
     if path == "/progress" and method == "GET":
         try:
             items = _table.query(
-                KeyConditionExpression=__import__("boto3").dynamodb.conditions.Key("userId").eq(user_id)
+                KeyConditionExpression=Key("userId").eq(user_id)
             )["Items"]
             return response(200, {"completed": [
                 {"missionId": item["missionId"], "completedAt": item["completedAt"]}
