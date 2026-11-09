@@ -1,0 +1,33 @@
+name: Test learner progress
+on:
+  pull_request:
+    paths:
+      - 'backend/src/handlers/progress.py'
+      - 'backend/tests/**'
+      - 'backend/requirements-test.txt'
+      - 'frontend/mission/**'
+      - 'frontend/main.js'
+      - 'frontend/tests/**'
+      - '.github/workflows/test-learner-progress.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  progress:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: pip install -r backend/requirements-test.txt
+      - run: python -m unittest discover -s backend/tests -v
+      - run: node --test frontend/tests/progress-client.test.mjs
+      - run: python -m playwright install --with-deps chromium
+      - run: python frontend/tests/mission-progress.browser.py -v
+      - run: npm ci
+      - run: npm run build
