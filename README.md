@@ -1,17 +1,17 @@
-# StarWords Korean
+# StarWords ai
 
-StarWords Korean is a cloud-hosted Korean language learning web application designed to make beginner Korean practice more interactive, mission-based, and engaging.
+StarWords ai is a cloud-hosted Korean language learning web application designed to make beginner Korean practice more interactive, mission-based, and engaging.
 
 The project combines language learning, AI-assisted content, cloud deployment, infrastructure automation, and CI/CD practices. It is being developed as both a learning platform and a technical portfolio project focused on cloud-native application design.
 
 ## Live Site
 
-- Production: https://starwordskorean.com
-- Development: https://dev.starwordskorean.com
+- Production: https://starwords.ai
+- Development: https://dev.starwords.ai
 
 ## Project Overview
 
-StarWords Korean is designed for beginner Korean learners, heritage learners, and students who want a more engaging way to practice vocabulary, phrases, and short missions.
+StarWords ai is designed for beginner Korean learners, heritage learners, and students who want a more engaging way to practice vocabulary, phrases, and short missions.
 
 The long-term vision is to create a game-inspired Korean learning platform where users can complete missions, review vocabulary, hear Korean pronunciation, and track progress over time.
 
