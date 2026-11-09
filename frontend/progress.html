@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Mission Progress | Star Words</title>
+<style>
+body{font:16px system-ui,sans-serif;background:#090909;color:#f5f5f5;max-width:780px;margin:auto;padding:24px}
+a{color:#feda4a}h1{color:#feda4a}li{list-style:none;border:1px solid #555;border-radius:12px;margin:12px 0;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+button{background:#feda4a;color:#111;border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer}button:disabled{opacity:.6;cursor:default}
+#status{min-height:1.5em} .done{color:#8fe2ae}
+</style>
+</head>
+<body>
+<nav><a href="/">← Star Words home</a></nav>
+<h1>My Mission Progress</h1>
+<p>Complete a lesson, then return here to mark it finished. Your progress is saved to your account.</p>
+<p id="status" role="status" aria-live="polite">Checking your sign-in...</p>
+<p id="summary"></p><ul id="missions"></ul>
+<script type="module">
+import { userManager } from "./main.js";
+const missions = [
+  ["mission-1","Day 1: Introduce Yourself"],
+  ["mission-2","Day 2: Street Food Supply Run"],
+  ["mission-3","Day 3: Hobbies and Likes"],
+  ["mission-4","Day 4: Family Introduction"],
+  ["mission-5","Day 5: Work and School"],
+  ["mission-6","Day 6: Health and Help"],
+  ["mission-7","Day 7: Invite a Friend"]
+];
+// Configure after deploying backend/progress/handler.py behind a JWT-protected HTTP API.
+// Example: window.STARWORDS_PROGRESS_API = "https://<api-id>.execute-api.us-east-1.amazonaws.com";
+const API_BASE = window.STARWORDS_PROGRESS_API || "";
+const status = document.getElementById("status");
+const summary = document.getElementById("summary");
+const list = document.getElementById("missions");
+let user;
+let completed = new Set();
+async function api(path, method="GET") {
+  const res = await fetch(API_BASE + path, {
+    method,
+    headers: { Authorization: "Bearer " + user.access_token },
+    cache: "no-store"
+  });
+  if (!res.ok) throw new Error("Progress service returned " + res.status);
+  return res.json();
+}
+function render() {
+  list.replaceChildren();
+  summary.textContent = completed.size + " of " + missions.length + " missions completed";
+  for (const [id, title] of missions) {
+    const item = document.createElement("li");
+    const label = document.createElement("span");
+    const link = document.createElement("a");
+    link.href = "/mission/" + id + "/index.html";
+    link.textContent = title;
+    label.append(link);
+    const button = document.createElement("button");
+    const done = completed.has(id);
+    button.textContent = done ? "✓ Completed" : "Mark complete";
+    button.disabled = done;
+    if (done) button.className = "done";
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      status.textContent = "Saving...";
+      try {
+        await api("/progress/" + id, "PUT");
+        completed.add(id);
+        status.textContent = "Mission saved!";
+        render();
+      } catch (error) {
+        button.disabled = false;
+        status.textContent = "Could not save progress. Please try again.";
+        console.error(error);
+      }
+    });
+    item.append(label, button);
+    list.append(item);
+  }
+}
+try {
+  user = await userManager.getUser();
+  if (!user || user.expired || !user.access_token) {
+    status.textContent = "Please sign in on the home page to track progress.";
+  } else if (!API_BASE) {
+    status.textContent = "Progress service is not configured yet.";
+  } else {
+    const data = await api("/progress");
+    completed = new Set((data.completed || []).map(item => item.missionId)
+      .filter(id => missions.some(mission => mission[0] === id)));
+    status.textContent = "Your saved progress is ready.";
+    render();
+  }
+} catch (error) {
+  status.textContent = "Unable to load progress. Please try again.";
+  console.error(error);
+}
+</script>
+</body>
+</html>
