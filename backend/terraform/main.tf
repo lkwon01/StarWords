@@ -88,11 +88,9 @@ resource "aws_apigatewayv2_api" "starwords_api" {
   protocol_type = "HTTP"
 
   cors_configuration {
-    allow_origins = [
-      "https://starwords-dev-laura-20251226.s3.us-east-1.amazonaws.com"
-    ]
+    allow_origins = var.progress_allowed_origins
     allow_methods = ["GET", "POST", "OPTIONS"]
-    allow_headers = ["content-type"]
+    allow_headers = ["content-type", "authorization"]
     max_age       = 300
   }
 }
@@ -121,10 +119,33 @@ resource "aws_apigatewayv2_route" "health_get" {
 }
 
 
+resource "aws_apigatewayv2_authorizer" "progress_jwt" {
+  api_id           = aws_apigatewayv2_api.starwords_api.id
+  authorizer_type  = "JWT"
+  identity_sources = ["$request.header.Authorization"]
+  name             = "progress-cognito"
+  jwt_configuration {
+    audience = [var.progress_cognito_client_id]
+    issuer   = var.progress_cognito_issuer
+  }
+}
+
+resource "aws_apigatewayv2_route" "progress_get" {
+  api_id               = aws_apigatewayv2_api.starwords_api.id
+  route_key            = "GET /progress"
+  target               = "integrations/${aws_apigatewayv2_integration.progress_lambda.id}"
+  authorization_type   = "JWT"
+  authorizer_id        = aws_apigatewayv2_authorizer.progress_jwt.id
+  authorization_scopes = ["openid"]
+}
+
 resource "aws_apigatewayv2_route" "progress_post" {
-  api_id    = aws_apigatewayv2_api.starwords_api.id
-  route_key = "POST /progress"
-  target    = "integrations/${aws_apigatewayv2_integration.progress_lambda.id}"
+  api_id               = aws_apigatewayv2_api.starwords_api.id
+  route_key            = "POST /progress"
+  target               = "integrations/${aws_apigatewayv2_integration.progress_lambda.id}"
+  authorization_type   = "JWT"
+  authorizer_id        = aws_apigatewayv2_authorizer.progress_jwt.id
+  authorization_scopes = ["openid"]
 }
 
 resource "aws_apigatewayv2_stage" "default" {
@@ -191,4 +212,5 @@ resource "aws_iam_role_policy" "lambda_dynamodb_policy" {
     ]
   })
 }
+
 

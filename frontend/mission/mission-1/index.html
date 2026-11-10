@@ -1198,6 +1198,14 @@
       </article>
 
     </section>
+  <section class="main-panel" aria-labelledby="accountProgressTitle" style="padding: 20px;">
+    <h2 id="accountProgressTitle">My account progress</h2>
+    <p id="accountProgressStatus" role="status" aria-live="polite">Connecting account progress… If this message remains, reload the page to retry.</p>
+    <p>Browser practice stays on this device. Saving to your account keeps Mission 1 completion when you sign in again. Replaying does not erase account completion.</p>
+    <a href="/" style="color: var(--accent);">Home / Sign in</a>
+    <button id="retryAccountProgress" type="button">Reload account progress</button>
+    <button id="saveAccountProgress" type="button" disabled>Save to my account</button>
+  </section>
   </main>
 
   <div class="celebration-overlay" id="celebrationOverlay" aria-hidden="true">
@@ -1312,7 +1320,10 @@
 
     // Saves the current state after each significant mission update.
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (error) {
+        if (saveStatus) saveStatus.textContent = "Browser storage is unavailable. Keep this page open to continue.";
+        return;
+      }
       if (saveStatus) {
         saveStatus.innerHTML = "<strong>Local save online.</strong> Day 1 progress has been stored in this browser.";
       }
@@ -1605,6 +1616,7 @@
       saveState();
       renderHud();
       renderMissionState();
+      window.dispatchEvent(new Event("starwords:mission1-complete"));
     }
 
     // Restores the page to a clean Day 1 state for replay testing.
@@ -1616,6 +1628,7 @@
       renderHud();
       renderMissionState();
       playBriefing();
+      window.dispatchEvent(new Event("starwords:mission1-reset"));
     }
 
     startMissionBtn.addEventListener("click", () => {
@@ -1660,10 +1673,23 @@
     reportBtn.addEventListener("click", completeMission);
     resetBtn.addEventListener("click", resetMission);
 
+    window.starWordsMission1 = {
+      isComplete: () => state.missionCompleted,
+      restoreCompletion() {
+        Object.assign(state, { missionStarted: true, introGenerated: true,
+          missionCompleted: true, nextMissionUnlocked: true, xp: 100, level: 2, day: 1 });
+        briefingFinished = true;
+        renderHud();
+        renderMissionState();
+      }
+    };
+
     renderGrammarHelp();
     renderHud();
     renderMissionState();
     playBriefing();
   </script>
+  <script type="module" src="../shared/mission-progress.js"></script>
 </body>
 </html>
+
