@@ -2,49 +2,53 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>My Mission Progress | StarWords</title>
+<title>My Learning Quest | StarWords</title>
 <style>
-:root{font-family:Arial,sans-serif;color:#feda4a;background:#080808}*{box-sizing:border-box}body{margin:0;min-height:100vh}main{max-width:900px;margin:auto;padding:36px 20px}a{color:#feda4a}.muted{color:#bbb}.summary{background:#171717;border:1px solid #45402c;border-radius:16px;padding:24px;margin:24px 0}.meter{height:14px;border-radius:10px;background:#353535;overflow:hidden}.fill{height:100%;width:0;background:#feda4a;transition:width .2s}.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.mission{border:1px solid #353535;border-radius:14px;background:#151515;padding:18px}.mission h2{font-size:1.12rem;margin:0 0 8px}button{background:#feda4a;color:#111;border:0;border-radius:9px;padding:11px 14px;font-weight:bold;cursor:pointer}button[aria-pressed=true]{background:#2d5139;color:#fff}button:focus-visible{outline:3px solid white;outline-offset:3px}.note{margin-top:28px;font-size:.9rem}
-</style></head>
+:root{font-family:system-ui,Arial,sans-serif;color:#fff4bc;background:#090c17}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#202449,#090c17 70%)}main{max-width:1020px;margin:auto;padding:28px 18px 60px}a{color:#ffe079}h1{font-size:clamp(2rem,5vw,3.3rem);margin:14px 0 6px}h2{margin:0}p{line-height:1.5}.muted{color:#c8c9dd}.eyebrow{letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:#f7c85c;font-size:.8rem}.hero{padding:24px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat,.panel,.mission{background:#171d34;border:1px solid #3c4262;border-radius:18px;padding:20px;box-shadow:0 8px 24px #0003}.stat strong{display:block;font-size:1.6rem;color:#ffe079}.stat span{font-size:.85rem;color:#c8c9dd}.panel{margin:18px 0}.meter{height:13px;background:#343a54;border-radius:20px;overflow:hidden;margin:12px 0}.fill{height:100%;background:linear-gradient(90deg,#f7b847,#ffe079);width:0;transition:width .25s}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px}.mission{position:relative}.mission.completed{border-color:#a8d5a2}.mission h3{margin:8px 0}.mission .number{color:#f8ce6c;font-weight:700;font-size:.85rem}.reward{color:#ffe079;font-size:.88rem}button{background:#ffe079;border:0;border-radius:10px;padding:11px 14px;color:#16192b;font-weight:800;cursor:pointer}button:hover{filter:brightness(1.07)}button:focus-visible{outline:3px solid #fff;outline-offset:3px}button.done{background:#315e4a;color:#e8ffea}.badges{display:flex;gap:12px;flex-wrap:wrap}.badge{border:1px solid #575d77;border-radius:14px;padding:12px 16px;background:#23283d;color:#aeb2c4}.badge.earned{border-color:#e9c86e;color:#ffe079;background:#423720}.note{font-size:.85rem;color:#bfc1d2}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.reset{background:transparent;border:1px solid #737b98;color:#fff4bc}@media(max-width:560px){.stats{gap:7px}.stat{padding:12px}.stat strong{font-size:1.3rem}}
+</style>
+</head>
 <body><main>
-<p><a href="index.html">← StarWords home</a></p>
-<h1>My Mission Progress</h1>
-<p class="muted">Practice Korean one mission at a time.</p>
-<section class="summary" aria-live="polite"><h2 id="count">0 of 7 missions completed</h2><div class="meter" role="progressbar" aria-label="Mission completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter"><div class="fill" id="fill"></div></div><p id="percent">0% complete</p></section>
-<section class="missions" id="missions" aria-label="Missions"></section>
-<p class="muted note">Prototype only: progress is stored in this browser, not your StarWords account. Clearing browser storage removes it.</p>
+<div class="top"><a href="index.html">← StarWords Home</a><span class="eyebrow">Frontend demo · No account needed</span></div>
+<header class="hero"><div class="eyebrow">⭐ Your Korean adventure</div><h1>My Learning Quest</h1><p class="muted">Complete missions, earn stars, and level up your Korean skills!</p></header>
+<section class="stats" aria-label="Your rewards"><div class="stat"><strong id="stars">0 ⭐</strong><span>Stars earned</span></div><div class="stat"><strong id="xp">0 XP</strong><span>Experience points</span></div><div class="stat"><strong id="level">Level 1</strong><span id="levelname">Hangul Explorer</span></div></section>
+<section class="panel" aria-live="polite"><h2 id="progress-title">Your quest: 0 of 7 missions</h2><div id="meter" class="meter" role="progressbar" aria-label="Mission completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fill" class="fill"></div></div><p class="muted" id="next">Your adventure starts here!</p></section>
+<section aria-labelledby="missions-heading"><h2 id="missions-heading">🗺️ Mission map</h2><p class="muted">Each completed mission earns 3 stars and 100 XP.</p><div class="grid" id="missions"></div></section>
+<section class="panel" aria-labelledby="badges-heading"><div class="top"><h2 id="badges-heading">🏆 Reward collection</h2><button class="reset" id="reset" type="button">Reset demo progress</button></div><p class="muted">Collect badges as you progress.</p><div class="badges" id="badges"></div></section>
+<p class="note">Prototype only. Progress is saved in this browser using localStorage; it is not associated with your account or stored in DynamoDB. Mission names and rewards are illustrative and can be revised.</p>
 </main>
 <script>
-const missions=[
-["Mission 1","7-Day Survival"],
-["Mission 2","Food & Dining"],
-["Mission 3","Introductions"],
-["Mission 4","Getting Around"],
-["Mission 5","Shopping"],
-["Mission 6","Health & Help"],
-["Mission 7","Everyday Conversations"]
-];
-const key="starwords-mission-progress-prototype-v2";
-let done=[];
-try {const saved=JSON.parse(localStorage.getItem(key)||"[]");if(Array.isArray(saved))done=saved.filter(n=>Number.isInteger(n)&&n>=0&&n<missions.length)}catch{done=[]}
+"use strict";
+const missions=["7-Day Survival","Food & Dining","Introductions","Getting Around","Shopping","Health & Help","Everyday Conversations"];
+const storageKey="starwords-mission-progress-prototype-v2";
+let completed=[];
+try{const data=JSON.parse(localStorage.getItem(storageKey)||"[]");if(Array.isArray(data))completed=[...new Set(data.filter(x=>Number.isInteger(x)&&x>=0&&x<missions.length))]}catch{completed=[]}
 function render(){
+ const count=completed.length, xp=count*100, stars=count*3,level=Math.floor(xp/300)+1;
+ document.getElementById("stars").textContent=stars+" ⭐";
+ document.getElementById("xp").textContent=xp+" XP";
+ document.getElementById("level").textContent="Level "+level;
+ document.getElementById("levelname").textContent=["Hangul Explorer","Korean Adventurer","Conversation Hero"][Math.min(level-1,2)];
+ document.getElementById("progress-title").textContent="Your quest: "+count+" of 7 missions";
+ const percent=Math.round(count/missions.length*100);
+ document.getElementById("fill").style.width=percent+"%";
+ document.getElementById("meter").setAttribute("aria-valuenow",String(percent));
+ document.getElementById("next").textContent=count===7?"🎉 Quest complete! You earned the Korean Quest Champion badge!":count===0?"Your adventure starts here!":percent+"% complete · "+(7-count)+" missions to go!";
  const list=document.getElementById("missions");list.replaceChildren();
- missions.forEach(([label,name],i)=>{
-  const card=document.createElement("article");card.className="mission";
-  const title=document.createElement("h2");title.textContent=label;
-  const desc=document.createElement("p");desc.textContent=name;
-  const button=document.createElement("button");const selected=done.includes(i);
-  button.type="button";button.textContent=selected?"✓ Completed":"Mark complete";
-  button.setAttribute("aria-pressed",String(selected));
-  button.setAttribute("aria-label",selected?`Mark ${label} incomplete`:`Mark ${label} complete`);
-  button.addEventListener("click",()=>{done=selected?done.filter(n=>n!==i):[...done,i];try{localStorage.setItem(key,JSON.stringify(done))}catch{}render()});
-  card.append(title,desc,button);list.append(card);
+ missions.forEach((name,i)=>{
+  const done=completed.includes(i),card=document.createElement("article");card.className="mission"+(done?" completed":"");
+  const number=document.createElement("div");number.className="number";number.textContent="MISSION "+(i+1);
+  const title=document.createElement("h3");title.textContent=(done?"⭐ ":"🎯 ")+name;
+  const reward=document.createElement("p");reward.className="reward";reward.textContent=done?"✓ Reward earned: 3 stars · 100 XP":"Reward: 3 stars · 100 XP";
+  const button=document.createElement("button");button.type="button";button.className=done?"done":"";button.textContent=done?"✓ Completed · Undo":"Complete mission";button.setAttribute("aria-pressed",String(done));button.setAttribute("aria-label",(done?"Undo completion of ":"Complete ")+name);
+  button.addEventListener("click",()=>{completed=done?completed.filter(n=>n!==i):[...completed,i];save();render()});
+  card.append(number,title,reward,button);list.append(card);
  });
- const percentage=Math.round(done.length/missions.length*100);
- document.getElementById("count").textContent=`${done.length} of ${missions.length} missions completed`;
- document.getElementById("percent").textContent=`${percentage}% complete`;
- document.getElementById("fill").style.width=`${percentage}%`;
- document.getElementById("meter").setAttribute("aria-valuenow",String(percentage));
+ const rewards=[["🌱 First Steps",count>=1],["✨ Star Collector",count>=3],["🚀 Level Up",xp>=300],["👑 Quest Champion",count===7]];
+ const badges=document.getElementById("badges");badges.replaceChildren();
+ rewards.forEach(([name,earned])=>{const badge=document.createElement("span");badge.className="badge"+(earned?" earned":"");badge.textContent=(earned?"✓ ":"🔒 ")+name;badges.append(badge)});
 }
+function save(){try{localStorage.setItem(storageKey,JSON.stringify(completed))}catch{}}
+document.getElementById("reset").addEventListener("click",()=>{if(!window.confirm("Reset all demo mission progress and rewards?"))return;completed=[];save();render()});
 render();
-</script></body></html>
+</script>
+</body></html>
