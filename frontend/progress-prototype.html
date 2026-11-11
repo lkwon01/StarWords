@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Mission Progress | StarWords</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#feda4a;background:#080808}*{box-sizing:border-box}body{margin:0;min-height:100vh}main{max-width:900px;margin:auto;padding:36px 20px}a{color:#feda4a}.muted{color:#bbb}.summary{background:#171717;border:1px solid #45402c;border-radius:16px;padding:24px;margin:24px 0}.meter{height:14px;border-radius:10px;background:#353535;overflow:hidden}.fill{height:100%;width:0;background:#feda4a;transition:width .2s}.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.mission{border:1px solid #353535;border-radius:14px;background:#151515;padding:18px}.mission h2{font-size:1.12rem;margin:0 0 8px}button{background:#feda4a;color:#111;border:0;border-radius:9px;padding:11px 14px;font-weight:bold;cursor:pointer}button[aria-pressed=true]{background:#2d5139;color:#fff}button:focus-visible{outline:3px solid white;outline-offset:3px}.note{margin-top:28px;font-size:.9rem}
+</style></head>
+<body><main>
+<p><a href="index.html">← StarWords home</a></p>
+<h1>My Mission Progress</h1>
+<p class="muted">Practice Korean one mission at a time.</p>
+<section class="summary" aria-live="polite"><h2 id="count">0 of 7 missions completed</h2><div class="meter" role="progressbar" aria-label="Mission completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter"><div class="fill" id="fill"></div></div><p id="percent">0% complete</p></section>
+<section class="missions" id="missions" aria-label="Missions"></section>
+<p class="muted note">Prototype only: progress is stored in this browser, not your StarWords account. Clearing browser storage removes it.</p>
+</main>
+<script>
+const missions=[
+["Mission 1","7-Day Survival"],
+["Mission 2","Food & Dining"],
+["Mission 3","Introductions"],
+["Mission 4","Getting Around"],
+["Mission 5","Shopping"],
+["Mission 6","Health & Help"],
+["Mission 7","Everyday Conversations"]
+];
+const key="starwords-mission-progress-prototype-v2";
+let done=[];
+try {const saved=JSON.parse(localStorage.getItem(key)||"[]");if(Array.isArray(saved))done=saved.filter(n=>Number.isInteger(n)&&n>=0&&n<missions.length)}catch{done=[]}
+function render(){
+ const list=document.getElementById("missions");list.replaceChildren();
+ missions.forEach(([label,name],i)=>{
+  const card=document.createElement("article");card.className="mission";
+  const title=document.createElement("h2");title.textContent=label;
+  const desc=document.createElement("p");desc.textContent=name;
+  const button=document.createElement("button");const selected=done.includes(i);
+  button.type="button";button.textContent=selected?"✓ Completed":"Mark complete";
+  button.setAttribute("aria-pressed",String(selected));
+  button.setAttribute("aria-label",selected?`Mark ${label} incomplete`:`Mark ${label} complete`);
+  button.addEventListener("click",()=>{done=selected?done.filter(n=>n!==i):[...done,i];try{localStorage.setItem(key,JSON.stringify(done))}catch{}render()});
+  card.append(title,desc,button);list.append(card);
+ });
+ const percentage=Math.round(done.length/missions.length*100);
+ document.getElementById("count").textContent=`${done.length} of ${missions.length} missions completed`;
+ document.getElementById("percent").textContent=`${percentage}% complete`;
+ document.getElementById("fill").style.width=`${percentage}%`;
+ document.getElementById("meter").setAttribute("aria-valuenow",String(percentage));
+}
+render();
+</script></body></html>
