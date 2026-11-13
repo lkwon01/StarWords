@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lucky Paws · Team Draw</title>
+<style>
+:root{font-family:Inter,system-ui,Arial,sans-serif;color:#e8f5ee;background:#081b1b}*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 15% 10%,#24413a,#081b1b 55%);min-height:100vh}
+main{max-width:1080px;margin:auto;padding:32px 22px}header{padding:28px 0}h1{font-size:clamp(2rem,6vw,4.5rem);margin:10px 0}p{color:#b5cdc2;line-height:1.6}
+small,.eyebrow{color:#9cbaac;letter-spacing:.14em;text-transform:uppercase}
+.layout{display:grid;grid-template-columns:1.4fr 1fr;gap:24px}.panel{border:1px solid #45615a;border-radius:24px;padding:28px;background:#112b29}
+.draw{background:linear-gradient(145deg,#173a34,#091d1c)}
+label{display:block;margin:18px 0 7px}input{width:100%;padding:14px;color:white;background:#102623;border:1px solid #729285;border-radius:9px;font-size:1rem}
+button{padding:15px 22px;background:#bef578;color:#132619;border:0;border-radius:10px;font-weight:750;font-size:1rem;margin-top:20px;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}.number{font-size:5rem;font-weight:900;letter-spacing:.05em;color:#c6ff86;margin:18px 0}
+ol{list-style:none;padding:0;margin:12px 0}.person{display:flex;justify-content:space-between;gap:8px;padding:13px 3px;border-bottom:1px solid #36564e}
+.waiting{color:#94aa9e}.status{min-height:25px}.error{color:#ffbdad}
+@media(max-width:720px){.layout{grid-template-columns:1fr}main{padding:16px}.panel{padding:20px}}
+</style></head><body><main>
+<header><div class="eyebrow">✦ A little luck. A lot of team spirit.</div><h1>Every pet is a winner.<br>Let luck pick the prize.</h1><p>One random number per teammate. One shared leaderboard. The highest number wins the Excellence Award.</p></header>
+<div class="layout"><section class="panel draw"><small>YOUR MOMENT OF LUCK</small><h2>Ready to draw?</h2>
+<p>Enter your private one-time code. Each teammate receives a unique code from the organizer.</p>
+<label for="code">Your private draw code</label><input id="code" type="text" autocomplete="off" spellcheck="false" placeholder="Enter your code">
+<button id="draw">Draw my lucky number ✨</button><div id="number" class="number" aria-live="polite">—</div>
+<p id="status" class="status" role="status"></p>
+</section><section class="panel"><small>LIVE RESULTS</small><h2>The leaderboard</h2>
+<p>Everyone sees the same scores. Refreshes every 5 seconds.</p><ol id="board"><li class="waiting">Loading…</li></ol><p id="updated" class="waiting"></p></section></div>
+</main><script>
+/* Replace this placeholder after deploying the DEV API. Never embed draw codes here. */
+const API_BASE = "REPLACE_WITH_DEV_API_URL";
+const board = document.querySelector("#board"), status = document.querySelector("#status");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function loadBoard(){
+ if(API_BASE.startsWith("REPLACE_")){board.innerHTML='<li class="waiting">Organizer: connect the DEV API to enable shared results.</li>';return;}
+ try{const res=await fetch(API_BASE+"/leaderboard",{cache:"no-store"});
+ if(!res.ok)throw Error("Could not load results");
+ const data=await res.json();
+ board.innerHTML=data.participants.map((p,i)=>'<li class="person"><span>'+((p.score!==null&&i===0)?'🏆 ':'')+esc(p.name)+'</span><strong>'+ (p.score===null?'<span class="waiting">Waiting</span>':p.score)+'</strong></li>').join("")||'<li>No teammates configured yet</li>';
+ document.querySelector("#updated").textContent="Updated "+new Date().toLocaleTimeString();
+ }catch(e){document.querySelector("#updated").textContent="Leaderboard unavailable. Retrying…";}
+}
+document.querySelector("#draw").addEventListener("click",async()=>{
+ const token=document.querySelector("#code").value.trim();
+ if(!token){status.textContent="Please enter your code.";return;}
+ const btn=document.querySelector("#draw");btn.disabled=true;status.textContent="Drawing…";status.className="status";
+ try{const res=await fetch(API_BASE+"/draw",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:token})});
+ const data=await res.json();if(!res.ok)throw Error(data.error||"Draw failed");
+ document.querySelector("#number").textContent=data.score;
+ status.textContent=data.already_drawn?"Your number was already recorded.":"Your draw is saved! Good luck!";
+ document.querySelector("#code").value="";await loadBoard();
+ }catch(e){status.textContent=e.message;status.className="status error";}finally{btn.disabled=false;}
+});
+loadBoard();setInterval(loadBoard,5000);
+</script></body></html>
