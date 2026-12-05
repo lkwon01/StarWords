@@ -40,7 +40,14 @@
     padding: 0 17px;
   }
 
+  .site-home-link {
+    order: 1;
+    flex-basis: 100%;
+    justify-content: center;
+  }
+
   .topbar {
+    flex-wrap: wrap;
     padding: 15px 0;
     gap: 8px;
   }
