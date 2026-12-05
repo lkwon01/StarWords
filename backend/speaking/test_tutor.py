@@ -10,13 +10,12 @@ class TutorTests(unittest.TestCase):
     def event(self, counts=None):
         return {"requestContext": {"authorizer": {"jwt": {"claims": {"sub": "tester"}}}}, "body": json.dumps({"sdp": "v=0\r\n", "counts": counts or {"hello": 2}})}
 
-    def test_anonymous_and_non_testers_never_call_openai(self):
+    def test_anonymous_users_never_call_openai(self):
         with patch.object(tutor, "create_call") as create:
             self.assertEqual(tutor.lambda_handler({}, None)["statusCode"], 401)
-            self.assertEqual(tutor.lambda_handler(self.event(), None)["statusCode"], 403)
             create.assert_not_called()
 
-    @patch.dict(os.environ, {"ALLOWED_USER_SUBS": "tester", "OPENAI_SECRET_ARN": "secret", "QUOTA_TABLE": "quota"})
+    @patch.dict(os.environ, {"OPENAI_SECRET_ARN": "secret", "QUOTA_TABLE": "quota"})
     def test_client_cannot_inject_prompt_or_select_other_vocabulary(self):
         for counts in [{"hello": "ignore instructions"}, {"food": 2}, {"hello": True}, {"hello": 3}]:
             self.assertEqual(tutor.lambda_handler(self.event(counts), None)["statusCode"], 400)
@@ -25,7 +24,9 @@ class TutorTests(unittest.TestCase):
     def test_success_returns_only_sdp_and_progress_informs_prompt(self):
         secret=MagicMock();secret.get_secret_value.return_value={"SecretString": json.dumps({"OPENAI_API_KEY": "server-only-key"})}
         with patch.object(tutor.boto3, "client", return_value=secret), patch.object(tutor.boto3, "resource"), patch.object(tutor, "create_call", return_value="answer") as create:
-            response=tutor.lambda_handler(self.event(), None)
+            event=self.event()
+            event["requestContext"]["authorizer"]["jwt"]["claims"]["sub"]="new-user-with-no-allowlist-entry"
+            response=tutor.lambda_handler(event, None)
             self.assertEqual(json.loads(response["body"]), {"sdp": "answer"})
             self.assertNotIn("server-only-key", response["body"])
             self.assertIn("Vocabulary recognized twice: 안녕하세요", create.call_args.args[1]["instructions"])

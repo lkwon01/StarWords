@@ -1,13 +1,14 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
-Description: Private Star Words Greetings and Names live speaking demo
+Description: Star Words Greetings and Names speaking practice for signed-in users
 Parameters:
   OpenAISecretArn:
     Type: String
     Description: ARN of a Secrets Manager secret containing JSON with OPENAI_API_KEY
   AllowedUserSubs:
     Type: String
-    Description: Comma-separated Cognito sub IDs of adult demo testers
+    Default: ''
+    Description: Legacy compatibility parameter; signed-in access no longer uses a tester list
   FrontendOrigin:
     Type: String
     Default: https://starwords.ai
@@ -57,11 +58,9 @@ Resources:
       Runtime: python3.12
       Timeout: 28
       MemorySize: 256
-      ReservedConcurrentExecutions: 2
       Environment:
         Variables:
           OPENAI_SECRET_ARN: !Ref OpenAISecretArn
-          ALLOWED_USER_SUBS: !Ref AllowedUserSubs
           QUOTA_TABLE: !Ref Quotas
           REALTIME_MODEL: gpt-realtime-2.1
       Policies:
