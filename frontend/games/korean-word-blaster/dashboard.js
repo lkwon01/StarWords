@@ -1,9 +1,10 @@
+import {mountActivityReport} from './activity-report.js';
 import {stages} from './content.js';
 import {masteryTotal} from './progress.js';
 import {loadAccountProgress} from './account-progress.js';
 
 export async function mountDashboard(root,{endpoint,getToken,progress,fetcher}){
-  root.innerHTML=`<section class="progress-dashboard"><span class="eyebrow">YOUR LEARNING JOURNEY</span><h2 tabindex="-1">My progress</h2><p>Speaking practice is saved to your signed-in account. Listening counts and stars below are from this device.</p><p>Practice records show participation, not a pronunciation score.</p><p id="account-status" role="status">Loading account progress…</p><div class="progress-summary" aria-live="polite"></div><div class="progress-days"></div><div class="center-actions"><button class="control" data-action="dashboard">Refresh progress</button><button class="control primary" data-action="home">Back to flight academy</button></div></section>`;
+  root.innerHTML=`<section class="progress-dashboard"><span class="eyebrow">YOUR LEARNING JOURNEY</span><h2 tabindex="-1">My progress</h2><p>Speaking practice is saved to your signed-in account. Listening counts and stars below are from this device.</p><p>Practice records show participation, not a pronunciation score.</p><p id="account-status" role="status">Loading account progress…</p><div class="progress-summary" aria-live="polite"></div><div class="progress-days"></div><section class="activity-report"></section><div class="center-actions"><button class="control" data-action="dashboard">Refresh progress</button><button class="control primary" data-action="home">Back to flight academy</button></div></section>`;
   root.querySelector('h2').focus({preventScroll:true});
   const status=root.querySelector('#account-status'),summary=root.querySelector('.progress-summary'),days=root.querySelector('.progress-days');
   function render(records,loaded){
@@ -26,6 +27,7 @@ export async function mountDashboard(root,{endpoint,getToken,progress,fetcher}){
     // A later navigation may have replaced the dashboard.
     if(root.querySelector('#account-status')!==status)return;
     render(data.days||[],true);status.textContent='Speaking progress loaded from your account.';
+    mountActivityReport(root.querySelector('.activity-report'),{endpoint,getToken,fetcher});
   }catch(error){if(root.querySelector('#account-status')===status)status.textContent=error.message;}
 }
 export function formatTime(seconds){

@@ -1,3 +1,4 @@
+import {beginListeningActivity,finishListeningActivity} from './account-progress.js';
 import {mountDashboard} from './dashboard.js';
 import {items, stages, words, shopItems, choicesFor, targetPool, hitReward, starsFor, shuffle} from './content.js';
 import {freshProgress, readProgress, writeProgress, earn, completeMission, levelFor, purchase, masteryTotal, recognize, roundQueue, repeatNeeded} from './progress.js';
@@ -76,6 +77,8 @@ function start(stage=progress.unlocked,practiceMode=false,waitForSound=false){
   if(!waitForSound)audio.unlock();
   const counts=practiceMode?{}:{...progress.mastery[stage]};
   session={counts,queue:roundQueue(stage,counts),stage,practice:practiceMode,teachIndex:0,index:0,phase:'teach',score:0,streak:0,correct:0,coins:0,attempts:0,hinted:false,paused:false,startLevel:levelFor(progress.xp),levelUp:false,completed:false};
+  session.activityStartedAt=Date.now();
+  session.activity=beginListeningActivity({endpoint:(import.meta.env.VITE_SPEAKING_API_URL||'').trim(),getToken:accountToken,day:stage+1}).catch(error=>({error}));
   teaching(waitForSound);
 }
 function soundGate(){
@@ -190,6 +193,11 @@ function finish(){
   progress=completeMission(progress,s.stage,stars,s.practice);s.coins+=30;s.levelUp||=levelFor(progress.xp)>oldLevel;save();
   view(`<section class="reward-panel"><span class="eyebrow">${s.stage===stages.length-1?'VOCABULARY GALAXY COMPLETE':'DAY COMPLETE'}</span><div class="medal">${icon('star')}</div><h2>${s.levelUp?'Level up, space pilot!':'Beautiful flying, pilot.'}</h2><div class="big-stars" aria-label="${stars} out of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><div class="rewards"><div>${coin(s.coins)}<small>COINS COLLECTED</small></div><div><strong>${s.score}</strong><small>MISSION POINTS</small></div><div><strong>Lv. ${levelFor(progress.xp)}</strong><small>PILOT LEVEL</small></div></div><div class="xp-track" aria-label="${progress.xp%150} of 150 experience toward the next level"><span style="width:${progress.xp%150/150*100}%"></span></div><p class="parent-note">Listening stars · +30 mission bonus</p>${s.stage<6?`<div class="speaking-invite"><h3>Ready to use your words?</h3><p>Try a short live AI conversation using ${stages[s.stage].title}.</p>${button('speaking-demo','talk','Practice Speaking','primary large')}<p class="parent-note">Optional private demo · your listening progress is already saved</p></div>`:''}${s.stage===stages.length-1?`<div class="word-replay">${words.map(item=>`<button data-line="${item.id}" aria-label="Hear word: ${item.en}">${picture(item.icon)}${icon('speaker')}${label(item)}</button>`).join('')}</div>`:''}<div class="center-actions">${button(s.stage<stages.length-1?'next-mission':'home',s.stage<stages.length-1?'arrow':'home',s.stage<stages.length-1?'Next Day':'Home','primary large')}${button('shop','bag','Space shop','gold')}${button('replay-mission','replay','Replay')}</div><p id="status" class="status">A little practice. A little more confidence.</p></section>`,'results');
   audio.effect('coin');
+  const activitySeconds=(Date.now()-s.activityStartedAt)/1000;
+  const activityStatus=document.createElement('p');activityStatus.setAttribute('role','status');activityStatus.textContent='Saving listening activity…';app.querySelector('.reward-panel').append(activityStatus);
+  void s.activity.then(activity=>finishListeningActivity({endpoint:(import.meta.env.VITE_SPEAKING_API_URL||'').trim(),activity,seconds:activitySeconds,recognitions:masteryTotal(s.counts,s.stage),stars}))
+    .then(saved=>{activityStatus.textContent=saved?'Listening activity saved to your account.':'Sign in before starting a mission to save its activity to your account.';})
+    .catch(error=>{activityStatus.textContent=error.message+' Listening stars remain saved on this device.';});
 }
 async function accountToken(){
   const {userManager}=await import('../../main.js');
