@@ -51,3 +51,15 @@ After rollout: verify another signed-in browser sees the same speaking totals; a
 ## Five-minute session update
 
 Update the speaking backend before deploying the five-minute frontend. Both `lambda_function.py` and `tracking.py` changed: the tutor continues beyond three replies, and tracking accepts up to 300 seconds. An older tracking backend rejects saves above 120 seconds. The existing SAM stack procedure above deploys both files together. Existing saved progress is preserved.
+
+## Daily activity reports
+
+My progress includes a Daily activity report: choose a local-calendar date range (up to 92 days), review activities grouped by day with counts and session-time totals, and download all matching rows as UTF-8 CSV. The initial range is the last 30 days. Results are paginated server-side in batches of 50 and all pages are loaded before displaying totals or enabling download. Dates/time in the report and CSV use the viewing device's time zone.
+
+New completed speaking sessions now write a durable activity record in the same transaction as their existing aggregate update and completion marker. New listening missions request an account-owned session when they start and save an activity only on completion, including lesson, session duration, recognition result and listening stars. Signed-out play remains available and is not uploaded later. Listening history includes Day 7 and Free flight completions; the game's wallet, unlocks and listening mastery remain browser-local. Durations include pauses, so totals describe session time, not active speech or learning mastery. Listening sessions can last up to four hours; longer/expired sessions are rejected.
+
+History is separate from the one-day temporary session records and has no TTL. Earlier sessions are not backfilled. Client retries use the same session ID and cannot create duplicate completed activities. No audio, transcripts or user-supplied personal details are stored. A closed page or network failure can still prevent a save; the result page reports failed listening saves without affecting device progress.
+
+Deploy `tracking.py` via the existing SAM stack **before** deploying the frontend. Reuse the existing samconfig and stack name `starwords-speaking-demo-v2`. The existing PracticeProgress table, IAM permissions and GET/POST progress routes are sufficient; no table replacement, new environment variable or API path is needed. `sam build` then `sam deploy --stack-name starwords-speaking-demo-v2 --region us-east-1` deploys the update. Then run Deploy Frontend PROD on main.
+
+Verify with signed-in test accounts: complete a listening mission and a speaking session; inspect daily totals; reload from a second browser; compare CSV rows and duration to the report; confirm a different account cannot read those activities. Empty date ranges should show no activity, and invalid ranges should be rejected.
