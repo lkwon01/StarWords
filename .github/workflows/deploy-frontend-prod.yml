@@ -37,9 +37,12 @@ jobs:
           grep -F "https://8w4kq9fpu0.execute-api.us-east-1.amazonaws.com/default/starwords-support-prod" frontend/index.html
 
       - name: Build and verify Word Blaster
+        env:
+          VITE_SPEAKING_API_URL: ${{ vars.SPEAKING_API_URL_PROD }}
         run: |
           npm ci
           node --test frontend/games/korean-word-blaster/tests/game.test.js
+          node --test frontend/games/korean-word-blaster/tests/speaking.test.js
           npm run build
 
       - name: Prepare production site
@@ -59,3 +62,4 @@ jobs:
           aws cloudfront create-invalidation \
             --distribution-id E32I4RC42RAJL8 \
             --paths "/*"
+
