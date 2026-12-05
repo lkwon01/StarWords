@@ -27,6 +27,7 @@ const translations = {
 
     learnTitle: "LEARN",
     sevenDayCourse: "7-Day Korean Course",
+    vocabApp: "Vocab App",
     foodDining: "Food & Dining",
     healthHelp: "Health & Help",
 
@@ -76,6 +77,7 @@ const translations = {
 
     learnTitle: "배우기",
     sevenDayCourse: "7일 한국어 과정",
+    vocabApp: "어휘 앱",
     foodDining: "음식과 식사",
     healthHelp: "건강과 도움",
 
