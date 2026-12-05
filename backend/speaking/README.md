@@ -1,45 +1,30 @@
-# Greetings & Names: private live tutor demo
+# Greetings & Names live speaking practice
 
-This adds **Practice Speaking** to the Day 1 completion screen (both mission and Free Flight). It uses the just-completed session's recognition counts, including practice counts that are not persisted as course mastery. The optional tutor speaks Korean, listens to replies, and offers brief help with greetings, a pretend name and a pretend country. Listening stars, coins and unlocks are unchanged.
+Speaking practice is available to every user who signs in through the existing Star Words Cognito user pool. API Gateway validates JWT issuer/audience before Lambda runs; requests without verified authorizer claims are rejected. No manual tester list is required.
 
-## What must be configured before this works
+## Update the existing deployed backend
 
-Frontend deployment alone does not deploy this backend. Until `VITE_SPEAKING_API_URL` is configured, the invitation opens a setup message and cannot request the microphone. The backend is a separate SAM stack, deliberately independent of the repository's older Terraform examples.
+1. Merge this PR and download the updated repository ZIP.
+2. In AWS CloudShell, upload and extract it into a new directory. Open `backend/speaking` in that directory.
+3. Copy the existing `samconfig.toml` from your previous speaking directory into the new one, or use `sam deploy --guided --region us-east-1` and re-enter the existing settings.
+4. Run `sam build`, then deploy specifically to the existing stack: `sam deploy --stack-name starwords-speaking-demo-v2 --region us-east-1`. In guided mode, use that same stack name. Keep your existing Secret ARN, production origin, Cognito issuer and client ID. `AllowedUserSubs` is retained only to accept older saved configuration; it is ignored and may be blank.
+5. Review the changeset: this should update the existing function/role rather than replace your quota table or API. Confirm only the expected changes. The template now omits reserved Lambda concurrency to match the successful CloudShell fix for your account.
+6. Wait for UPDATE_COMPLETE. Copy/check the SpeakingEndpoint output. Updating the same stack should retain the API endpoint; keep GitHub variable SPEAKING_API_URL_PROD set to that endpoint.
+7. Run Deploy Frontend PROD on main for the updated labels and error message. Backend deployment is essential: a frontend deployment or Lambda environment-variable change alone does not remove the old code's allowlist check.
+8. Test with a newly signed-in account that was never on the tester list. Then verify anonymous requests still return 401 and five connection attempts per UTC day trigger 429 on the next attempt.
 
-1. In AWS **Secrets Manager** in `us-east-1`, create an **Other type of secret** with a key/value entry named `OPENAI_API_KEY` and your OpenAI project API key as its value. Use the default Secrets Manager encryption key. Copy the secret's ARN, not its value. Never put the API key in a GitHub variable, frontend `.env`, issue, PR, or chat.
-2. In **Cognito → User pools → us-east-1_o1vVtmsNk → Users**, open your own adult tester account and copy its **sub** attribute. Demo access is denied unless the signed-in user's sub is explicitly allowed. Do not use this demo for children until age-appropriate consent, privacy and service eligibility have been reviewed.
-3. From a checkout of this branch in an AWS-authorized environment with the AWS SAM CLI installed, run:
+## Initial setup
 
-   ```sh
-   cd backend/speaking
-   sam build
-   sam deploy --guided --region us-east-1
-   ```
+Deploy `template.yaml` with AWS SAM in us-east-1. Supply OpenAISecretArn pointing to a Secrets Manager JSON secret containing OPENAI_API_KEY, FrontendOrigin=https://starwords.ai, and the existing Star Words Cognito issuer/client ID. Save the resulting SpeakingEndpoint in GitHub Actions repository variable SPEAKING_API_URL_PROD, then deploy the frontend. Never place the API key in a frontend variable or source code.
 
-   Use stack name `starwords-speaking-demo`. Supply `OpenAISecretArn` from step 1, `AllowedUserSubs` from step 2, and `FrontendOrigin=https://starwords.ai`. Keep the existing production Cognito issuer and client ID defaults. Review the IAM resources SAM proposes. This stack creates an authenticated HTTP API, a Lambda function with permission to read only the specified secret, and a quota table. It does not replace existing site infrastructure. If your AWS account cannot reserve two Lambda concurrency slots, adjust `ReservedConcurrentExecutions` with your account administrator.
-4. Copy the stack output **SpeakingEndpoint**. In GitHub **Settings → Secrets and variables → Actions → Variables**, create repository variable **SPEAKING_API_URL_PROD** containing that endpoint URL. This is a public URL, not a secret. For a separate dev stack with the correct origin, use **SPEAKING_API_URL_DEV**. Existing sign-in is configured for the production origin, so test production with an allowlisted adult account first.
-5. Merge the PR, then run **Deploy Frontend PROD** on `main`. The workflow inserts the endpoint at build time. Redeploy the frontend after changing the variable.
-6. Sign in at `https://starwords.ai` in the same browser tab, open Vocabulary Practice, and complete **Greetings & Names**. Select **Practice Speaking**, read the microphone notice, check the consent box, and select **Start speaking**. Allow microphone permission. The AI introduces itself and should greet you in Korean. Try a fictional name and a pretend country. Audio controls are available if autoplay is blocked.
-7. Verify mute/unmute, **End conversation**, navigation away, and switching tabs all stop microphone use. Verify a non-allowlisted account gets a private-demo message. No transcript or audio is saved by Star Words; OpenAI processes the audio under your API account's data settings. Review those settings and your site's privacy notice before broader access.
+## Existing usage limits
 
-## Limits and operational checks
-
-- Five connection attempts per allowlisted user per UTC day, atomically enforced in DynamoDB. An upstream failure consumes an attempt. No user audio, names or transcripts are written to the quota table or Lambda logs by this implementation.
-- The normal browser UI disconnects after two minutes. This is a client-side demo limit, not a server-enforced spending limit; a modified client can bypass the timer. Do not broaden the allowlist into a public release without server-enforced call duration/concurrency and appropriate account-level cost controls. Monitor OpenAI usage and AWS costs.
-- The fixed server-owned tutor prompt uses only validated Day 1 word IDs and bounded counts. Browser-reported progress is personalization input, not a trusted assessment or access entitlement.
-- The conversation adapts live; the request to finish after three learner replies is an instruction to the model, not a guaranteed turn counter. Captions show the tutor's words; learner transcripts are not requested.
-- 401: sign in again. 403: add the tester's correct Cognito sub. 429: daily attempt limit. 503: inspect secret ARN/JSON, IAM permissions and table configuration. 502: check model availability, OpenAI project credits and upstream health. Raw provider errors and credentials are not returned to the browser.
-- Disable new sessions by removing the allowlist or endpoint variable and redeploying. Removing the variable requires a frontend rebuild; it does not terminate already connected calls.
+- Five connection attempts per signed-in account per UTC day. Failed upstream attempts also consume a slot. The quota is enforced atomically in DynamoDB.
+- The browser ends a session after two minutes. This remains a client-side timer, not a server-enforced duration or spending cap.
+- API request throttling remains enabled. There is no longer a per-function reserved-concurrency setting.
+- There is no application-wide dollar cap. More registered accounts can incur more usage; configure the speaking API key's enforced spend limit separately from the support key and monitor usage. AWS costs are separate.
+- Audio goes to OpenAI after explicit microphone consent. Star Words does not save conversation audio or captions. Review the provider data settings, privacy disclosures and age-appropriate consent before inviting children.
 
 ## Validation
 
-```sh
-node --test frontend/games/korean-word-blaster/tests/speaking.test.js
-cd backend/speaking
-python -m unittest -v test_tutor.py
-sam validate --lint
-```
-
-Tests mock the provider and microphone. A real billed voice call and mobile-browser microphone test still need to be completed after AWS setup.
-
-Protocol references: [OpenAI Realtime WebRTC](https://developers.openai.com/api/docs/guides/voice-webrtc?api=realtime), [Realtime conversations](https://developers.openai.com/api/docs/guides/realtime-conversations).
+`python -m unittest -v test_tutor.py` checks anonymous denial, access by a new signed-in account without an allowlist entry, validation, secret isolation and quota enforcement. The PR workflow also runs the game tests, production build and SAM lint. Live AWS and microphone verification must follow deployment.

@@ -1,4 +1,4 @@
-"""Private Day 1 Realtime demo; deployed behind API Gateway's Cognito JWT authorizer."""
+"""Day 1 speaking practice for signed-in users behind API Gateway's Cognito JWT authorizer."""
 import base64
 import hashlib
 import json
@@ -69,9 +69,6 @@ def lambda_handler(event, context):
     subject = claims.get("sub")
     if not subject:
         return reply(401, {"error": "Sign-in required"})
-    allowed = {s.strip() for s in os.environ.get("ALLOWED_USER_SUBS", "").split(",") if s.strip()}
-    if subject not in allowed:
-        return reply(403, {"error": "Private demo access required"})
     try:
         raw = event.get("body", "")
         if event.get("isBase64Encoded"):
