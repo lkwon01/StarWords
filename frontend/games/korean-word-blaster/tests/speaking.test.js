@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mountSpeakingDemo} from '../speaking.js';
+
+class Element {
+  constructor(){this.listeners={};this.attributes={};this.children=[];this.checked=false;}
+  addEventListener(type,fn){this.listeners[type]=fn;}
+  removeEventListener(type){delete this.listeners[type];}
+  dispatch(type){return this.listeners[type]?.();}
+  setAttribute(k,v){this.attributes[k]=v;}
+  getAttribute(k){return this.attributes[k];}
+  append(node){this.children.push(node);}
+  focus(){}
+  scrollIntoView(){}
+  pause(){}
+  play(){return Promise.resolve();}
+}
+function fixture(options={}){
+  const nodes=new Map();const find=selector=>{if(!nodes.has(selector))nodes.set(selector,new Element());return nodes.get(selector);};
+  const root={querySelector:find,ownerDocument:{createElement:()=>new Element()}};
+  const track={enabled:true,stopped:false,stop(){this.stopped=true;}};
+  const stream={getTracks:()=>[track],getAudioTracks:()=>[track]};
+  const peers=[];let fetchCalls=0;
+  class Peer {
+    constructor(){peers.push(this);this.channel=new Element();this.channel.send=data=>{this.sent=JSON.parse(data);};this.channel.close=()=>{this.channel.onclose?.();};}
+    addTrack(){}
+    createDataChannel(){return this.channel;}
+    async createOffer(){return {sdp:'v=0\r\n'};}
+    async setLocalDescription(){}
+    async setRemoteDescription(){this.channel.onmessage({data:JSON.stringify({type:'session.created'})});}
+    close(){this.closed=true;}
+  }
+  const environment={AbortController,RTCPeerConnection:Peer,navigator:{mediaDevices:{getUserMedia:options.getUserMedia||(async()=>stream)}},document:new Element(),addEventListener(){},removeEventListener(){},fetch:async()=>{fetchCalls++;return {ok:true,json:async()=>({sdp:'answer'})};}};
+  const dispose=mountSpeakingDemo(root,{counts:{hello:2,name:1},endpoint:options.endpoint??'https://example.test/speaking/session',getToken:options.getToken||(async()=>'token'),onExit(){},environment});
+  const get=id=>find('#speaking-'+id);
+  const start=async()=>{get('consent').checked=true;await get('consent').dispatch('change');await get('start').dispatch('click');};
+  return {get,track,peers,start,dispose,fetchCalls:()=>fetchCalls};
+}
+test('no microphone or paid connection before consent',async()=>{
+  let requested=false;const f=fixture({getUserMedia:async()=>{requested=true;}});
+  await f.get('start').dispatch('click');assert.equal(requested,false);assert.equal(f.fetchCalls(),0);f.dispose();
+});
+test('successful connection can mute and end, closing every microphone track and peer',async()=>{
+  const f=fixture();await f.start();assert.equal(f.fetchCalls(),1);assert.equal(f.get('mute').disabled,false);
+  f.get('mute').dispatch('click');assert.equal(f.track.enabled,false);
+  f.get('stop').dispatch('click');assert.equal(f.track.stopped,true);assert.equal(f.peers[0].closed,true);f.dispose();
+});
+test('cancelling while permission is pending stops late microphone tracks without connecting',async()=>{
+  let resolve;const pending=new Promise(r=>resolve=r);const f=fixture({getUserMedia:()=>pending});
+  const running=f.start();await new Promise(r=>setImmediate(r));f.get('stop').dispatch('click');
+  resolve({getTracks:()=>[f.track],getAudioTracks:()=>[f.track]});await running;
+  assert.equal(f.track.stopped,true);assert.equal(f.fetchCalls(),0);f.dispose();
+});
+test('missing sign-in never requests the microphone',async()=>{
+  let requested=false;const f=fixture({getToken:async()=>null,getUserMedia:async()=>{requested=true;}});await f.start();assert.equal(requested,false);assert.match(f.get('status').textContent,/Sign in/);f.dispose();
+});
+test('permission denial allows retry and missing endpoint disables starting',async()=>{
+  const f=fixture({getUserMedia:async()=>{const e=new Error();e.name='NotAllowedError';throw e;}});await f.start();assert.match(f.get('status').textContent,/declined/);assert.equal(f.get('start').disabled,false);f.dispose();
+  const missing=fixture({endpoint:''});await missing.start();assert.equal(missing.fetchCalls(),0);assert.equal(missing.get('start').disabled,true);missing.dispose();
+});
+test('tutor captions are rendered as text, never HTML',async()=>{
+  const f=fixture();await f.start();f.peers[0].channel.onmessage({data:JSON.stringify({type:'response.output_audio_transcript.done',transcript:'<img onerror=alert(1)>'})});assert.equal(f.get('transcript').children[0].textContent,'STAR: <img onerror=alert(1)>');f.dispose();
+});

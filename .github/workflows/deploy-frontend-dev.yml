@@ -27,9 +27,12 @@ jobs:
           cache: npm
 
       - name: Build and verify Word Blaster
+        env:
+          VITE_SPEAKING_API_URL: ${{ vars.SPEAKING_API_URL_DEV }}
         run: |
           npm ci
           node --test frontend/games/korean-word-blaster/tests/game.test.js
+          node --test frontend/games/korean-word-blaster/tests/speaking.test.js
           npm run build
 
       - name: Prepare development site
@@ -56,3 +59,4 @@ jobs:
           aws cloudfront create-invalidation \
             --distribution-id EN8HM6X3I0LOK \
             --paths "/*"
+

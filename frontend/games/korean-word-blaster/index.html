@@ -17,7 +17,7 @@
       <div class="pilot-hud"><span class="level-badge" aria-label="Pilot level">✦ <b id="pilot-level">1</b></span><span id="wallet" aria-label="Coin balance"></span><button id="sound" class="icon-button" aria-label="Turn sound off"></button><button id="help" class="icon-button" aria-label="Hear how to play">?</button></div>
     </header>
     <main id="app"></main>
-    <footer><span>A universe to explore. A voice to discover.</span><details class="grownup"><summary>For grown-ups</summary><div><label><input id="motion" type="checkbox" checked> Gentle movement</label><label><input id="labels" type="checkbox"> Show Korean labels</label><p>Speaking turns are self-guided; the game does not listen or grade pronunciation. Stars reflect listening matches. No microphone is used. Coins are earned in play and buy cosmetic items only.</p><p>Korean vocabulary uses family voice recordings; English guidance is synthesized locally.</p><span id="save-state"></span></div></details></footer>
+    <footer><span>A universe to explore. A voice to discover.</span><details class="grownup"><summary>For grown-ups</summary><div><label><input id="motion" type="checkbox" checked> Gentle movement</label><label><input id="labels" type="checkbox"> Show Korean labels</label><p>Vocabulary play does not use a microphone. The optional live AI speaking demo uses your microphone only after you agree and start; audio is sent to OpenAI. This app does not save the conversation or grade pronunciation. Stars reflect listening matches. Coins are earned in play and buy cosmetic items only.</p><p>Korean vocabulary uses family voice recordings; English guidance is synthesized locally.</p><span id="save-state"></span></div></details></footer>
   </div>
   <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
   <dialog id="pause-dialog" aria-labelledby="pause-title"><div class="pause-art" aria-hidden="true">☾</div><h2 id="pause-title">Your jet is parked.</h2><p>Ready when you are. Play resumes with sound.</p><div class="center-actions"><button id="resume" class="control primary large" aria-label="Resume with sound"><span class="big-glyph">▶</span><span>Keep flying</span></button><button id="leave" class="control" aria-label="Home"><span class="big-glyph">⌂</span><span>Home</span></button></div></dialog>
@@ -25,3 +25,4 @@
   <script type="module" src="./game.js"></script>
 </body>
 </html>
+

@@ -1,0 +1,84 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Private Star Words Greetings and Names live speaking demo
+Parameters:
+  OpenAISecretArn:
+    Type: String
+    Description: ARN of a Secrets Manager secret containing JSON with OPENAI_API_KEY
+  AllowedUserSubs:
+    Type: String
+    Description: Comma-separated Cognito sub IDs of adult demo testers
+  FrontendOrigin:
+    Type: String
+    Default: https://starwords.ai
+  CognitoIssuer:
+    Type: String
+    Default: https://cognito-idp.us-east-1.amazonaws.com/us-east-1_o1vVtmsNk
+  CognitoClientId:
+    Type: String
+    Default: 2hu0i749jobhfo5om9bbs8o2e0
+Resources:
+  DemoApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: [!Ref FrontendOrigin]
+        AllowHeaders: [authorization, content-type]
+        AllowMethods: [POST, OPTIONS]
+      Auth:
+        DefaultAuthorizer: Cognito
+        Authorizers:
+          Cognito:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Ref CognitoIssuer
+              audience: [!Ref CognitoClientId]
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 2
+        ThrottlingRateLimit: 1
+  Quotas:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: expiresAt
+        Enabled: true
+  TutorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./
+      Handler: lambda_function.lambda_handler
+      Runtime: python3.12
+      Timeout: 28
+      MemorySize: 256
+      ReservedConcurrentExecutions: 2
+      Environment:
+        Variables:
+          OPENAI_SECRET_ARN: !Ref OpenAISecretArn
+          ALLOWED_USER_SUBS: !Ref AllowedUserSubs
+          QUOTA_TABLE: !Ref Quotas
+          REALTIME_MODEL: gpt-realtime-2.1
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: secretsmanager:GetSecretValue
+              Resource: !Ref OpenAISecretArn
+            - Effect: Allow
+              Action: dynamodb:UpdateItem
+              Resource: !GetAtt Quotas.Arn
+      Events:
+        Session:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref DemoApi
+            Path: /speaking/session
+            Method: POST
+Outputs:
+  SpeakingEndpoint:
+    Value: !Sub https://${DemoApi}.execute-api.${AWS::Region}.amazonaws.com/speaking/session
