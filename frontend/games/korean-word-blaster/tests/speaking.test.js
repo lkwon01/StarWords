@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {stages, words} from '../content.js';
+import {readFileSync} from 'node:fs';
 import {mountSpeakingDemo} from '../speaking.js';
 
 class Element {
@@ -20,7 +22,7 @@ function fixture(options={}){
   const root={querySelector:find,ownerDocument:{createElement:()=>new Element()}};
   const track={enabled:true,stopped:false,stop(){this.stopped=true;}};
   const stream={getTracks:()=>[track],getAudioTracks:()=>[track]};
-  const peers=[];let fetchCalls=0;
+  const peers=[];let fetchCalls=0;let request;
   class Peer {
     constructor(){peers.push(this);this.messages=[];this.channel=new Element();this.channel.readyState='open';this.channel.send=data=>{this.sent=JSON.parse(data);this.messages.push(this.sent);if(this.sent.type==='session.update')this.channel.onmessage({data:JSON.stringify({type:'session.updated'})});};this.channel.close=()=>{this.channel.onclose?.();};}
     addTrack(){}
@@ -30,11 +32,11 @@ function fixture(options={}){
     async setRemoteDescription(){this.channel.onmessage({data:JSON.stringify({type:'session.created'})});}
     close(){this.closed=true;}
   }
-  const environment={AbortController,RTCPeerConnection:Peer,navigator:{mediaDevices:{getUserMedia:options.getUserMedia||(async()=>stream)}},document:new Element(),addEventListener(){},removeEventListener(){},fetch:async()=>{fetchCalls++;return {ok:true,json:async()=>({sdp:'answer'})};}};
-  const dispose=mountSpeakingDemo(root,{counts:{hello:2,name:1},endpoint:options.endpoint??'https://example.test/speaking/session',getToken:options.getToken||(async()=>'token'),onExit(){},environment});
+  const environment={AbortController,RTCPeerConnection:Peer,navigator:{mediaDevices:{getUserMedia:options.getUserMedia||(async()=>stream)}},document:new Element(),addEventListener(){},removeEventListener(){},fetch:async(url,init)=>{request=JSON.parse(init.body);fetchCalls++;return {ok:true,json:async()=>({sdp:'answer'})};}};
+  const dispose=mountSpeakingDemo(root,{counts:options.counts||{hello:2,name:1},day:options.day,endpoint:options.endpoint??'https://example.test/speaking/session',getToken:options.getToken||(async()=>'token'),onExit(){},environment});
   const get=id=>id==='continue'?find('.center-actions').children.find(node=>node.id==='speaking-continue'):find('#speaking-'+id);
   const start=async()=>{get('consent').checked=true;await get('consent').dispatch('change');await get('start').dispatch('click');};
-  return {get,track,peers,start,dispose,fetchCalls:()=>fetchCalls};
+  return {get,track,peers,start,dispose,request:()=>request,fetchCalls:()=>fetchCalls};
 }
 test('no microphone or paid connection before consent',async()=>{
   let requested=false;const f=fixture({getUserMedia:async()=>{requested=true;}});
@@ -80,4 +82,27 @@ test('normal turn completion and detected speech show the learner what to do',as
 });
 test('failed response shuts down microphone instead of leaving a connected screen',async()=>{
   const f=fixture();await f.start();f.peers[0].channel.onmessage({data:JSON.stringify({type:'response.done',response:{status:'failed'}})});assert.equal(f.track.stopped,true);assert.equal(f.get('continue').disabled,true);assert.match(f.get('status').textContent,/could not finish/);f.dispose();
+});
+
+
+for(let day=1;day<=6;day++)test(`Day ${day} connects with its own vocabulary and tutor prompts`,async()=>{
+  const stage=stages[day-1];
+  const counts=Object.fromEntries(stage.ids.map(id=>[id,2]));
+  const f=fixture({day,counts});await f.start();
+  assert.equal(f.request().day,day);
+  assert.deepEqual(f.request().counts,counts);
+  const peer=f.peers[0];
+  assert.ok(peer.messages[0].session.instructions.includes(stage.title));
+  assert.ok(peer.messages[1].response.instructions.includes(stage.title));
+  assert.ok(peer.messages[1].response.instructions.includes(words.find(w=>w.id===stage.ids[0]).ko));
+  peer.channel.onmessage({data:JSON.stringify({type:'response.done',response:{status:'completed'}})});
+  f.get('continue').dispatch('click');assert.ok(peer.sent.response.instructions.includes(stage.title));f.dispose();
+});
+test('backend vocabulary stays aligned with all six game lessons',()=>{
+  const lessons=JSON.parse(readFileSync(new URL('../../../../backend/speaking/lessons.json',import.meta.url),'utf8'));
+  assert.equal(lessons.length,6);
+  for(const lesson of lessons){
+    const stage=stages[lesson.day-1];assert.equal(lesson.title,stage.title);
+    assert.deepEqual(lesson.words,Object.fromEntries(stage.ids.map(id=>[id,words.find(w=>w.id===id).ko])));
+  }
 });

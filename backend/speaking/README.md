@@ -1,6 +1,12 @@
-# Greetings & Names live speaking practice
+# Days 1–6 live speaking practice
 
 Speaking practice is available to every user who signs in through the existing Star Words Cognito user pool. API Gateway validates JWT issuer/audience before Lambda runs; requests without verified authorizer claims are rejected. No manual tester list is required.
+
+## Lesson support and rollout
+
+After completing Days 1–6, learners can choose Practice Speaking for that day's topic. The existing consent, English guidance, captions, mute/end controls, two-minute browser timer and shared daily quota remain in place. Day 7 is unchanged.
+
+Deploy the backend **before** the updated frontend using the existing stack procedure below. Include `lessons.json` in the SAM build (it lives beside `lambda_function.py`). Old Day 1 requests that omit `day` continue to work. New requests send an integer day from 1 through 6 and only that day's vocabulary counts; unsupported days and mismatched vocabulary return 400. A frontend-only deployment will fail for Days 2–6 against the old backend.
 
 ## Update the existing deployed backend
 
@@ -28,3 +34,4 @@ Deploy `template.yaml` with AWS SAM in us-east-1. Supply OpenAISecretArn pointin
 ## Validation
 
 `python -m unittest -v test_tutor.py` checks anonymous denial, access by a new signed-in account without an allowlist entry, validation, secret isolation and quota enforcement. The PR workflow also runs the game tests, production build and SAM lint. Live AWS and microphone verification must follow deployment.
+

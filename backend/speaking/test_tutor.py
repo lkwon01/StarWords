@@ -39,6 +39,29 @@ class TutorTests(unittest.TestCase):
             self.assertEqual(tutor.lambda_handler(self.event(),None)["statusCode"],429)
             create.assert_not_called()
 
+    def test_invalid_days_and_cross_lesson_counts_are_rejected(self):
+        for day in [0, 7, -1, True, 2.0, "2", None]:
+            event=self.event();body=json.loads(event["body"]);body["day"]=day;event["body"]=json.dumps(body)
+            with patch.object(tutor,"create_call") as create:
+                self.assertEqual(tutor.lambda_handler(event,None)["statusCode"],400)
+                create.assert_not_called()
+        event=self.event();body=json.loads(event["body"]);body["day"]=2;event["body"]=json.dumps(body)
+        self.assertEqual(tutor.lambda_handler(event,None)["statusCode"],400)
+
+    @patch.dict(os.environ, {"OPENAI_SECRET_ARN":"secret","QUOTA_TABLE":"quota"})
+    def test_each_day_uses_server_owned_topic_and_vocabulary(self):
+        secret=MagicMock();secret.get_secret_value.return_value={"SecretString":'{"OPENAI_API_KEY":"key"}'}
+        for day,lesson in tutor.LESSONS.items():
+            counts={word:2 for word in lesson["words"]}
+            event=self.event();event["body"]=json.dumps({"sdp":"v=0\r\n","day":day,"counts":counts})
+            with patch.object(tutor.boto3,"client",return_value=secret),patch.object(tutor.boto3,"resource"),patch.object(tutor,"create_call",return_value="answer") as create:
+                self.assertEqual(tutor.lambda_handler(event,None)["statusCode"],200)
+                prompt=create.call_args.args[1]["instructions"]
+                self.assertIn(lesson["title"],prompt)
+                self.assertIn(lesson["scenario"],prompt)
+                for word in lesson["words"].values(): self.assertIn(word,prompt)
+
 
 if __name__ == '__main__':
     unittest.main()
+

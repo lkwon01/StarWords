@@ -1,0 +1,88 @@
+[
+  {
+    "day": 1,
+    "title": "Greetings & names",
+    "words": {
+      "hello": "안녕하세요",
+      "me": "저",
+      "name": "이름",
+      "usa": "미국",
+      "korea": "한국",
+      "came": "왔어요",
+      "belgium": "벨기에"
+    },
+    "scenario": "Introduce a made-up name and pretend country."
+  },
+  {
+    "day": 2,
+    "title": "Food & ordering",
+    "words": {
+      "tteokbokki": "떡볶이",
+      "gimbap": "김밥",
+      "ramyeon": "라면",
+      "hotteok": "호떡",
+      "water": "물",
+      "price": "가격",
+      "seaweed": "김"
+    },
+    "scenario": "Pretend to order food and water and ask the price."
+  },
+  {
+    "day": 3,
+    "title": "Hobbies & likes",
+    "words": {
+      "music": "음악",
+      "game": "게임",
+      "swim": "수영",
+      "movie": "영화",
+      "like": "좋아해요",
+      "what": "뭐",
+      "tennis": "테니스"
+    },
+    "scenario": "Talk about pretend hobbies and what you like."
+  },
+  {
+    "day": 4,
+    "title": "Family & people",
+    "words": {
+      "mom": "엄마",
+      "dad": "아빠",
+      "brother": "남동생",
+      "sister": "여동생",
+      "family": "가족",
+      "person": "사람",
+      "hyung": "형",
+      "oppa": "오빠",
+      "nuna": "누나",
+      "eonni": "언니"
+    },
+    "scenario": "Describe an imaginary family; explain sibling terms when needed."
+  },
+  {
+    "day": 5,
+    "title": "School & work",
+    "words": {
+      "student": "학생",
+      "teacher": "선생님",
+      "developer": "개발자",
+      "job": "직업",
+      "highschool": "고등학교",
+      "middleschool": "중학교",
+      "school": "학교"
+    },
+    "scenario": "Describe a pretend student or job without naming a real school or workplace."
+  },
+  {
+    "day": 6,
+    "title": "Health & help",
+    "words": {
+      "stomach": "배",
+      "head": "머리",
+      "hurts": "아파요",
+      "dizzy": "어지러워요",
+      "helpword": "도와주세요",
+      "hospital": "병원"
+    },
+    "scenario": "Role-play asking for help with pretend symptoms. This is language practice only; do not offer medical advice."
+  }
+]
