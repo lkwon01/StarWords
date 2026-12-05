@@ -5,23 +5,31 @@ export function mountSpeakingDemo(root, {counts, endpoint, getToken, onExit, env
   root.innerHTML = `<section class="solo-panel speaking-panel"><span class="eyebrow">GREETINGS &amp; NAMES · LIVE AI DEMO</span><h2 tabindex="-1">Meet your Korean tutor.</h2><p>Say hello, introduce a practice name, and talk about a country. The AI tutor listens and responds to you.</p><p class="speaking-words"></p><p>Use a made-up name. Your microphone audio is sent to OpenAI during the session. This app does not save the conversation. AI feedback can make mistakes.</p><label class="speaking-consent"><input type="checkbox" id="speaking-consent"> I agree to use my microphone for this live AI conversation.</label><div class="center-actions"><button class="control primary" id="speaking-start">Start speaking</button><button class="control" id="speaking-mute" disabled aria-pressed="false">Mute microphone</button><button class="control" id="speaking-stop" disabled>End conversation</button><button class="control" id="speaking-exit">Finish for now</button></div><p id="speaking-status" class="status" role="status"></p><audio id="speaking-output" controls autoplay aria-label="AI tutor audio"></audio><div id="speaking-transcript" class="speaking-transcript" aria-label="Tutor captions"></div></section>`;
   const find = id => root.querySelector('#speaking-'+id);
   const start = find('start'), stop = find('stop'), mute = find('mute'), consent = find('consent'), output = find('output');
+  const continueButton=root.ownerDocument.createElement('button');
+  continueButton.id='speaking-continue';continueButton.className='control';continueButton.textContent='Continue tutor';continueButton.disabled=true;
+  root.querySelector('.center-actions').append(continueButton);
   root.querySelector('.speaking-words').textContent = 'Your practiced words: '+(known.map(([,word])=>word).join(' · ') || 'Day 1 vocabulary');
   root.querySelector('h2').focus({preventScroll:true});
   let active = null, disposed = false;
   const status = text => { if(!disposed) find('status').textContent = text; };
   const supported = Boolean(environment.RTCPeerConnection && environment.navigator?.mediaDevices?.getUserMedia);
   const configured = Boolean(endpoint);
+  function idle() {
+    continueButton.disabled=!active?.connected||active.responding||active.playing||active.listening;
+    if(active && !active.responding && !active.playing && !active.listening)status(active.notice||'Your turn. Speak, or select Continue tutor for another prompt.');
+  }
   function ready() { start.disabled = !supported || !configured || !consent.checked || Boolean(active); }
   function cleanup(message) {
     const run=active; active=null;
     if(run){clearTimeout(run.timer);clearTimeout(run.connectTimer);run.abort.abort();run.stream?.getTracks().forEach(track=>track.stop());run.channel?.close();run.peer?.close();}
     output.pause();output.srcObject=null;stop.disabled=true;mute.disabled=true;mute.textContent='Mute microphone';mute.setAttribute('aria-pressed','false');
+    continueButton.disabled=true;
     ready();if(message)status(message);
   }
   consent.addEventListener('change',()=>{if(!consent.checked)cleanup('Microphone off.');ready();});
   start.addEventListener('click',async()=>{
     if(active||disposed||!consent.checked||!configured||!supported)return;
-    const run={abort:new environment.AbortController()};active=run;ready();stop.disabled=false;status('Checking sign-in…');
+    const run={abort:new environment.AbortController(),responding:false,playing:false,listening:false,connected:false};active=run;ready();stop.disabled=false;status('Checking sign-in…');
     try {
       const token=await getToken();if(active!==run)return;
       if(!token)throw new Error('Sign in on the Star Words home page, then return to practice.');
@@ -37,9 +45,40 @@ export function mountSpeakingDemo(root, {counts, endpoint, getToken, onExit, env
         if(active!==run)return;
         let event;try{event=JSON.parse(data);}catch{return;}
         if(event.type==='session.created'){
-          clearTimeout(run.connectTimer);mute.disabled=false;status('Connected. Say hello to your tutor.');
+          mute.disabled=false;status('Preparing your tutor…');
           run.timer=setTimeout(()=>cleanup('Demo finished. Great speaking practice!'),120000);
-          run.channel.send(JSON.stringify({type:'response.create',response:{instructions:'Begin the Greetings & Names demo now. Introduce yourself as STAR, an AI tutor, then greet the learner in Korean and wait for their reply.'}}));
+          run.channel.send(JSON.stringify({type:'session.update',session:{type:'realtime',max_output_tokens:768}}));
+        }
+        if(event.type==='session.updated' && !run.connected){
+          clearTimeout(run.connectTimer);
+          run.connected=true;run.responding=true;
+          run.channel.send(JSON.stringify({type:'response.create',response:{instructions:'Begin the Greetings & Names demo now. Introduce yourself as STAR, an AI tutor, then greet the learner in Korean and ask one simple question. Use two short sentences and wait for their reply.'}}));
+          status('Your tutor is getting ready…');
+        }
+        if(event.type==='input_audio_buffer.speech_started'){
+          run.listening=true;run.notice='';continueButton.disabled=true;status('Listening to you…');
+        }
+        if(event.type==='input_audio_buffer.speech_stopped'){
+          run.listening=false;status('Your tutor is preparing a reply…');
+        }
+        if(event.type==='response.created'){
+          run.responding=true;run.notice='';continueButton.disabled=true;status('Your tutor is preparing a reply…');
+        }
+        if(event.type==='output_audio_buffer.started'){
+          run.playing=true;continueButton.disabled=true;status('Your tutor is speaking…');
+        }
+        if(event.type==='response.done'){
+          run.responding=false;
+          const outcome=event.response?.status;
+          if(outcome==='failed'){cleanup('The tutor could not finish the reply. Please start again.');return;}
+          if(outcome==='incomplete'){
+            if(event.response?.status_details?.reason!=='max_output_tokens'){cleanup('The tutor could not complete that reply. Please start again.');return;}
+            run.notice='The tutor reply was cut short. Select Continue tutor to try the next question.';
+          }
+          idle();
+        }
+        if(event.type==='output_audio_buffer.stopped'||event.type==='output_audio_buffer.cleared'){
+          run.playing=false;idle();
         }
         if(event.type==='response.output_audio_transcript.done' && typeof event.transcript==='string'){
           const line=root.ownerDocument.createElement('p');line.textContent='STAR: '+event.transcript;find('transcript').append(line);line.scrollIntoView({block:'nearest'});
@@ -58,6 +97,11 @@ export function mountSpeakingDemo(root, {counts, endpoint, getToken, onExit, env
       if(typeof answer.sdp!=='string')throw new Error('The tutor could not connect. Please try again.');
       await run.peer.setRemoteDescription({type:'answer',sdp:answer.sdp});
     }catch(error){if(active===run)cleanup(error.name==='NotAllowedError'?'Microphone permission was declined. You can allow it and retry.':error.name==='NotFoundError'?'No microphone was found. Connect one and retry.':error.message||'Connection failed. Please try again.');}
+  });
+  continueButton.addEventListener('click',()=>{
+    const run=active;if(!run?.connected||continueButton.disabled||run.channel.readyState!=='open')return;
+    run.responding=true;run.notice='';continueButton.disabled=true;status('Asking your tutor to continue…');
+    run.channel.send(JSON.stringify({type:'response.create',response:{instructions:'Continue the beginner Greetings & Names exercise from the conversation so far. If the last reply was cut short, briefly restate it. Ask one simple Korean introductions question, with brief English help if needed. Use at most two short sentences, then wait.'}}));
   });
   mute.addEventListener('click',()=>{if(!active?.stream)return;const muted=mute.getAttribute('aria-pressed')!=='true';active.stream.getAudioTracks().forEach(track=>track.enabled=!muted);mute.setAttribute('aria-pressed',String(muted));mute.textContent=muted?'Unmute microphone':'Mute microphone';status(muted?'Microphone muted.':'Microphone on.');});
   stop.addEventListener('click',()=>cleanup('Conversation ended. Your vocabulary progress is saved.'));

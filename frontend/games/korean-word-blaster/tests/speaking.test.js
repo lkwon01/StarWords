@@ -22,7 +22,7 @@ function fixture(options={}){
   const stream={getTracks:()=>[track],getAudioTracks:()=>[track]};
   const peers=[];let fetchCalls=0;
   class Peer {
-    constructor(){peers.push(this);this.channel=new Element();this.channel.send=data=>{this.sent=JSON.parse(data);};this.channel.close=()=>{this.channel.onclose?.();};}
+    constructor(){peers.push(this);this.messages=[];this.channel=new Element();this.channel.readyState='open';this.channel.send=data=>{this.sent=JSON.parse(data);this.messages.push(this.sent);if(this.sent.type==='session.update')this.channel.onmessage({data:JSON.stringify({type:'session.updated'})});};this.channel.close=()=>{this.channel.onclose?.();};}
     addTrack(){}
     createDataChannel(){return this.channel;}
     async createOffer(){return {sdp:'v=0\r\n'};}
@@ -32,7 +32,7 @@ function fixture(options={}){
   }
   const environment={AbortController,RTCPeerConnection:Peer,navigator:{mediaDevices:{getUserMedia:options.getUserMedia||(async()=>stream)}},document:new Element(),addEventListener(){},removeEventListener(){},fetch:async()=>{fetchCalls++;return {ok:true,json:async()=>({sdp:'answer'})};}};
   const dispose=mountSpeakingDemo(root,{counts:{hello:2,name:1},endpoint:options.endpoint??'https://example.test/speaking/session',getToken:options.getToken||(async()=>'token'),onExit(){},environment});
-  const get=id=>find('#speaking-'+id);
+  const get=id=>id==='continue'?find('.center-actions').children.find(node=>node.id==='speaking-continue'):find('#speaking-'+id);
   const start=async()=>{get('consent').checked=true;await get('consent').dispatch('change');await get('start').dispatch('click');};
   return {get,track,peers,start,dispose,fetchCalls:()=>fetchCalls};
 }
@@ -60,4 +60,24 @@ test('permission denial allows retry and missing endpoint disables starting',asy
 });
 test('tutor captions are rendered as text, never HTML',async()=>{
   const f=fixture();await f.start();f.peers[0].channel.onmessage({data:JSON.stringify({type:'response.output_audio_transcript.done',transcript:'<img onerror=alert(1)>'})});assert.equal(f.get('transcript').children[0].textContent,'STAR: <img onerror=alert(1)>');f.dispose();
+});
+test('incomplete audio replies offer recovery after playback drains without reconnecting',async()=>{
+  const f=fixture();await f.start();const peer=f.peers[0];
+  const emit=event=>peer.channel.onmessage({data:JSON.stringify(event)});
+  assert.equal(peer.messages[0].session.max_output_tokens,768);
+  emit({type:'output_audio_buffer.started'});
+  emit({type:'response.done',response:{status:'incomplete',status_details:{reason:'max_output_tokens'}}});
+  assert.equal(f.get('continue').disabled,true);
+  emit({type:'output_audio_buffer.stopped'});
+  assert.match(f.get('status').textContent,/cut short/);assert.equal(f.get('continue').disabled,false);
+  f.get('continue').dispatch('click');assert.equal(peer.sent.type,'response.create');assert.equal(f.get('continue').disabled,true);assert.equal(f.fetchCalls(),1);f.dispose();
+});
+test('normal turn completion and detected speech show the learner what to do',async()=>{
+  const f=fixture();await f.start();const emit=event=>f.peers[0].channel.onmessage({data:JSON.stringify(event)});
+  emit({type:'response.done',response:{status:'completed'}});assert.match(f.get('status').textContent,/Your turn/);
+  emit({type:'input_audio_buffer.speech_started'});assert.match(f.get('status').textContent,/Listening/);assert.equal(f.get('continue').disabled,true);
+  emit({type:'input_audio_buffer.speech_stopped'});emit({type:'response.created'});assert.equal(f.get('continue').disabled,true);f.dispose();
+});
+test('failed response shuts down microphone instead of leaving a connected screen',async()=>{
+  const f=fixture();await f.start();f.peers[0].channel.onmessage({data:JSON.stringify({type:'response.done',response:{status:'failed'}})});assert.equal(f.track.stopped,true);assert.equal(f.get('continue').disabled,true);assert.match(f.get('status').textContent,/could not finish/);f.dispose();
 });
