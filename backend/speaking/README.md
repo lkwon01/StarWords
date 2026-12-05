@@ -4,7 +4,7 @@ Speaking practice is available to every user who signs in through the existing S
 
 ## Lesson support and rollout
 
-After completing Days 1–6, learners can choose Practice Speaking for that day's topic. The existing consent, English guidance, captions, mute/end controls, two-minute browser timer and shared daily quota remain in place. Day 7 is unchanged.
+After completing Days 1–6, learners can choose Practice Speaking for that day's topic. The existing consent, English guidance, captions, mute/end controls, five-minute browser timer and shared daily quota remain in place. Day 7 is unchanged.
 
 Deploy the backend **before** the updated frontend using the existing stack procedure below. Include `lessons.json` in the SAM build (it lives beside `lambda_function.py`). Old Day 1 requests that omit `day` continue to work. New requests send an integer day from 1 through 6 and only that day's vocabulary counts; unsupported days and mismatched vocabulary return 400. A frontend-only deployment will fail for Days 2–6 against the old backend.
 
@@ -26,7 +26,7 @@ Deploy `template.yaml` with AWS SAM in us-east-1. Supply OpenAISecretArn pointin
 ## Existing usage limits
 
 - Five connection attempts per signed-in account per UTC day. Failed upstream attempts also consume a slot. The quota is enforced atomically in DynamoDB.
-- The browser ends a session after two minutes. This remains a client-side timer, not a server-enforced duration or spending cap.
+- The browser ends a session after five minutes. This remains a client-side timer, not a server-enforced duration or spending cap.
 - API request throttling remains enabled. There is no longer a per-function reserved-concurrency setting.
 - There is no application-wide dollar cap. More registered accounts can incur more usage; configure the speaking API key's enforced spend limit separately from the support key and monitor usage. AWS costs are separate.
 - Audio goes to OpenAI after explicit microphone consent. Star Words does not save conversation audio or captions. Review the provider data settings, privacy disclosures and age-appropriate consent before inviting children.
@@ -40,10 +40,14 @@ Deploy `template.yaml` with AWS SAM in us-east-1. Supply OpenAISecretArn pointin
 
 The flight academy home now has **My progress**. Speaking records follow the signed-in learner across devices. Listening recognitions/stars are explicitly labelled as device-local; wallet, unlocks and past guest progress are not uploaded or migrated. Historic speaking activity before this update cannot be reconstructed.
 
-The browser records a session only after the tutor connects and detects learner speech. On End conversation, navigation, timeout or connection cleanup it submits practice duration (from first speech, capped at 120 seconds). This is participation telemetry, not proof of pronunciation or mastery. No audio/transcripts are stored. Browser closure/network loss can prevent the best-effort save; save failures are shown when the page remains open.
+The browser records a session only after the tutor connects and detects learner speech. On End conversation, navigation, timeout or connection cleanup it submits practice duration (from first speech, capped at 300 seconds). This is participation telemetry, not proof of pronunciation or mastery. No audio/transcripts are stored. Browser closure/network loss can prevent the best-effort save; save failures are shown when the page remains open.
 
 **Deploy the full SAM stack for this update. Editing Lambda code alone is insufficient.** Run `sam build` and `sam deploy --stack-name starwords-speaking-demo-v2 --region us-east-1` with the existing samconfig parameters. The changeset must add PracticeProgress, the PRACTICE_TABLE environment variable, table IAM permissions, GET/POST /speaking/progress routes and GET in CORS. Preserve the existing API, Cognito settings, quota table and secrets. Then deploy the frontend.
 
 The dedicated DynamoDB table partitions by the Cognito JWT subject, never a client-supplied user ID. Server-created session IDs bind each practice to its owner and day. Completion plus daily aggregates are transactional and idempotent. The server bounds durations by elapsed session time; records must finish within ten minutes. Session metadata expires after one day; per-day account aggregates persist, and the table is retained on stack deletion. The five-attempt daily voice quota remains shared across days.
 
 After rollout: verify another signed-in browser sees the same speaking totals; a different account sees none of those records; ending without speaking counts nothing; repeating a save counts once. Anonymous progress requests must return 401. Real microphone and deployed AWS checks remain necessary.
+
+## Five-minute session update
+
+Update the speaking backend before deploying the five-minute frontend. Both `lambda_function.py` and `tracking.py` changed: the tutor continues beyond three replies, and tracking accepts up to 300 seconds. An older tracking backend rejects saves above 120 seconds. The existing SAM stack procedure above deploys both files together. Existing saved progress is preserved.

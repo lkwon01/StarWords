@@ -12,7 +12,7 @@ export async function loadAccountProgress({endpoint,getToken,fetcher=globalThis.
 }
 export async function saveSpeakingProgress({endpoint,token,sessionId,seconds,fetcher=globalThis.fetch}){
   if(!sessionId)throw new Error('Account tracking needs a backend update.');
-  const request={method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({sessionId,seconds:Math.min(120,Math.max(1,Math.floor(seconds)))}),keepalive:true};
+  const request={method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({sessionId,seconds:Math.min(300,Math.max(1,Math.floor(seconds)))}),keepalive:true};
   for(let attempt=0;attempt<2;attempt++){
     try{
       const response=await fetcher(progressEndpoint(endpoint),request);

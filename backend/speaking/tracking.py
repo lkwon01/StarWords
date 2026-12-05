@@ -34,7 +34,7 @@ def read_progress(subject):
 def finish_session(subject, body):
     session_id = body.get('sessionId')
     seconds = body.get('seconds')
-    if not isinstance(session_id, str) or len(session_id) != 36 or type(seconds) is not int or not 1 <= seconds <= 120:
+    if not isinstance(session_id, str) or len(session_id) != 36 or type(seconds) is not int or not 1 <= seconds <= 300:
         return 400, {'error': 'Invalid practice record'}
     try:
         uuid.UUID(session_id)
@@ -51,7 +51,7 @@ def finish_session(subject, body):
     elapsed = now - int(record['startedAt'])
     if elapsed < 1 or elapsed > 600:
         return 400, {'error': 'Practice session expired or too short'}
-    seconds = min(seconds, elapsed, 120)
+    seconds = min(seconds, elapsed, 300)
     timestamp = datetime.now(timezone.utc).isoformat()
     # Mark once and aggregate in one transaction; retries cannot count a session twice.
     try:

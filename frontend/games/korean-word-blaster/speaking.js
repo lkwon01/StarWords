@@ -58,8 +58,8 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
         let event;try{event=JSON.parse(data);}catch{return;}
         if(event.type==='session.created'){
           mute.disabled=false;status('Preparing your tutor…');
-          run.timer=setTimeout(()=>cleanup('Demo finished. Great speaking practice!'),120000);
-          const englishGuidance = 'Teaching language: English. Use English for all instructions, questions, explanations, encouragement and corrections. The learner cannot understand Korean yet. Explain one short Korean phrase in English, model it slowly, then ask in English for a repeat. Never ask a Korean-only question. Accept English replies and help turn them into simple Korean. Keep each turn to two short sentences and wait. Use only pretend personal details. After about three learner replies, give an English recap and invite End conversation. Until then, finish feedback with one simple English question or invitation to repeat.';
+          run.timer=setTimeout(()=>cleanup('Five-minute practice finished. Great speaking!'),300000);
+          const englishGuidance = 'Teaching language: English. Use English for all instructions, questions, explanations, encouragement and corrections. The learner cannot understand Korean yet. Explain one short Korean phrase in English, model it slowly, then ask in English for a repeat. Never ask a Korean-only question. Accept English replies and help turn them into simple Korean. Keep each turn to two short sentences and wait. Use only pretend personal details. Continue practicing for up to five minutes, unless the learner asks to stop. Do not end after a fixed number of replies. Finish feedback with one simple English question or invitation to repeat.';
           const baseInstructions=typeof event.session?.instructions==='string'?event.session.instructions:'You are STAR, a friendly AI tutor teaching beginner Korean.';
           run.channel.send(JSON.stringify({type:'session.update',session:{type:'realtime',max_output_tokens:768,instructions:baseInstructions+'\n'+englishGuidance+'\nCurrent lesson: Day '+day+', '+lesson.title+'. Use only this topic and its vocabulary: '+words.map(([,word])=>word).join(', ')+'\nPracticed words: '+known.map(([,word])=>word).join(', ')}}));
         }
@@ -125,7 +125,7 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
   const hidden=()=>{if(environment.document.hidden)cleanup('Conversation ended because you left the page.');};
   const unload=()=>cleanup();
   environment.document.addEventListener('visibilitychange',hidden);environment.addEventListener('pagehide',unload);
-  status(!configured?'Speaking practice is being set up. You can finish for now.':!supported?'Live speaking needs a browser with microphone and WebRTC support.':'A short, optional conversation. Microphone starts only after you agree and select Start speaking.');ready();
+  status(!configured?'Speaking practice is being set up. You can finish for now.':!supported?'Live speaking needs a browser with microphone and WebRTC support.':'An optional conversation of up to five minutes. Microphone starts only after you agree and select Start speaking.');ready();
   return ()=>{cleanup();disposed=true;environment.document.removeEventListener('visibilitychange',hidden);environment.removeEventListener('pagehide',unload);};
 }
 

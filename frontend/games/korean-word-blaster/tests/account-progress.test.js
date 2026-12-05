@@ -16,9 +16,9 @@ test('dashboard uses authenticated uncached progress endpoint',async()=>{
 });
 test('save retries the same session ID and never sends account identity or conversation content',async()=>{
   const requests=[];
-  await saveSpeakingProgress({endpoint:'https://example.test/speaking/session',token:'token',sessionId:'session',seconds:300,fetcher:async(url,request)=>{requests.push(request);return {ok:requests.length>1,status:503};}});
+  await saveSpeakingProgress({endpoint:'https://example.test/speaking/session',token:'token',sessionId:'session',seconds:600,fetcher:async(url,request)=>{requests.push(request);return {ok:requests.length>1,status:503};}});
   assert.equal(requests.length,2);assert.equal(requests[0].keepalive,true);assert.equal(requests[0].body,requests[1].body);
-  assert.deepEqual(JSON.parse(requests[0].body),{sessionId:'session',seconds:120});
+  assert.deepEqual(JSON.parse(requests[0].body),{sessionId:'session',seconds:300});
 });
 test('save failures are visible instead of claiming success',async()=>{
   await assert.rejects(saveSpeakingProgress({endpoint:'https://example.test/speaking/session',token:'t',sessionId:'s',seconds:5,fetcher:async()=>({ok:false,status:401})}),/could not be saved/);
