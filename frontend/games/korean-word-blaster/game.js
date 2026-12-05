@@ -187,15 +187,15 @@ function finish(){
   const s=session;if(s.completed)return;s.completed=true;s.phase='results';
   const stars=starsFor(s.correct,s.queue.length),oldLevel=levelFor(progress.xp);
   progress=completeMission(progress,s.stage,stars,s.practice);s.coins+=30;s.levelUp||=levelFor(progress.xp)>oldLevel;save();
-  view(`<section class="reward-panel"><span class="eyebrow">${s.stage===stages.length-1?'VOCABULARY GALAXY COMPLETE':'DAY COMPLETE'}</span><div class="medal">${icon('star')}</div><h2>${s.levelUp?'Level up, space pilot!':'Beautiful flying, pilot.'}</h2><div class="big-stars" aria-label="${stars} out of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><div class="rewards"><div>${coin(s.coins)}<small>COINS COLLECTED</small></div><div><strong>${s.score}</strong><small>MISSION POINTS</small></div><div><strong>Lv. ${levelFor(progress.xp)}</strong><small>PILOT LEVEL</small></div></div><div class="xp-track" aria-label="${progress.xp%150} of 150 experience toward the next level"><span style="width:${progress.xp%150/150*100}%"></span></div><p class="parent-note">Listening stars · +30 mission bonus</p>${s.stage===0?`<div class="speaking-invite"><h3>Ready to use your words?</h3><p>Try a short live AI conversation using Greetings &amp; Names.</p>${button('speaking-demo','talk','Practice Speaking','primary large')}<p class="parent-note">Optional private demo · your listening progress is already saved</p></div>`:''}${s.stage===stages.length-1?`<div class="word-replay">${words.map(item=>`<button data-line="${item.id}" aria-label="Hear word: ${item.en}">${picture(item.icon)}${icon('speaker')}${label(item)}</button>`).join('')}</div>`:''}<div class="center-actions">${button(s.stage<stages.length-1?'next-mission':'home',s.stage<stages.length-1?'arrow':'home',s.stage<stages.length-1?'Next Day':'Home','primary large')}${button('shop','bag','Space shop','gold')}${button('replay-mission','replay','Replay')}</div><p id="status" class="status">A little practice. A little more confidence.</p></section>`,'results');
+  view(`<section class="reward-panel"><span class="eyebrow">${s.stage===stages.length-1?'VOCABULARY GALAXY COMPLETE':'DAY COMPLETE'}</span><div class="medal">${icon('star')}</div><h2>${s.levelUp?'Level up, space pilot!':'Beautiful flying, pilot.'}</h2><div class="big-stars" aria-label="${stars} out of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><div class="rewards"><div>${coin(s.coins)}<small>COINS COLLECTED</small></div><div><strong>${s.score}</strong><small>MISSION POINTS</small></div><div><strong>Lv. ${levelFor(progress.xp)}</strong><small>PILOT LEVEL</small></div></div><div class="xp-track" aria-label="${progress.xp%150} of 150 experience toward the next level"><span style="width:${progress.xp%150/150*100}%"></span></div><p class="parent-note">Listening stars · +30 mission bonus</p>${s.stage<6?`<div class="speaking-invite"><h3>Ready to use your words?</h3><p>Try a short live AI conversation using ${stages[s.stage].title}.</p>${button('speaking-demo','talk','Practice Speaking','primary large')}<p class="parent-note">Optional private demo · your listening progress is already saved</p></div>`:''}${s.stage===stages.length-1?`<div class="word-replay">${words.map(item=>`<button data-line="${item.id}" aria-label="Hear word: ${item.en}">${picture(item.icon)}${icon('speaker')}${label(item)}</button>`).join('')}</div>`:''}<div class="center-actions">${button(s.stage<stages.length-1?'next-mission':'home',s.stage<stages.length-1?'arrow':'home',s.stage<stages.length-1?'Next Day':'Home','primary large')}${button('shop','bag','Space shop','gold')}${button('replay-mission','replay','Replay')}</div><p id="status" class="status">A little practice. A little more confidence.</p></section>`,'results');
   audio.effect('coin');
 }
 function speakingDemo(){
-  if(session?.stage!==0 || !session.completed)return;
-  const counts={...session.counts};
+  if(!session?.completed || session.stage<0 || session.stage>=6)return;
+  const counts={...session.counts}, day=session.stage+1;
   view('', 'speaking');
   disposeSpeaking=mountSpeakingDemo(app, {
-    counts,
+    counts, day,
     endpoint: import.meta.env.VITE_SPEAKING_API_URL || '',
     getToken: async()=>{
       const {userManager}=await import('../../main.js');
@@ -292,3 +292,4 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 settings();save();
 const entryMode = new URLSearchParams(window.location.search).get('mode');
 if(entryMode==='mission')start();else if(entryMode==='practice')practice();else home();
+

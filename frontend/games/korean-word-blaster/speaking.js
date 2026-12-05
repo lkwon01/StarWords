@@ -1,14 +1,18 @@
+import {stages, words as vocabulary} from './content.js';
 // Opt-in live voice practice for signed-in users. No audio or transcripts are saved by this app.
-export function mountSpeakingDemo(root, {counts, endpoint, getToken, onExit, environment = globalThis}) {
-  const words = [['hello','안녕하세요'],['me','저'],['name','이름'],['usa','미국'],['korea','한국'],['came','왔어요'],['belgium','벨기에']];
+export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, onExit, environment = globalThis}) {
+  if(!Number.isInteger(day)||day<1||day>6)throw new RangeError('Speaking practice supports Days 1–6.');
+  const lesson=stages[day-1];
+  const words=lesson.ids.map(id=>[id,vocabulary.find(word=>word.id===id).ko]);
+  const first=vocabulary.find(word=>word.id===lesson.ids[0]);
   const known = words.filter(([id]) => Number(counts[id]) >= 2);
-  root.innerHTML = `<section class="solo-panel speaking-panel"><span class="eyebrow">GREETINGS &amp; NAMES · LIVE AI PRACTICE</span><h2 tabindex="-1">Meet your Korean tutor.</h2><p>Say hello, introduce a practice name, and talk about a country. Your tutor guides you in English and helps you try one short Korean phrase at a time.</p><p class="speaking-words"></p><p>Use a made-up name. Your microphone audio is sent to OpenAI during the session. This app does not save the conversation. AI feedback can make mistakes.</p><label class="speaking-consent"><input type="checkbox" id="speaking-consent"> I agree to use my microphone for this live AI conversation.</label><div class="center-actions"><button class="control primary" id="speaking-start">Start speaking</button><button class="control" id="speaking-mute" disabled aria-pressed="false">Mute microphone</button><button class="control" id="speaking-stop" disabled>End conversation</button><button class="control" id="speaking-exit">Finish for now</button></div><p id="speaking-status" class="status" role="status"></p><audio id="speaking-output" controls autoplay aria-label="AI tutor audio"></audio><div id="speaking-transcript" class="speaking-transcript" aria-label="Tutor captions"></div></section>`;
+  root.innerHTML = `<section class="solo-panel speaking-panel"><span class="eyebrow">DAY ${day} · LIVE AI PRACTICE</span><h2 tabindex="-1">Meet your Korean tutor.</h2><p>Practice ${lesson.title.toLowerCase()}. Your tutor guides you in English and helps you try one short Korean phrase at a time.</p><p class="speaking-words"></p><p>Use a made-up name. Your microphone audio is sent to OpenAI during the session. This app does not save the conversation. AI feedback can make mistakes.</p><label class="speaking-consent"><input type="checkbox" id="speaking-consent"> I agree to use my microphone for this live AI conversation.</label><div class="center-actions"><button class="control primary" id="speaking-start">Start speaking</button><button class="control" id="speaking-mute" disabled aria-pressed="false">Mute microphone</button><button class="control" id="speaking-stop" disabled>End conversation</button><button class="control" id="speaking-exit">Finish for now</button></div><p id="speaking-status" class="status" role="status"></p><audio id="speaking-output" controls autoplay aria-label="AI tutor audio"></audio><div id="speaking-transcript" class="speaking-transcript" aria-label="Tutor captions"></div></section>`;
   const find = id => root.querySelector('#speaking-'+id);
   const start = find('start'), stop = find('stop'), mute = find('mute'), consent = find('consent'), output = find('output');
   const continueButton=root.ownerDocument.createElement('button');
   continueButton.id='speaking-continue';continueButton.className='control';continueButton.textContent='Continue tutor';continueButton.disabled=true;
   root.querySelector('.center-actions').append(continueButton);
-  root.querySelector('.speaking-words').textContent = 'Your practiced words: '+(known.map(([,word])=>word).join(' · ') || 'Day 1 vocabulary');
+  root.querySelector('.speaking-words').textContent = 'Your practiced words: '+(known.map(([,word])=>word).join(' · ') || 'Day '+day+' vocabulary');
   root.querySelector('h2').focus({preventScroll:true});
   let active = null, disposed = false;
   const status = text => { if(!disposed) find('status').textContent = text; };
@@ -47,14 +51,14 @@ export function mountSpeakingDemo(root, {counts, endpoint, getToken, onExit, env
         if(event.type==='session.created'){
           mute.disabled=false;status('Preparing your tutor…');
           run.timer=setTimeout(()=>cleanup('Demo finished. Great speaking practice!'),120000);
-          const englishGuidance = 'Teaching language: English. Use English for all instructions, questions, explanations, encouragement and corrections. The learner cannot understand Korean yet. Explain one short Korean phrase in English, model it slowly, then ask in English for a repeat. Never ask a Korean-only question. Accept English replies and help turn them into simple Korean. Keep each turn to two short sentences and wait. Use pretend names and countries. After about three learner replies, give an English recap and invite End conversation. Until then, finish feedback with one simple English question or invitation to repeat.';
-          const baseInstructions=typeof event.session?.instructions==='string'?event.session.instructions:'You are STAR, a friendly AI tutor teaching beginner Korean greetings and introductions.';
-          run.channel.send(JSON.stringify({type:'session.update',session:{type:'realtime',max_output_tokens:768,instructions:baseInstructions+'\n'+englishGuidance+'\nPracticed words: '+known.map(([,word])=>word).join(', ')}}));
+          const englishGuidance = 'Teaching language: English. Use English for all instructions, questions, explanations, encouragement and corrections. The learner cannot understand Korean yet. Explain one short Korean phrase in English, model it slowly, then ask in English for a repeat. Never ask a Korean-only question. Accept English replies and help turn them into simple Korean. Keep each turn to two short sentences and wait. Use only pretend personal details. After about three learner replies, give an English recap and invite End conversation. Until then, finish feedback with one simple English question or invitation to repeat.';
+          const baseInstructions=typeof event.session?.instructions==='string'?event.session.instructions:'You are STAR, a friendly AI tutor teaching beginner Korean.';
+          run.channel.send(JSON.stringify({type:'session.update',session:{type:'realtime',max_output_tokens:768,instructions:baseInstructions+'\n'+englishGuidance+'\nCurrent lesson: Day '+day+', '+lesson.title+'. Use only this topic and its vocabulary: '+words.map(([,word])=>word).join(', ')+'\nPracticed words: '+known.map(([,word])=>word).join(', ')}}));
         }
         if(event.type==='session.updated' && !run.connected){
           clearTimeout(run.connectTimer);
           run.connected=true;run.responding=true;
-          run.channel.send(JSON.stringify({type:'response.create',response:{instructions:'Begin the Greetings & Names demo in English. Introduce yourself as STAR, an AI tutor. Explain that 안녕하세요 means hello, say it slowly, and ask in English for the learner to repeat. Use two short sentences and wait for their reply.'}}));
+          run.channel.send(JSON.stringify({type:'response.create',response:{instructions:`Begin Day ${day}: ${lesson.title} in English. Introduce yourself as STAR, an AI tutor. Explain that ${first.ko} means ${first.en}, say it slowly, and ask in English for the learner to repeat. Use two short sentences and wait for their reply.`}}));
           status('Your tutor is getting ready…');
         }
         if(event.type==='input_audio_buffer.speech_started'){
@@ -92,7 +96,7 @@ export function mountSpeakingDemo(root, {counts, endpoint, getToken, onExit, env
       const offer=await run.peer.createOffer();if(active!==run)return;
       await run.peer.setLocalDescription(offer);if(active!==run)return;
       status('Connecting to your tutor…');
-      const response=await environment.fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({sdp:offer.sdp,counts:Object.fromEntries(words.map(([id])=>[id,Math.min(2,Math.max(0,Number(counts[id])||0))]))}),signal:run.abort.signal});
+      const response=await environment.fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({sdp:offer.sdp,day,counts:Object.fromEntries(words.map(([id])=>[id,Math.min(2,Math.max(0,Number(counts[id])||0))]))}),signal:run.abort.signal});
       if(active!==run)return;
       if(!response.ok){const messages={401:'Your sign-in expired. Sign in again on the home page.',403:'Speaking access was denied. Please sign in again or contact Star Words support.',429:'Today’s demo limit is reached. Try again tomorrow.',503:'The speaking tutor is not configured yet.'};throw new Error(messages[response.status]||'The tutor is unavailable. Please try again later.');}
       const answer=await response.json();if(active!==run)return;
@@ -103,7 +107,7 @@ export function mountSpeakingDemo(root, {counts, endpoint, getToken, onExit, env
   continueButton.addEventListener('click',()=>{
     const run=active;if(!run?.connected||continueButton.disabled||run.channel.readyState!=='open')return;
     run.responding=true;run.notice='';continueButton.disabled=true;status('Asking your tutor to continue…');
-    run.channel.send(JSON.stringify({type:'response.create',response:{instructions:'Continue the beginner Greetings & Names exercise from the conversation so far. If the last reply was cut short, briefly restate it. Use English to explain the next short Korean greetings or introductions phrase, model it slowly, and ask in English for the learner to try it. Accept English replies. Use at most two short sentences, then wait.'}}));
+    run.channel.send(JSON.stringify({type:'response.create',response:{instructions:`Continue Day ${day}: ${lesson.title} from the conversation so far. If the last reply was cut short, briefly restate it. Use English to explain the next short Korean phrase from this lesson, model it slowly, and ask in English for the learner to try it. Accept English replies. Use at most two short sentences, then wait.`}}));
   });
   mute.addEventListener('click',()=>{if(!active?.stream)return;const muted=mute.getAttribute('aria-pressed')!=='true';active.stream.getAudioTracks().forEach(track=>track.enabled=!muted);mute.setAttribute('aria-pressed',String(muted));mute.textContent=muted?'Unmute microphone':'Mute microphone';status(muted?'Microphone muted.':'Microphone on.');});
   stop.addEventListener('click',()=>cleanup('Conversation ended. Your vocabulary progress is saved.'));
@@ -114,3 +118,4 @@ export function mountSpeakingDemo(root, {counts, endpoint, getToken, onExit, env
   status(!configured?'Speaking practice is being set up. You can finish for now.':!supported?'Live speaking needs a browser with microphone and WebRTC support.':'A short, optional conversation. Microphone starts only after you agree and select Start speaking.');ready();
   return ()=>{cleanup();disposed=true;environment.document.removeEventListener('visibilitychange',hidden);environment.removeEventListener('pagehide',unload);};
 }
+
