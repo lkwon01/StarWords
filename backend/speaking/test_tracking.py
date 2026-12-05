@@ -42,7 +42,7 @@ class TrackingTests(unittest.TestCase):
 
     def test_duration_is_bounded_by_server_elapsed_time(self):
         session=self.begin()
-        self.assertEqual(self.finish(session,seconds=120,now=1005)[0],200)
+        self.assertEqual(self.finish(session,seconds=300,now=1005)[0],200)
         self.assertEqual(tracking.read_progress('alice')['days'][0]['seconds'],5)
 
     def test_multiple_sessions_aggregate_by_day(self):
@@ -53,7 +53,7 @@ class TrackingTests(unittest.TestCase):
 
     def test_invalid_and_expired_records_do_not_count(self):
         session=self.begin()
-        for seconds in [0,-1,121,True,'30',1.5,None]:
+        for seconds in [0,-1,301,True,'30',1.5,None]:
             self.assertEqual(self.finish(session,seconds=seconds)[0],400)
         self.assertEqual(self.finish(session,now=2000)[0],400)
         self.assertEqual(self.finish(session,now=1000)[0],400)
@@ -84,3 +84,8 @@ class TrackingTests(unittest.TestCase):
             with self.assertRaises(ClientError): self.finish(session)
         self.assertEqual(tracking.read_progress('alice'),{'days':[]})
         self.assertEqual(self.finish(session)[0],200)
+
+    def test_full_five_minute_practice_is_saved(self):
+        session=self.begin()
+        self.assertEqual(self.finish(session,seconds=300,now=1300)[0],200)
+        self.assertEqual(tracking.read_progress('alice')['days'][0]['seconds'],300)

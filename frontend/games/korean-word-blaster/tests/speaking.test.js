@@ -121,3 +121,15 @@ test('learner speech saves once on end, using the issued session ID and duration
   assert.equal(f.requests[1].url,'https://example.test/speaking/progress');
   assert.deepEqual(f.requests[1].body,{sessionId:'practice-id',seconds:40});
 });
+
+test('five-minute timeout ends the conversation and releases the microphone',async(t)=>{
+  const original=globalThis.setTimeout;let expire;
+  t.mock.method(globalThis,'setTimeout',(callback,delay,...args)=>{
+    if(delay===300000)expire=callback;
+    return original(callback,delay,...args);
+  });
+  const f=fixture();await f.start();
+  assert.equal(typeof expire,'function');expire();
+  assert.equal(f.track.stopped,true);assert.equal(f.peers[0].closed,true);
+  assert.match(f.get('status').textContent,/Five-minute practice finished/);f.dispose();
+});
