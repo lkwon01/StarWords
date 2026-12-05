@@ -1,3 +1,4 @@
+import {mountDashboard} from './dashboard.js';
 import {items, stages, words, shopItems, choicesFor, targetPool, hitReward, starsFor, shuffle} from './content.js';
 import {freshProgress, readProgress, writeProgress, earn, completeMission, levelFor, purchase, masteryTotal, recognize, roundQueue, repeatNeeded} from './progress.js';
 import {GameAudio} from './audio.js';
@@ -63,7 +64,7 @@ function leaveSession(){session?.releasePause?.();session=null;document.querySel
 function home() {
   leaveSession();
   view(`<section class="home-hero"><div class="hero-copy"><div class="eyebrow"><span class="signal-dot"></span> STARWORDS FLIGHT ACADEMY</div><h1>Little pilot.<br><em>Big universe.</em></h1><p class="hero-sub">A Korean listening & speaking adventure.</p><div class="hero-cta">${button('start','play','Launch mission','primary launch')}${button('shop','bag','Space shop','shop-link')}</div><div class="how-it-works"><span>${icon('speaker')} Listen</span><i>·</i><span>${icon('aim')} Aim</span><i>·</i><span>${icon('talk')} Say it</span></div><p class="parent-note">No reading needed. No timer. Just a little courage.</p></div><div class="hero-ship" aria-hidden="true"><div class="orbit-ring"></div>${ship()}<div class="ship-caption"><span class="signal-dot"></span> ${shopItems.find(item=>item.id===progress.equipped.ship).name.toUpperCase()}<small>ALL SYSTEMS READY</small></div></div></section>
-    <section class="mission-section"><div class="section-heading"><div><span class="eyebrow">YOUR FLIGHT PATH</span><h2>Seven days. A universe of words.</h2></div>${button('practice','replay','Free flight','compact')}</div><div class="mission-path">${missionCards(false)}</div></section>`, 'home');
+    <section class="mission-section"><div class="section-heading"><div><span class="eyebrow">YOUR FLIGHT PATH</span><h2>Seven days. A universe of words.</h2></div><div class="center-actions">${button('dashboard','star','My progress','compact')}${button('practice','replay','Free flight','compact')}</div></div><div class="mission-path">${missionCards(false)}</div></section>`, 'home');
 }
 function missionCards(practice) {
   return stages.map((stage,i)=>`<button class="mission-card ${i===progress.unlocked?'current':''}" data-stage="${i}" data-practice="${practice}" ${!practice&&i>progress.unlocked?'disabled':''} aria-label="${practice?'Practice':'Day'} ${i+1}: ${stage.title}" style="--planet-color:${stage.color}"><span class="mini-planet" style="--mastery:${masteryTotal(progress.mastery[i],i)/(stage.ids.length*2)*100}%">${picture(stage.icon)}${!practice&&i>progress.unlocked?`<span class="locked">${icon('lock')}</span>`:''}</span><span class="mission-number">Day ${i+1}</span><strong>${stage.title}</strong><span class="mastery-count">${masteryTotal(progress.mastery[i],i)} / ${stage.ids.length*2} recognitions</span><span class="mission-stars" aria-label="${progress.stars[i]} of 3 stars">${'★'.repeat(progress.stars[i])}${'☆'.repeat(3-progress.stars[i])}</span></button>`).join('');
@@ -190,6 +191,15 @@ function finish(){
   view(`<section class="reward-panel"><span class="eyebrow">${s.stage===stages.length-1?'VOCABULARY GALAXY COMPLETE':'DAY COMPLETE'}</span><div class="medal">${icon('star')}</div><h2>${s.levelUp?'Level up, space pilot!':'Beautiful flying, pilot.'}</h2><div class="big-stars" aria-label="${stars} out of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><div class="rewards"><div>${coin(s.coins)}<small>COINS COLLECTED</small></div><div><strong>${s.score}</strong><small>MISSION POINTS</small></div><div><strong>Lv. ${levelFor(progress.xp)}</strong><small>PILOT LEVEL</small></div></div><div class="xp-track" aria-label="${progress.xp%150} of 150 experience toward the next level"><span style="width:${progress.xp%150/150*100}%"></span></div><p class="parent-note">Listening stars · +30 mission bonus</p>${s.stage<6?`<div class="speaking-invite"><h3>Ready to use your words?</h3><p>Try a short live AI conversation using ${stages[s.stage].title}.</p>${button('speaking-demo','talk','Practice Speaking','primary large')}<p class="parent-note">Optional private demo · your listening progress is already saved</p></div>`:''}${s.stage===stages.length-1?`<div class="word-replay">${words.map(item=>`<button data-line="${item.id}" aria-label="Hear word: ${item.en}">${picture(item.icon)}${icon('speaker')}${label(item)}</button>`).join('')}</div>`:''}<div class="center-actions">${button(s.stage<stages.length-1?'next-mission':'home',s.stage<stages.length-1?'arrow':'home',s.stage<stages.length-1?'Next Day':'Home','primary large')}${button('shop','bag','Space shop','gold')}${button('replay-mission','replay','Replay')}</div><p id="status" class="status">A little practice. A little more confidence.</p></section>`,'results');
   audio.effect('coin');
 }
+async function accountToken(){
+  const {userManager}=await import('../../main.js');
+  const user=await userManager.getUser();
+  return user&&!user.expired?user.access_token:null;
+}
+function dashboard(){
+  leaveSession();view('', 'dashboard');
+  void mountDashboard(app,{endpoint:import.meta.env.VITE_SPEAKING_API_URL||'',getToken:accountToken,progress});
+}
 function speakingDemo(){
   if(!session?.completed || session.stage<0 || session.stage>=6)return;
   const counts={...session.counts}, day=session.stage+1;
@@ -197,11 +207,7 @@ function speakingDemo(){
   disposeSpeaking=mountSpeakingDemo(app, {
     counts, day,
     endpoint: import.meta.env.VITE_SPEAKING_API_URL || '',
-    getToken: async()=>{
-      const {userManager}=await import('../../main.js');
-      const user=await userManager.getUser();
-      return user&&!user.expired?user.access_token:null;
-    },
+    getToken: accountToken,
     onExit: home
   });
 }
@@ -248,6 +254,7 @@ app.addEventListener('click',event=>{
   switch(target.dataset.action){
     case 'speaking-demo':speakingDemo();break;
     case 'home':home();break;
+    case 'dashboard':dashboard();break;
     case 'start':start();break;
     case 'practice':practice();break;
     case 'shop':shop();break;
@@ -292,4 +299,5 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 settings();save();
 const entryMode = new URLSearchParams(window.location.search).get('mode');
 if(entryMode==='mission')start();else if(entryMode==='practice')practice();else home();
+
 

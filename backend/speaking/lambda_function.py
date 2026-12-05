@@ -10,6 +10,7 @@ import urllib.request
 import uuid
 
 import boto3
+import tracking
 from botocore.exceptions import ClientError
 
 LESSONS = {lesson['day']: lesson for lesson in json.loads(Path(__file__).with_name('lessons.json').read_text())}
@@ -72,6 +73,9 @@ def lambda_handler(event, context):
     subject = claims.get("sub")
     if not subject:
         return reply(401, {"error": "Sign-in required"})
+    if event.get("rawPath", "").rstrip("/").endswith("/speaking/progress"):
+        code, body = tracking.handle(event, subject)
+        return reply(code, body)
     try:
         raw = event.get("body", "")
         if event.get("isBase64Encoded"):
@@ -106,7 +110,7 @@ def lambda_handler(event, context):
             ExpressionAttributeValues={":expiry": (today + 2) * 86400, ":one": 1, ":limit": 5},
         )
         answer = create_call(body["sdp"], session_config(counts, day), key, subject)
-        return reply(200, {"sdp": answer})
+        return reply(200, {"sdp": answer, "practiceSessionId": tracking.start_session(subject, day)})
     except ClientError as error:
         if error.response.get("Error", {}).get("Code") == "ConditionalCheckFailedException":
             return reply(429, {"error": "Daily demo limit reached"})
@@ -115,4 +119,5 @@ def lambda_handler(event, context):
         return reply(503, {"error": "Tutor not configured"})
     except (urllib.error.URLError, TimeoutError):
         return reply(502, {"error": "Tutor temporarily unavailable"})
+
 

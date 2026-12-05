@@ -23,9 +23,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install boto3
-      - run: python -m unittest -v test_tutor.py
+      - run: pip install boto3 'moto[dynamodb]'
+      - run: python -m unittest discover -v
         working-directory: backend/speaking
       - uses: aws-actions/setup-sam@v2
       - run: sam validate --lint --region us-east-1
         working-directory: backend/speaking
+
