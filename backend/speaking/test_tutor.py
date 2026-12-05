@@ -27,7 +27,7 @@ class TutorTests(unittest.TestCase):
             event=self.event()
             event["requestContext"]["authorizer"]["jwt"]["claims"]["sub"]="new-user-with-no-allowlist-entry"
             response=tutor.lambda_handler(event, None)
-            self.assertEqual(json.loads(response["body"]), {"sdp": "answer"})
+            self.assertEqual(json.loads(response["body"]), {"sdp": "answer", "practiceSessionId": None})
             self.assertNotIn("server-only-key", response["body"])
             self.assertIn("Vocabulary recognized twice: 안녕하세요", create.call_args.args[1]["instructions"])
 
@@ -64,4 +64,5 @@ class TutorTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
 

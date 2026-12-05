@@ -214,3 +214,11 @@
   border: 2px solid var(--gold);
 }
 
+
+
+.progress-dashboard{max-width:70rem;margin:2rem auto;padding:clamp(1rem,3vw,2.5rem);border:1px solid #37555d;border-radius:1.5rem;background:#102431;color:#eff7fa}
+.progress-dashboard>p{font-size:1rem;line-height:1.6;color:#c7d8df}
+.progress-summary{padding:1rem;margin:1rem 0;font-size:1.125rem;color:#a4eadb}
+.progress-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem;margin-bottom:1.5rem}
+.progress-day{padding:1.25rem;border:1px solid #37555d;border-radius:1rem;background:#0b1b26}
+.progress-day h3{font-size:1.125rem;margin:0 0 1rem}.progress-day p{font-size:1rem;line-height:1.5;color:#cfdee5}.progress-day .control{font-size:1rem}

@@ -35,3 +35,15 @@ Deploy `template.yaml` with AWS SAM in us-east-1. Supply OpenAISecretArn pointin
 
 `python -m unittest -v test_tutor.py` checks anonymous denial, access by a new signed-in account without an allowlist entry, validation, secret isolation and quota enforcement. The PR workflow also runs the game tests, production build and SAM lint. Live AWS and microphone verification must follow deployment.
 
+
+## Account speaking progress and dashboard
+
+The flight academy home now has **My progress**. Speaking records follow the signed-in learner across devices. Listening recognitions/stars are explicitly labelled as device-local; wallet, unlocks and past guest progress are not uploaded or migrated. Historic speaking activity before this update cannot be reconstructed.
+
+The browser records a session only after the tutor connects and detects learner speech. On End conversation, navigation, timeout or connection cleanup it submits practice duration (from first speech, capped at 120 seconds). This is participation telemetry, not proof of pronunciation or mastery. No audio/transcripts are stored. Browser closure/network loss can prevent the best-effort save; save failures are shown when the page remains open.
+
+**Deploy the full SAM stack for this update. Editing Lambda code alone is insufficient.** Run `sam build` and `sam deploy --stack-name starwords-speaking-demo-v2 --region us-east-1` with the existing samconfig parameters. The changeset must add PracticeProgress, the PRACTICE_TABLE environment variable, table IAM permissions, GET/POST /speaking/progress routes and GET in CORS. Preserve the existing API, Cognito settings, quota table and secrets. Then deploy the frontend.
+
+The dedicated DynamoDB table partitions by the Cognito JWT subject, never a client-supplied user ID. Server-created session IDs bind each practice to its owner and day. Completion plus daily aggregates are transactional and idempotent. The server bounds durations by elapsed session time; records must finish within ten minutes. Session metadata expires after one day; per-day account aggregates persist, and the table is retained on stack deletion. The five-attempt daily voice quota remains shared across days.
+
+After rollout: verify another signed-in browser sees the same speaking totals; a different account sees none of those records; ending without speaking counts nothing; repeating a save counts once. Anonymous progress requests must return 401. Real microphone and deployed AWS checks remain necessary.

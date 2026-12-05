@@ -25,7 +25,7 @@ Resources:
       CorsConfiguration:
         AllowOrigins: [!Ref FrontendOrigin]
         AllowHeaders: [authorization, content-type]
-        AllowMethods: [POST, OPTIONS]
+        AllowMethods: [GET, POST, OPTIONS]
       Auth:
         DefaultAuthorizer: Cognito
         Authorizers:
@@ -50,6 +50,25 @@ Resources:
       TimeToLiveSpecification:
         AttributeName: expiresAt
         Enabled: true
+  PracticeProgress:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: userId
+          AttributeType: S
+        - AttributeName: recordKey
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userId
+          KeyType: HASH
+        - AttributeName: recordKey
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: expiresAt
+        Enabled: true
   TutorFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -62,6 +81,7 @@ Resources:
         Variables:
           OPENAI_SECRET_ARN: !Ref OpenAISecretArn
           QUOTA_TABLE: !Ref Quotas
+          PRACTICE_TABLE: !Ref PracticeProgress
           REALTIME_MODEL: gpt-realtime-2.1
       Policies:
         - Statement:
@@ -71,7 +91,22 @@ Resources:
             - Effect: Allow
               Action: dynamodb:UpdateItem
               Resource: !GetAtt Quotas.Arn
+            - Effect: Allow
+              Action: [dynamodb:PutItem, dynamodb:GetItem, dynamodb:Query, dynamodb:UpdateItem]
+              Resource: !GetAtt PracticeProgress.Arn
       Events:
+        ReadProgress:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref DemoApi
+            Path: /speaking/progress
+            Method: GET
+        SaveProgress:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref DemoApi
+            Path: /speaking/progress
+            Method: POST
         Session:
           Type: HttpApi
           Properties:
@@ -81,3 +116,4 @@ Resources:
 Outputs:
   SpeakingEndpoint:
     Value: !Sub https://${DemoApi}.execute-api.${AWS::Region}.amazonaws.com/speaking/session
+

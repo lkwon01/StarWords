@@ -1,3 +1,4 @@
+import {saveSpeakingProgress} from './account-progress.js';
 import {stages, words as vocabulary} from './content.js';
 // Opt-in live voice practice for signed-in users. No audio or transcripts are saved by this app.
 export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, onExit, environment = globalThis}) {
@@ -6,7 +7,7 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
   const words=lesson.ids.map(id=>[id,vocabulary.find(word=>word.id===id).ko]);
   const first=vocabulary.find(word=>word.id===lesson.ids[0]);
   const known = words.filter(([id]) => Number(counts[id]) >= 2);
-  root.innerHTML = `<section class="solo-panel speaking-panel"><span class="eyebrow">DAY ${day} · LIVE AI PRACTICE</span><h2 tabindex="-1">Meet your Korean tutor.</h2><p>Practice ${lesson.title.toLowerCase()}. Your tutor guides you in English and helps you try one short Korean phrase at a time.</p><p class="speaking-words"></p><p>Use a made-up name. Your microphone audio is sent to OpenAI during the session. This app does not save the conversation. AI feedback can make mistakes.</p><label class="speaking-consent"><input type="checkbox" id="speaking-consent"> I agree to use my microphone for this live AI conversation.</label><div class="center-actions"><button class="control primary" id="speaking-start">Start speaking</button><button class="control" id="speaking-mute" disabled aria-pressed="false">Mute microphone</button><button class="control" id="speaking-stop" disabled>End conversation</button><button class="control" id="speaking-exit">Finish for now</button></div><p id="speaking-status" class="status" role="status"></p><audio id="speaking-output" controls autoplay aria-label="AI tutor audio"></audio><div id="speaking-transcript" class="speaking-transcript" aria-label="Tutor captions"></div></section>`;
+  root.innerHTML = `<section class="solo-panel speaking-panel"><span class="eyebrow">DAY ${day} · LIVE AI PRACTICE</span><h2 tabindex="-1">Meet your Korean tutor.</h2><p>Practice ${lesson.title.toLowerCase()}. Your tutor guides you in English and helps you try one short Korean phrase at a time.</p><p class="speaking-words"></p><p>Use a made-up name. Your microphone audio is sent to OpenAI during the session. This app does not save the conversation. AI feedback can make mistakes.</p><label class="speaking-consent"><input type="checkbox" id="speaking-consent"> I agree to use my microphone for this live AI conversation.</label><div class="center-actions"><button class="control primary" id="speaking-start">Start speaking</button><button class="control" id="speaking-mute" disabled aria-pressed="false">Mute microphone</button><button class="control" id="speaking-stop" disabled>End conversation</button><button class="control" id="speaking-exit">Finish for now</button></div><p id="speaking-save-status" role="status"></p><p id="speaking-status" class="status" role="status"></p><audio id="speaking-output" controls autoplay aria-label="AI tutor audio"></audio><div id="speaking-transcript" class="speaking-transcript" aria-label="Tutor captions"></div></section>`;
   const find = id => root.querySelector('#speaking-'+id);
   const start = find('start'), stop = find('stop'), mute = find('mute'), consent = find('consent'), output = find('output');
   const continueButton=root.ownerDocument.createElement('button');
@@ -25,6 +26,12 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
   function ready() { start.disabled = !supported || !configured || !consent.checked || Boolean(active); }
   function cleanup(message) {
     const run=active; active=null;
+    if(run?.connected && run.spokeAt && run.practiceSessionId){
+      const saveStatus=find('save-status');saveStatus.textContent='Saving speaking practice to your account…';
+      void saveSpeakingProgress({endpoint,token:run.token,sessionId:run.practiceSessionId,seconds:(Date.now()-run.spokeAt)/1000,fetcher:environment.fetch.bind(environment)})
+        .then(()=>{saveStatus.textContent='Speaking practice saved to your account.';})
+        .catch(error=>{saveStatus.textContent=error.message;});
+    }else if(run?.connected && run.spokeAt){find('save-status').textContent='Practice was not saved. Account tracking needs a backend update.';}
     if(run){clearTimeout(run.timer);clearTimeout(run.connectTimer);run.abort.abort();run.stream?.getTracks().forEach(track=>track.stop());run.channel?.close();run.peer?.close();}
     output.pause();output.srcObject=null;stop.disabled=true;mute.disabled=true;mute.textContent='Mute microphone';mute.setAttribute('aria-pressed','false');
     continueButton.disabled=true;
@@ -36,6 +43,7 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
     const run={abort:new environment.AbortController(),responding:false,playing:false,listening:false,connected:false};active=run;ready();stop.disabled=false;status('Checking sign-in…');
     try {
       const token=await getToken();if(active!==run)return;
+      run.token=token;
       if(!token)throw new Error('Sign in on the Star Words home page, then return to practice.');
       status('Allow microphone access to connect.');
       const stream=await environment.navigator.mediaDevices.getUserMedia({audio:true});
@@ -62,6 +70,7 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
           status('Your tutor is getting ready…');
         }
         if(event.type==='input_audio_buffer.speech_started'){
+          if(run.connected)run.spokeAt??=Date.now();
           run.listening=true;run.notice='';continueButton.disabled=true;status('Listening to you…');
         }
         if(event.type==='input_audio_buffer.speech_stopped'){
@@ -101,6 +110,7 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
       if(!response.ok){const messages={401:'Your sign-in expired. Sign in again on the home page.',403:'Speaking access was denied. Please sign in again or contact Star Words support.',429:'Today’s demo limit is reached. Try again tomorrow.',503:'The speaking tutor is not configured yet.'};throw new Error(messages[response.status]||'The tutor is unavailable. Please try again later.');}
       const answer=await response.json();if(active!==run)return;
       if(typeof answer.sdp!=='string')throw new Error('The tutor could not connect. Please try again.');
+      run.practiceSessionId=answer.practiceSessionId;
       await run.peer.setRemoteDescription({type:'answer',sdp:answer.sdp});
     }catch(error){if(active===run)cleanup(error.name==='NotAllowedError'?'Microphone permission was declined. You can allow it and retry.':error.name==='NotFoundError'?'No microphone was found. Connect one and retry.':error.message||'Connection failed. Please try again.');}
   });
@@ -118,4 +128,5 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
   status(!configured?'Speaking practice is being set up. You can finish for now.':!supported?'Live speaking needs a browser with microphone and WebRTC support.':'A short, optional conversation. Microphone starts only after you agree and select Start speaking.');ready();
   return ()=>{cleanup();disposed=true;environment.document.removeEventListener('visibilitychange',hidden);environment.removeEventListener('pagehide',unload);};
 }
+
 

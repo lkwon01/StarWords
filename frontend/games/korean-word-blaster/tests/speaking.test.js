@@ -22,7 +22,7 @@ function fixture(options={}){
   const root={querySelector:find,ownerDocument:{createElement:()=>new Element()}};
   const track={enabled:true,stopped:false,stop(){this.stopped=true;}};
   const stream={getTracks:()=>[track],getAudioTracks:()=>[track]};
-  const peers=[];let fetchCalls=0;let request;
+  const peers=[];const requests=[];let fetchCalls=0;let request;
   class Peer {
     constructor(){peers.push(this);this.messages=[];this.channel=new Element();this.channel.readyState='open';this.channel.send=data=>{this.sent=JSON.parse(data);this.messages.push(this.sent);if(this.sent.type==='session.update')this.channel.onmessage({data:JSON.stringify({type:'session.updated'})});};this.channel.close=()=>{this.channel.onclose?.();};}
     addTrack(){}
@@ -32,11 +32,11 @@ function fixture(options={}){
     async setRemoteDescription(){this.channel.onmessage({data:JSON.stringify({type:'session.created'})});}
     close(){this.closed=true;}
   }
-  const environment={AbortController,RTCPeerConnection:Peer,navigator:{mediaDevices:{getUserMedia:options.getUserMedia||(async()=>stream)}},document:new Element(),addEventListener(){},removeEventListener(){},fetch:async(url,init)=>{request=JSON.parse(init.body);fetchCalls++;return {ok:true,json:async()=>({sdp:'answer'})};}};
+  const environment={AbortController,RTCPeerConnection:Peer,navigator:{mediaDevices:{getUserMedia:options.getUserMedia||(async()=>stream)}},document:new Element(),addEventListener(){},removeEventListener(){},fetch:async(url,init)=>{request=JSON.parse(init.body);requests.push({url,body:request});fetchCalls++;return {ok:true,json:async()=>({sdp:'answer',practiceSessionId:options.practiceSessionId})};}};
   const dispose=mountSpeakingDemo(root,{counts:options.counts||{hello:2,name:1},day:options.day,endpoint:options.endpoint??'https://example.test/speaking/session',getToken:options.getToken||(async()=>'token'),onExit(){},environment});
   const get=id=>id==='continue'?find('.center-actions').children.find(node=>node.id==='speaking-continue'):find('#speaking-'+id);
   const start=async()=>{get('consent').checked=true;await get('consent').dispatch('change');await get('start').dispatch('click');};
-  return {get,track,peers,start,dispose,request:()=>request,fetchCalls:()=>fetchCalls};
+  return {get,track,peers,start,dispose,requests,request:()=>request,fetchCalls:()=>fetchCalls};
 }
 test('no microphone or paid connection before consent',async()=>{
   let requested=false;const f=fixture({getUserMedia:async()=>{requested=true;}});
@@ -105,4 +105,19 @@ test('backend vocabulary stays aligned with all six game lessons',()=>{
     const stage=stages[lesson.day-1];assert.equal(lesson.title,stage.title);
     assert.deepEqual(lesson.words,Object.fromEntries(stage.ids.map(id=>[id,words.find(w=>w.id===id).ko])));
   }
+});
+
+
+test('connected sessions without learner speech do not save practice',async()=>{
+  const f=fixture({practiceSessionId:'practice-id'});await f.start();f.get('stop').dispatch('click');
+  assert.equal(f.requests.length,1);f.dispose();
+});
+test('learner speech saves once on end, using the issued session ID and duration',async(t)=>{
+  let now=1000;t.mock.method(Date,'now',()=>now);
+  const f=fixture({practiceSessionId:'practice-id'});await f.start();
+  f.peers[0].channel.onmessage({data:JSON.stringify({type:'input_audio_buffer.speech_started'})});
+  now=41000;f.get('stop').dispatch('click');f.dispose();await new Promise(r=>setImmediate(r));
+  assert.equal(f.requests.length,2);
+  assert.equal(f.requests[1].url,'https://example.test/speaking/progress');
+  assert.deepEqual(f.requests[1].body,{sessionId:'practice-id',seconds:40});
 });
