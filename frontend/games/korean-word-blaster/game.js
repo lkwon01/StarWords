@@ -298,6 +298,6 @@ reduced.addEventListener('change',settings);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 settings();save();
 const entryMode = new URLSearchParams(window.location.search).get('mode');
-if(entryMode==='mission')start();else if(entryMode==='practice')practice();else home();
+if(entryMode==='practice')practice();else home();
 
 
