@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {loadAccountProgress,saveSpeakingProgress} from '../account-progress.js';
+import {loadAccountProgress,saveSpeakingProgress,progressEndpoint} from '../account-progress.js';
 import {formatTime} from '../dashboard.js';
 
 test('signed-out dashboard never requests another account data',async()=>{
@@ -25,4 +25,17 @@ test('save failures are visible instead of claiming success',async()=>{
 });
 test('practice duration has a readable minute and second display',()=>{
   assert.equal(formatTime(90),'1m 30s');assert.equal(formatTime(0),'0m 0s');
+});
+
+test('progress URL handles whitespace from deployment variables',()=>{
+  assert.equal(progressEndpoint('  https://example.test/speaking/session    '),'https://example.test/speaking/progress');
+  assert.equal(progressEndpoint('https://example.test/speaking/session/\n'),'https://example.test/speaking/progress');
+});
+test('both account reads and writes use progress route with padded configuration',async()=>{
+  const endpoint='https://example.test/speaking/session    ';
+  const calls=[];
+  const fetcher=async(url)=>{calls.push(url);return {ok:true,json:async()=>({days:[]})};};
+  await loadAccountProgress({endpoint,getToken:async()=>'token',fetcher});
+  await saveSpeakingProgress({endpoint,token:'token',sessionId:'id',seconds:10,fetcher});
+  assert.deepEqual(calls,['https://example.test/speaking/progress','https://example.test/speaking/progress']);
 });

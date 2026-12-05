@@ -1,6 +1,6 @@
 // No account identifiers or conversation content are accepted from the browser.
 export function progressEndpoint(endpoint){
-  return endpoint ? endpoint.replace(/\/session\/?$/, '/progress') : '';
+  return endpoint ? endpoint.trim().replace(/\/session\/?$/, '/progress') : '';
 }
 export async function loadAccountProgress({endpoint,getToken,fetcher=globalThis.fetch}){
   if(!endpoint)throw new Error('Account tracking is being set up.');

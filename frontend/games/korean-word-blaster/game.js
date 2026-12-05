@@ -198,7 +198,7 @@ async function accountToken(){
 }
 function dashboard(){
   leaveSession();view('', 'dashboard');
-  void mountDashboard(app,{endpoint:import.meta.env.VITE_SPEAKING_API_URL||'',getToken:accountToken,progress});
+  void mountDashboard(app,{endpoint:(import.meta.env.VITE_SPEAKING_API_URL||'').trim(),getToken:accountToken,progress});
 }
 function speakingDemo(){
   if(!session?.completed || session.stage<0 || session.stage>=6)return;
@@ -206,7 +206,7 @@ function speakingDemo(){
   view('', 'speaking');
   disposeSpeaking=mountSpeakingDemo(app, {
     counts, day,
-    endpoint: import.meta.env.VITE_SPEAKING_API_URL || '',
+    endpoint: (import.meta.env.VITE_SPEAKING_API_URL || '').trim(),
     getToken: accountToken,
     onExit: home
   });
