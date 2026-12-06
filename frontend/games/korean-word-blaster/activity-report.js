@@ -1,3 +1,4 @@
+import {course} from './course.js';
 import {stages} from './content.js';
 import {loadActivities} from './account-progress.js';
 
@@ -19,16 +20,16 @@ export function groupActivities(activities){
   }
   return [...days.values()];
 }
-const topic=activity=>`Day ${activity.day} · ${stages[activity.day-1]?.title||'Korean practice'}`;
+const topic=activity=>`Day ${activity.day} · ${stages[activity.day-1]?.title||course.shortName+' practice'}`;
 const duration=seconds=>`${Math.floor(seconds/60)}m ${seconds%60}s`;
 export function activitiesCSV(activities){
-  const rows=[['Date and time (local)','Activity','Lesson','Duration (seconds)','Recognitions','Listening stars']];
-  for(const a of activities)rows.push([new Date(a.occurredAt).toLocaleString(),a.kind==='speaking'?'Speaking practice':'Listening mission completed',topic(a),a.seconds,a.recognitions??'',a.stars??'']);
+  const rows=[['Language','Date and time (local)','Activity','Lesson','Duration (seconds)','Recognitions','Listening stars']];
+  for(const a of activities)rows.push([course.shortName,new Date(a.occurredAt).toLocaleString(),a.kind==='speaking'?'Speaking practice':'Listening mission completed',topic(a),a.seconds,a.recognitions??'',a.stars??'']);
   return '\ufeff'+rows.map(row=>row.map(value=>'"'+String(value).replaceAll('"','""')+'"').join(',')).join('\r\n');
 }
 export function mountActivityReport(root,options){
   const doc=root.ownerDocument;
-  root.innerHTML=`<h3>Daily activity report</h3><p>Completed listening missions and speaking practice, saved to your account from this update onward. Dates use this device’s time zone. Session time includes pauses.</p><form class="activity-filters"><label>From <input name="from" type="date" required></label><label>Through <input name="to" type="date" required></label><button class="control primary" type="submit">Load report</button><button class="control" type="button" id="activity-download" disabled>Download CSV</button></form><p class="activity-status" role="status"></p><div class="activity-days"></div>`;
+  root.innerHTML=`<h3>${course.shortName} · Daily activity report</h3><p>Completed listening missions and speaking practice, saved to your account from this update onward. Dates use this device’s time zone. Session time includes pauses.</p><form class="activity-filters"><label>From <input name="from" type="date" required></label><label>Through <input name="to" type="date" required></label><button class="control primary" type="submit">Load report</button><button class="control" type="button" id="activity-download" disabled>Download CSV</button></form><p class="activity-status" role="status"></p><div class="activity-days"></div>`;
   const form=root.querySelector('form'),from=form.elements.from,to=form.elements.to,download=root.querySelector('#activity-download'),status=root.querySelector('.activity-status'),list=root.querySelector('.activity-days');
   const isoLocal=date=>`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
   const today=new Date(),first=new Date();first.setDate(first.getDate()-29);from.value=isoLocal(first);to.value=isoLocal(today);
@@ -61,7 +62,7 @@ export function mountActivityReport(root,options){
   download.addEventListener('click',()=>{
     if(!rows.length)return;
     const url=URL.createObjectURL(new Blob([activitiesCSV(rows)],{type:'text/csv;charset=utf-8'}));
-    const link=doc.createElement('a');link.href=url;link.download=`starwords-activities-${from.value}-to-${to.value}.csv`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    const link=doc.createElement('a');link.href=url;link.download=`starwords-${course.id}-activities-${from.value}-to-${to.value}.csv`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
   void load();
 }

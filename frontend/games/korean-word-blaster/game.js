@@ -1,3 +1,4 @@
+import {course,mandarinExamples} from './course.js';
 import {beginListeningActivity,finishListeningActivity} from './account-progress.js';
 import {mountDashboard} from './dashboard.js';
 import {items, stages, words, shopItems, choicesFor, targetPool, hitReward, starsFor, shuffle} from './content.js';
@@ -9,6 +10,8 @@ import ships from './assets/art/ships.svg?url&no-inline';
 import controls from './assets/art/controls.svg?url&no-inline';
 
 const app = document.querySelector('#app');
+document.body.dataset.course=course.id;
+document.querySelector('.brand').href=course.entry;
 let disposeSpeaking = null;
 let storage;
 try { storage = window.localStorage; } catch { /* Play remains available without storage. */ }
@@ -54,7 +57,7 @@ async function narrate(entries,onComplete=()=>{}) {
   const ok=await audio.sequence(entries);
   if(run!==voiceRun||token!==generation||session?.paused)return;
   if(!ok){
-    status('Sound could not play. Tap the speaker to try again.');
+    status(audio.lastError||'Sound could not play. Tap the speaker to try again.');
     document.querySelector('#audio-retry')?.remove();
     const retry=document.createElement('button'); retry.id='audio-retry'; retry.className='control audio-retry'; retry.dataset.action='retry-audio'; retry.setAttribute('aria-label','Retry sound'); retry.innerHTML=icon('speaker'); app.append(retry);
     return;
@@ -64,8 +67,11 @@ async function narrate(entries,onComplete=()=>{}) {
 function leaveSession(){session?.releasePause?.();session=null;document.querySelector('#pause-dialog').close();document.body.classList.remove('paused');}
 function home() {
   leaveSession();
-  view(`<section class="home-hero"><div class="hero-copy"><div class="eyebrow"><span class="signal-dot"></span> STARWORDS FLIGHT ACADEMY</div><h1>Little pilot.<br><em>Big universe.</em></h1><p class="hero-sub">A Korean listening & speaking adventure.</p><div class="hero-cta">${button('start','play','Launch mission','primary launch')}${button('shop','bag','Space shop','shop-link')}</div><div class="how-it-works"><span>${icon('speaker')} Listen</span><i>·</i><span>${icon('aim')} Aim</span><i>·</i><span>${icon('talk')} Say it</span></div><p class="parent-note">No reading needed. No timer. Just a little courage.</p></div><div class="hero-ship" aria-hidden="true"><div class="orbit-ring"></div>${ship()}<div class="ship-caption"><span class="signal-dot"></span> ${shopItems.find(item=>item.id===progress.equipped.ship).name.toUpperCase()}<small>ALL SYSTEMS READY</small></div></div></section>
-    <section class="mission-section"><div class="section-heading"><div><span class="eyebrow">YOUR FLIGHT PATH</span><h2>Seven days. A universe of words.</h2></div><div class="center-actions">${button('dashboard','star','My progress','compact')}${button('practice','replay','Free flight','compact')}</div></div><div class="mission-path">${missionCards(false)}</div></section>`, 'home');
+  view(`<section class="home-hero"><div class="hero-copy"><div class="eyebrow"><span class="signal-dot"></span> STARWORDS FLIGHT ACADEMY</div><h1>Little pilot.<br><em>Big universe.</em></h1><p class="hero-sub">A ${course.name} listening & speaking adventure.</p><div class="hero-cta">${button('start','play','Launch mission','primary launch')}${button('shop','bag','Space shop','shop-link')}</div><div class="how-it-works"><span>${icon('speaker')} Listen</span><i>·</i><span>${icon('aim')} Aim</span><i>·</i><span>${icon('talk')} Say it</span></div><p class="parent-note">No reading needed. No timer. Just a little courage.</p><nav class="course-switch" aria-label="Learning language"><a href="/games/korean-word-blaster/index.html" ${course.id==='ko'?'aria-current="page"':''}>Korean</a><a href="/games/mandarin-word-blaster/index.html" ${course.id==='zh'?'aria-current="page"':''}>Mandarin Chinese · Day 1</a></nav></div><div class="hero-ship" aria-hidden="true"><div class="orbit-ring"></div>${ship()}<div class="ship-caption"><span class="signal-dot"></span> ${shopItems.find(item=>item.id===progress.equipped.ship).name.toUpperCase()}<small>ALL SYSTEMS READY</small></div></div></section>
+    <section class="mission-section"><div class="section-heading"><div><span class="eyebrow">YOUR FLIGHT PATH</span><h2>${course.id==='zh'?'Day 1. Your first Mandarin conversation.':'Seven days. A universe of words.'}</h2></div><div class="center-actions">${button('dashboard','star','My progress','compact')}${button('practice','replay','Free flight','compact')}</div></div><div class="mission-path">${missionCards(false)}</div>${course.id==='zh'?mandarinLesson():''}</section>`, 'home');
+}
+function mandarinLesson(){
+  return `<section class="mandarin-lesson"><h3>Your first introductions</h3><p>Learn seven sounds, then put them together into complete sentences.</p><div class="mandarin-examples">${mandarinExamples.map((example,i)=>`<button class="mandarin-example" data-mandarin-example="${i}"><strong lang="zh-CN">${example.text}</strong><span class="pinyin" lang="zh-Latn">${example.pinyin}</span><span>${example.en}</span><span>Listen</span></button>`).join('')}</div><p><strong>A small tone change:</strong> 你好 is written <span lang="zh-Latn">nǐ hǎo</span>. In speech the first syllable rises, like <span lang="zh-Latn">ní hǎo</span>. Listen to the whole greeting rather than saying two full dips.</p><p>Listening uses bundled synthesized Mandarin audio. Live AI speaking requires sign-in. Day 1 is available now; more Mandarin lessons can follow.</p></section>`;
 }
 function missionCards(practice) {
   return stages.map((stage,i)=>`<button class="mission-card ${i===progress.unlocked?'current':''}" data-stage="${i}" data-practice="${practice}" ${!practice&&i>progress.unlocked?'disabled':''} aria-label="${practice?'Practice':'Day'} ${i+1}: ${stage.title}" style="--planet-color:${stage.color}"><span class="mini-planet" style="--mastery:${masteryTotal(progress.mastery[i],i)/(stage.ids.length*2)*100}%">${picture(stage.icon)}${!practice&&i>progress.unlocked?`<span class="locked">${icon('lock')}</span>`:''}</span><span class="mission-number">Day ${i+1}</span><strong>${stage.title}</strong><span class="mastery-count">${masteryTotal(progress.mastery[i],i)} / ${stage.ids.length*2} recognitions</span><span class="mission-stars" aria-label="${progress.stars[i]} of 3 stars">${'★'.repeat(progress.stars[i])}${'☆'.repeat(3-progress.stars[i])}</span></button>`).join('');
@@ -82,9 +88,9 @@ function start(stage=progress.unlocked,practiceMode=false,waitForSound=false){
   teaching(waitForSound);
 }
 function soundGate(){
-  view(`<section class="solo-panel"><div class="large-symbol">${icon('speaker')}</div><h2>Sound powers this adventure.</h2><p>Tap the speaker to hear Korean and spoken directions.</p>${button('enable-sound','speaker','Turn sound on','primary large')}${button('home','home','Home')}</section>`,'sound-gate');
+  view(`<section class="solo-panel"><div class="large-symbol">${icon('speaker')}</div><h2>Sound powers this adventure.</h2><p>Tap the speaker to hear ${course.name} and spoken directions.</p>${button('enable-sound','speaker','Turn sound on','primary large')}${button('home','home','Home')}</section>`,'sound-gate');
 }
-function label(item){return `<div class="optional-label"><span class="english-meaning" lang="en">${item.en}</span><strong lang="ko">${item.ko}</strong></div>`;}
+function label(item){return `<div class="optional-label"><span class="english-meaning" lang="en">${item.en}</span><strong lang="${course.languageTag}">${item.ko}</strong>${item.pinyin?`<span class="pinyin" lang="zh-Latn">${item.pinyin}</span>`:''}</div>`;}
 function teaching(waitForSound=false){
   const s=session,stage=stages[s.stage],item=items[stage.ids[s.teachIndex]];s.phase='teach';
   view(`<section class="learning-panel"><div class="lesson-top"><span class="eyebrow">${stage.title} · DISCOVER</span>${button('pause','pause','Pause','icon-only')}</div><div class="step-dots" aria-label="Sound ${s.teachIndex+1} of ${stage.ids.length}">${stage.ids.map((_,i)=>`<i class="${i<=s.teachIndex?'lit':''}"></i>`).join('')}</div><h2>Meet a new sound.</h2><button class="discovery-picture ${item.icon==='wave'?'wave':''}" data-action="teach-replay" aria-label="Hear ${item.en}">${picture(item.icon)}</button>${label(item)}<div class="sound-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="lesson-actions">${button('teach-replay','speaker','Listen again')}${button('teach-next','arrow','Next','primary large')}</div><p id="status" class="status">Listen and look. You don’t need to read.</p></section>`,'teach');
@@ -97,13 +103,13 @@ function teaching(waitForSound=false){
     listen.setAttribute('aria-label','Tap to hear');
     listen.setAttribute('title','Tap to hear');
     listen.classList.add('primary');
-    status('Tap the picture or speaker to hear your first Korean word.');
+    status('Tap the picture or speaker to hear your first '+course.shortName+' word.');
   }else playTeaching();
 }
 function playTeaching(){
   const s=session,item=items[stages[s.stage].ids[s.teachIndex]];
   app.querySelector('[data-action="teach-next"]').disabled=true;
-  const entries=['ko/'+item.id];
+  const entries=[course.id+'/' +item.id];
   s.resume=playTeaching;
   void narrate(entries,()=>{s.phase='teach-ready';app.querySelector('[data-action="teach-next"]').disabled=false;status('Ready? Tap the arrow.');});
 }
@@ -131,7 +137,7 @@ function playPrompt(first=false,lead=[]){
   const s=session;if(!s||s.paused)return;s.phase='prompt';setTargetState(false);
   s.resume=()=>playPrompt(false,lead);
   const id=s.queue[s.index];
-  void narrate([...lead,'ko/'+id],()=>{
+  void narrate([...lead,course.id+'/' +id],()=>{
     s.phase='aim';setTargetState(true);selectTarget(s.selected);status('Aim at a picture. Tap to fire.');
     if(s.hinted)app.querySelector('[data-target="'+id+'"]').classList.add('hinted');
   });
@@ -191,7 +197,7 @@ function finish(){
   const s=session;if(s.completed)return;s.completed=true;s.phase='results';
   const stars=starsFor(s.correct,s.queue.length),oldLevel=levelFor(progress.xp);
   progress=completeMission(progress,s.stage,stars,s.practice);s.coins+=30;s.levelUp||=levelFor(progress.xp)>oldLevel;save();
-  view(`<section class="reward-panel"><span class="eyebrow">${s.stage===stages.length-1?'VOCABULARY GALAXY COMPLETE':'DAY COMPLETE'}</span><div class="medal">${icon('star')}</div><h2>${s.levelUp?'Level up, space pilot!':'Beautiful flying, pilot.'}</h2><div class="big-stars" aria-label="${stars} out of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><div class="rewards"><div>${coin(s.coins)}<small>COINS COLLECTED</small></div><div><strong>${s.score}</strong><small>MISSION POINTS</small></div><div><strong>Lv. ${levelFor(progress.xp)}</strong><small>PILOT LEVEL</small></div></div><div class="xp-track" aria-label="${progress.xp%150} of 150 experience toward the next level"><span style="width:${progress.xp%150/150*100}%"></span></div><p class="parent-note">Listening stars · +30 mission bonus</p>${s.stage<6?`<div class="speaking-invite"><h3>Ready to use your words?</h3><p>Try a short live AI conversation using ${stages[s.stage].title}.</p>${button('speaking-demo','talk','Practice Speaking','primary large')}<p class="parent-note">Optional private demo · your listening progress is already saved</p></div>`:''}${s.stage===stages.length-1?`<div class="word-replay">${words.map(item=>`<button data-line="${item.id}" aria-label="Hear word: ${item.en}">${picture(item.icon)}${icon('speaker')}${label(item)}</button>`).join('')}</div>`:''}<div class="center-actions">${button(s.stage<stages.length-1?'next-mission':'home',s.stage<stages.length-1?'arrow':'home',s.stage<stages.length-1?'Next Day':'Home','primary large')}${button('shop','bag','Space shop','gold')}${button('replay-mission','replay','Replay')}</div><p id="status" class="status">A little practice. A little more confidence.</p></section>`,'results');
+  view(`<section class="reward-panel"><span class="eyebrow">${s.stage===stages.length-1?'VOCABULARY GALAXY COMPLETE':'DAY COMPLETE'}</span><div class="medal">${icon('star')}</div><h2>${s.levelUp?'Level up, space pilot!':'Beautiful flying, pilot.'}</h2><div class="big-stars" aria-label="${stars} out of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><div class="rewards"><div>${coin(s.coins)}<small>COINS COLLECTED</small></div><div><strong>${s.score}</strong><small>MISSION POINTS</small></div><div><strong>Lv. ${levelFor(progress.xp)}</strong><small>PILOT LEVEL</small></div></div><div class="xp-track" aria-label="${progress.xp%150} of 150 experience toward the next level"><span style="width:${progress.xp%150/150*100}%"></span></div><p class="parent-note">Listening stars · +30 mission bonus</p>${s.stage<course.speakingDays?`<div class="speaking-invite"><h3>Ready to use your words?</h3><p>Try a short live AI conversation using ${stages[s.stage].title}.</p>${button('speaking-demo','talk','Practice Speaking','primary large')}<p class="parent-note">Optional private demo · your listening progress is already saved</p></div>`:''}${s.stage===stages.length-1?`<div class="word-replay">${words.map(item=>`<button data-line="${item.id}" aria-label="Hear word: ${item.en}">${picture(item.icon)}${icon('speaker')}${label(item)}</button>`).join('')}</div>`:''}<div class="center-actions">${button(s.stage<stages.length-1?'next-mission':'home',s.stage<stages.length-1?'arrow':'home',s.stage<stages.length-1?'Next Day':'Home','primary large')}${button('shop','bag','Space shop','gold')}${button('replay-mission','replay','Replay')}</div><p id="status" class="status">A little practice. A little more confidence.</p></section>`,'results');
   audio.effect('coin');
   const activitySeconds=(Date.now()-s.activityStartedAt)/1000;
   const activityStatus=document.createElement('p');activityStatus.setAttribute('role','status');activityStatus.textContent='Saving listening activity…';app.querySelector('.reward-panel').append(activityStatus);
@@ -209,7 +215,7 @@ function dashboard(){
   void mountDashboard(app,{endpoint:(import.meta.env.VITE_SPEAKING_API_URL||'').trim(),getToken:accountToken,progress});
 }
 function speakingDemo(){
-  if(!session?.completed || session.stage<0 || session.stage>=6)return;
+  if(!session?.completed || session.stage<0 || session.stage>=course.speakingDays)return;
   const counts={...session.counts}, day=session.stage+1;
   view('', 'speaking');
   disposeSpeaking=mountSpeakingDemo(app, {
@@ -255,10 +261,11 @@ app.addEventListener('click',event=>{
   const target=event.target.closest('button');audio.unlock();
   if(!target){if(page==='flight'&&session?.phase==='aim'&&event.target.closest('#flight-sky'))beam(event.clientX,event.clientY);return;}
   if(target.disabled)return;
+  if(target.dataset.mandarinExample!==undefined){void narrate(['zh/example-'+target.dataset.mandarinExample]);return;}
   if(target.dataset.target)return void shoot(target.dataset.target);
   if(target.dataset.stage!==undefined)return start(Number(target.dataset.stage),target.dataset.practice==='true');
   if(target.dataset.item){selectedItem=target.dataset.item;renderShopPreview();void narrate(['en/shop-'+selectedItem]);return;}
-  if(target.dataset.line){void narrate(['ko/'+target.dataset.line]);return;}
+  if(target.dataset.line){void narrate([course.id+'/' +target.dataset.line]);return;}
   switch(target.dataset.action){
     case 'speaking-demo':speakingDemo();break;
     case 'home':home();break;

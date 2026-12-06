@@ -1,13 +1,14 @@
+import {course} from './course.js';
 import {shopItems,stages} from './content.js';
-export const STORAGE_KEY='korean-word-blaster:v3';
+export const STORAGE_KEY=course.storageKey;
 export const freshProgress=()=>({version:3,unlocked:0,stars:stages.map(()=>0),mastery:stages.map(()=>({})),coins:0,xp:0,owned:['silver'],equipped:{ship:'silver',trail:'default',buddy:'none'},sound:true,motion:true,labels:false});
 const bounded=(value,max)=>Number.isSafeInteger(value)?Math.max(0,Math.min(max,value)):0;
 export const levelFor=xp=>1+Math.floor(bounded(xp,1000000)/150);
 export function readProgress(storage){
   try{
-    const saved=JSON.parse(storage.getItem(STORAGE_KEY)) || JSON.parse(storage.getItem('korean-word-blaster:v2'));
+    const saved=JSON.parse(storage.getItem(STORAGE_KEY)) || (course.id==='ko'?JSON.parse(storage.getItem('korean-word-blaster:v2')):null);
     if(!saved||![2,3].includes(saved.version)){
-      const old=JSON.parse(storage.getItem('korean-word-blaster:v1'));
+      const old=course.id==='ko'?JSON.parse(storage.getItem('korean-word-blaster:v1')):null;
       return {...freshProgress(),sound:old?.sound!==false,motion:old?.motion!==false};
     }
     const owned=[...new Set(['silver',...(Array.isArray(saved.owned)?saved.owned.filter(id=>shopItems.some(item=>item.id===id)):[])])];

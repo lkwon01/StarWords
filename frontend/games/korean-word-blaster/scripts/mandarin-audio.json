@@ -1,0 +1,227 @@
+[
+  {
+    "id": "hello",
+    "text": "你好",
+    "language": "zh"
+  },
+  {
+    "id": "me",
+    "text": "我",
+    "language": "zh"
+  },
+  {
+    "id": "name",
+    "text": "名字",
+    "language": "zh"
+  },
+  {
+    "id": "usa",
+    "text": "美国",
+    "language": "zh"
+  },
+  {
+    "id": "china",
+    "text": "中国",
+    "language": "zh"
+  },
+  {
+    "id": "called",
+    "text": "叫",
+    "language": "zh"
+  },
+  {
+    "id": "from",
+    "text": "来自",
+    "language": "zh"
+  },
+  {
+    "id": "meaning-hello",
+    "text": "This means hello.",
+    "language": "en"
+  },
+  {
+    "id": "meaning-me",
+    "text": "This means i / me.",
+    "language": "en"
+  },
+  {
+    "id": "meaning-name",
+    "text": "This means name.",
+    "language": "en"
+  },
+  {
+    "id": "meaning-usa",
+    "text": "This means united states.",
+    "language": "en"
+  },
+  {
+    "id": "meaning-china",
+    "text": "This means china.",
+    "language": "en"
+  },
+  {
+    "id": "meaning-called",
+    "text": "This means to be called.",
+    "language": "en"
+  },
+  {
+    "id": "meaning-from",
+    "text": "This means to come from.",
+    "language": "en"
+  },
+  {
+    "id": "welcome",
+    "text": "Welcome, space pilot! Tap the big play triangle. Listen to Mandarin Chinese, find pictures, and fly your jet!",
+    "language": "en"
+  },
+  {
+    "id": "discover",
+    "text": "First, meet your new sounds. Listen and look at the picture. You do not need to read.",
+    "language": "en"
+  },
+  {
+    "id": "next",
+    "text": "Tap the arrow when you are ready.",
+    "language": "en"
+  },
+  {
+    "id": "flight",
+    "text": "Listen to the Mandarin Chinese sound. Aim at its picture. Tap the picture to fire your jet! On a keyboard, use the arrow keys and space.",
+    "language": "en"
+  },
+  {
+    "id": "listen",
+    "text": "Listen. Which picture matches?",
+    "language": "en"
+  },
+  {
+    "id": "hit",
+    "text": "You found it!",
+    "language": "en"
+  },
+  {
+    "id": "wrong",
+    "text": "Good try! Listen again. Try another picture.",
+    "language": "en"
+  },
+  {
+    "id": "hint",
+    "text": "Here is a little help. Look for the glowing picture.",
+    "language": "en"
+  },
+  {
+    "id": "together",
+    "text": "Let us say it together.",
+    "language": "en"
+  },
+  {
+    "id": "turn",
+    "text": "Now your turn! Say it out loud. Tap the check mark when you are ready. Or tap the speaker to hear it again.",
+    "language": "en"
+  },
+  {
+    "id": "spoken",
+    "text": "Thanks for practicing! Five more coins for your adventure.",
+    "language": "en"
+  },
+  {
+    "id": "reward",
+    "text": "Mission complete! You earned thirty bonus coins. Tap the arrow for your next mission, or the little bag to visit the space shop.",
+    "language": "en"
+  },
+  {
+    "id": "level",
+    "text": "Level up! Your pilot badge is growing!",
+    "language": "en"
+  },
+  {
+    "id": "shop",
+    "text": "Welcome to your space shop. Your coins come from playing. Tap an item to see it and hear about it. Tap the coin button to buy it, or the check mark to use it.",
+    "language": "en"
+  },
+  {
+    "id": "equipped",
+    "text": "Ready for takeoff! Your space item is equipped.",
+    "language": "en"
+  },
+  {
+    "id": "bought",
+    "text": "It is yours! Your new space item is ready to fly.",
+    "language": "en"
+  },
+  {
+    "id": "needCoins",
+    "text": "Keep exploring to collect more coins for this item.",
+    "language": "en"
+  },
+  {
+    "id": "needLevel",
+    "text": "This item needs a higher pilot level. Keep listening and practicing!",
+    "language": "en"
+  },
+  {
+    "id": "paused",
+    "text": "Your jet is parked. Tap the play triangle to keep going, or the house to go home.",
+    "language": "en"
+  },
+  {
+    "id": "practice",
+    "text": "Choose a picture planet to practice its sounds. Take as much time as you like.",
+    "language": "en"
+  },
+  {
+    "id": "help",
+    "text": "Listen to Mandarin Chinese. Aim at the matching picture and tap to shoot. You can also use the arrow keys and space. After a hit, listen to the meaning and say it out loud. Collect coins for your space shop!",
+    "language": "en"
+  },
+  {
+    "id": "shop-silver",
+    "text": "Starlight jet. Your free starter jet.",
+    "language": "en"
+  },
+  {
+    "id": "shop-aurora",
+    "text": "Aurora jet. 80 coins. Pilot level 2.",
+    "language": "en"
+  },
+  {
+    "id": "shop-solar",
+    "text": "Solar jet. 160 coins. Pilot level 3.",
+    "language": "en"
+  },
+  {
+    "id": "shop-comet",
+    "text": "Comet engines. 60 coins. Pilot level 1.",
+    "language": "en"
+  },
+  {
+    "id": "shop-violet",
+    "text": "Nebula engines. 100 coins. Pilot level 2.",
+    "language": "en"
+  },
+  {
+    "id": "shop-buddy",
+    "text": "Robot copilot. 140 coins. Pilot level 3.",
+    "language": "en"
+  },
+  {
+    "id": "example-0",
+    "text": "你好！",
+    "language": "zh"
+  },
+  {
+    "id": "example-1",
+    "text": "我叫安娜。",
+    "language": "zh"
+  },
+  {
+    "id": "example-2",
+    "text": "你叫什么名字？",
+    "language": "zh"
+  },
+  {
+    "id": "example-3",
+    "text": "我来自美国。",
+    "language": "zh"
+  }
+]

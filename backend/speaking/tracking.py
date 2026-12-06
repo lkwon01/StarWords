@@ -9,30 +9,34 @@ from boto3.dynamodb.types import TypeSerializer
 import boto3
 from boto3.dynamodb.conditions import Key
 from botocore.exceptions import ClientError
+from courses import valid_language, valid_listening_day, recognition_limit, prefix
 
 
 def table():
     return boto3.resource('dynamodb').Table(os.environ['PRACTICE_TABLE'])
 
 
-def start_session(subject, day, kind="speaking"):
+def start_session(subject, day, kind="speaking", language="ko"):
     if not os.environ.get('PRACTICE_TABLE'):
         return None
     session_id = str(uuid.uuid4())
     now = int(time.time())
     table().put_item(Item={'userId': subject, 'recordKey': 'session#' + session_id,
-                          'day': day, 'kind': kind, 'startedAt': now, 'expiresAt': now + 86400})
+                          'day': day, 'kind': kind, 'language': language, 'startedAt': now, 'expiresAt': now + 86400})
     return session_id
 
 
-def read_progress(subject):
-    result = table().query(KeyConditionExpression=Key('userId').eq(subject) & Key('recordKey').begins_with('day#'), ConsistentRead=True)
+def read_progress(subject, language="ko"):
+    result = table().query(KeyConditionExpression=Key('userId').eq(subject) & Key('recordKey').begins_with(prefix(language, 'day')), ConsistentRead=True)
     return {'days': [{'day': int(row['day']), 'sessions': int(row.get('sessions', 0)),
                       'seconds': int(row.get('seconds', 0)), 'lastPracticedAt': row.get('lastPracticedAt')}
                      for row in result.get('Items', [])]}
 
 
 def finish_session(subject, body):
+    language = body.get('language', 'ko')
+    if not valid_language(language):
+        return 400, {'error': 'Unsupported learning language'}
     kind = body.get("kind", "speaking")
     limit = 300 if kind == "speaking" else 14400
     if kind not in ("speaking", "listening"):
@@ -50,6 +54,8 @@ def finish_session(subject, body):
     record = db.get_item(Key=key, ConsistentRead=True).get('Item')
     if not record:
         return 404, {'error': 'Practice session not found'}
+    if record.get('language', 'ko') != language:
+        return 400, {'error': 'Language does not match session'}
     if record.get('kind', 'speaking') != kind:
         return 400, {'error': 'Activity does not match session'}
     if 'completedAt' in record:
@@ -60,11 +66,11 @@ def finish_session(subject, body):
         return 400, {'error': 'Practice session expired or too short'}
     seconds = min(seconds, elapsed, limit)
     timestamp = datetime.now(timezone.utc).isoformat(timespec='milliseconds')
-    activity = {'userId': subject, 'recordKey': 'activity#' + timestamp + '#' + session_id,
-                'occurredAt': timestamp, 'kind': kind, 'day': int(record['day']), 'seconds': seconds}
+    activity = {'userId': subject, 'recordKey': prefix(language, 'activity') + timestamp + '#' + session_id,
+                'occurredAt': timestamp, 'kind': kind, 'language': language, 'day': int(record['day']), 'seconds': seconds}
     if kind == 'listening':
         recognitions, stars = body.get('recognitions'), body.get('stars')
-        maximum = (14, 14, 14, 20, 14, 12, 14)[int(record['day']) - 1]
+        maximum = recognition_limit(language, int(record['day']))
         if type(recognitions) is not int or not 0 <= recognitions <= maximum or type(stars) is not int or not 0 <= stars <= 3:
             return 400, {'error': 'Invalid listening result'}
         activity.update(recognitions=recognitions, stars=stars)
@@ -80,7 +86,7 @@ def finish_session(subject, body):
                         'ConditionExpression': 'attribute_exists(startedAt) AND attribute_not_exists(completedAt)',
                         'ExpressionAttributeValues': {':time': {'S': timestamp}}}},
             {'Update': {'TableName': db.name,
-                        'Key': {'userId': {'S': subject}, 'recordKey': {'S': 'day#' + str(record['day'])}},
+                        'Key': {'userId': {'S': subject}, 'recordKey': {'S': prefix(language, 'day') + str(record['day'])}},
                         'UpdateExpression': 'SET #day = :day, lastPracticedAt = :time ADD #sessions :one, #seconds :seconds',
                         'ExpressionAttributeNames': {'#day': 'day', '#sessions': 'sessions', '#seconds': 'seconds'},
                         'ExpressionAttributeValues': {':day': {'N': str(record['day'])}, ':time': {'S': timestamp},
@@ -106,7 +112,10 @@ def handle(event, subject):
     try:
         if method == 'GET':
             params = event.get('queryStringParameters') or {}
-            return (200, read_activities(subject, params)) if params.get('view') == 'activities' else (200, read_progress(subject))
+            language = params.get('language', 'ko')
+            if not valid_language(language):
+                return 400, {'error': 'Unsupported learning language'}
+            return (200, read_activities(subject, params, language)) if params.get('view') == 'activities' else (200, read_progress(subject, language))
         if method == 'POST':
             raw = event.get('body', '')
             if event.get('isBase64Encoded'):
@@ -117,11 +126,14 @@ def handle(event, subject):
             body = json.loads(raw)
             if not isinstance(body, dict):
                 return 400, {'error': 'Invalid practice record'}
+            language = body.get('language', 'ko')
+            if not valid_language(language):
+                return 400, {'error': 'Unsupported learning language'}
             if body.get('kind') == 'listening-start':
                 day = body.get('day')
-                if type(day) is not int or not 1 <= day <= 7:
+                if not valid_listening_day(language, day):
                     return 400, {'error': 'Invalid lesson day'}
-                return 200, {'sessionId': start_session(subject, day, 'listening')}
+                return 200, {'sessionId': start_session(subject, day, 'listening', language)}
             return finish_session(subject, body)
         return 405, {'error': 'Method not allowed'}
     except (ValueError, TypeError, UnicodeError):
@@ -130,7 +142,7 @@ def handle(event, subject):
         return 503, {'error': 'Progress could not be saved or loaded. Please retry.'}
 
 
-def read_activities(subject, params):
+def read_activities(subject, params, language="ko"):
     def parse(value):
         if not isinstance(value, str):
             raise ValueError('Invalid timestamp')
@@ -141,8 +153,8 @@ def read_activities(subject, params):
     start, end = parse(params.get('from', '')), parse(params.get('to', ''))
     if not 0 < (end - start).total_seconds() <= 93 * 86400:
         raise ValueError('Choose up to 92 calendar days')
-    lower = 'activity#' + start.isoformat(timespec='milliseconds')
-    upper = 'activity#' + end.isoformat(timespec='milliseconds')
+    lower = prefix(language, 'activity') + start.isoformat(timespec='milliseconds')
+    upper = prefix(language, 'activity') + end.isoformat(timespec='milliseconds')
     query = {'KeyConditionExpression': Key('userId').eq(subject) & Key('recordKey').between(lower, upper),
              'ScanIndexForward': False, 'Limit': 50, 'ConsistentRead': True}
     cursor = params.get('cursor')
