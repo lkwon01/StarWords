@@ -27,6 +27,7 @@ const translations = {
       "Your mission: restore language, defeat confusion, and bring clarity to the galaxy… one Hangul word at a time.",
 
     startMission: "Start Mission",
+    homeSpeakingNote: "After vocabulary practice, speak with STAR, your AI tutor. Sign in for speaking practice.",
 
     learnTitle: "LEARN",
     sevenDayCourse: "7-Day Korean Course",
@@ -81,6 +82,7 @@ const translations = {
       "당신의 미션은 언어를 되찾고, 혼란을 물리치며, 한글 한 단어씩 은하계에 다시 빛을 가져오는 것입니다.",
 
     startMission: "미션 시작",
+    homeSpeakingNote: "어휘 연습을 마친 뒤 AI 튜터 STAR와 말하기를 연습해 보세요. 말하기 연습은 로그인 후 이용할 수 있습니다.",
 
     learnTitle: "배우기",
     sevenDayCourse: "7일 한국어 과정",
