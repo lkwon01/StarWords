@@ -8,7 +8,7 @@
     function apply(value){
       const selected=value==='zh'?'zh':'ko';
       select.value=selected;start.setAttribute('href',courses[selected]);
-      document.querySelectorAll('[data-course-summary]').forEach(element=>{element.hidden=element.dataset.courseSummary!==selected;});
+      document.dispatchEvent(new CustomEvent('starwords:coursechange',{detail:{language:selected}}));
       try{localStorage.setItem('starwords-learning-language',selected);}catch{ /* Selection still works without storage. */ }
     }
     let saved='ko';try{saved=localStorage.getItem('starwords-learning-language')||'ko';}catch{}

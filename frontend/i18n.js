@@ -4,8 +4,6 @@ const translations = {
     learningLanguageLabel: "Learn",
     courseKorean: "Korean",
     courseMandarin: "Mandarin Chinese",
-    koreanCourseSummary: "Korean · Seven days of listening games and guided speaking.",
-    mandarinCourseSummary: "Mandarin Chinese · Day 1: greetings, names, and introductions. Taught in English.",
     signIn: "Sign in",
     signOut: "Sign Out",
     
@@ -20,13 +18,13 @@ const translations = {
     backstoryTitle: "📜 Backstory",
 
     backstory1:
-      "Across the stars, forgotten words are waiting to be heard again.",
+      "A long time ago, in a galaxy filled with silenced voices, the ancient language of Hangul was nearly forgotten across the stars. A powerful Empire known as The Grammar Order suppressed free speech and erased cultural knowledge.",
 
     backstory2:
-      "Join the Star Words flight academy: listen, practice, and bring new voices to the galaxy.",
+      "But a small group of rebels discovered ancient scrolls containing the secrets of Hangul. You are one of them — a young Padawan of language, chosen by the Hangul Force.",
 
     missionText:
-      "Choose a language, launch a mission, and build confidence one phrase at a time.",
+      "Your mission: restore language, defeat confusion, and bring clarity to the galaxy… one Hangul word at a time.",
 
     startMission: "Start Mission",
 
@@ -61,8 +59,6 @@ const translations = {
     learningLanguageLabel: "학습 언어",
     courseKorean: "한국어",
     courseMandarin: "중국어 (표준중국어)",
-    koreanCourseSummary: "한국어 · 7일간의 듣기 게임과 말하기 연습",
-    mandarinCourseSummary: "중국어 · 1일차: 인사와 자기소개. 영어로 배우는 과정입니다.",
     signIn: "로그인",
     signOut: "로그아웃",
 
@@ -76,13 +72,13 @@ const translations = {
     backstoryTitle: "📜 이야기의 시작",
 
     backstory1:
-      "별들 사이에서 잊힌 단어들이 다시 들려오기를 기다리고 있습니다.",
+      "아주 오래전, 침묵된 목소리로 가득한 은하계에서 한글이라는 고대 언어는 점차 잊혀지고 있었습니다. 문법의 질서라는 강력한 제국이 자유로운 표현을 억압하고 문화 지식을 지워버렸습니다.",
 
     backstory2:
-      "Star Words 비행 아카데미에서 듣고 연습하며 은하계에 새로운 목소리를 더해보세요.",
+      "그러던 중 작은 반란군이 한글의 비밀이 담긴 고대 문서를 발견했습니다. 당신은 한글 포스의 선택을 받은 언어의 파다완, 그중 한 명입니다.",
 
     missionText:
-      "학습할 언어를 선택하고 미션을 시작하세요. 한 문장씩 연습하며 자신감을 키워보세요.",
+      "당신의 미션은 언어를 되찾고, 혼란을 물리치며, 한글 한 단어씩 은하계에 다시 빛을 가져오는 것입니다.",
 
     startMission: "미션 시작",
 
@@ -122,7 +118,12 @@ function setLanguage(lang) {
     const key = element.dataset.i18n;
 
     if (translations[selected][key]) {
-      element.textContent = translations[selected][key];
+      const isStory = ["backstory1", "backstory2", "missionText"].includes(key);
+      const mandarin = document.getElementById("learning-language-select")?.value === "zh";
+      const text = translations[selected][key];
+      element.textContent = isStory && mandarin
+        ? text.replaceAll("Hangul", "Chinese").replaceAll("한글", "중국어")
+        : text;
     }
   });
 
@@ -157,4 +158,9 @@ document.addEventListener("DOMContentLoaded", () => {
       setLanguage(event.target.value);
     });
   }
+});
+
+// Re-render the selected course story without changing the site's display language.
+document.addEventListener("starwords:coursechange", () => {
+  setLanguage(document.documentElement.lang || "en");
 });
