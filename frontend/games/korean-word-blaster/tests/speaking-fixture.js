@@ -30,6 +30,6 @@ export function fixture(options={}){
   const environment={AbortController,RTCPeerConnection:Peer,navigator:{mediaDevices:{getUserMedia:options.getUserMedia||(async()=>stream)}},document:new Element(),addEventListener(){},removeEventListener(){},fetch:async(url,init)=>{request=JSON.parse(init.body);requests.push({url,body:request});fetchCalls++;return {ok:true,json:async()=>({sdp:'answer',practiceSessionId:options.practiceSessionId})};}};
   const dispose=mountSpeakingDemo(root,{counts:options.counts||{hello:2,name:1},day:options.day,endpoint:options.endpoint??'https://example.test/speaking/session',getToken:options.getToken||(async()=>'token'),onExit(){},environment});
   const get=id=>id==='continue'?find('.center-actions').children.find(node=>node.id==='speaking-continue'):find('#speaking-'+id);
-  const start=async()=>{get('consent').checked=true;await get('consent').dispatch('change');await get('start').dispatch('click');};
+  const start=async()=>{await new Promise(resolve=>setImmediate(resolve));get('consent').checked=true;await get('consent').dispatch('change');await get('start').dispatch('click');};
   return {get,track,peers,start,dispose,requests,request:()=>request,fetchCalls:()=>fetchCalls};
 }
