@@ -30,3 +30,6 @@
 
 /* Moving scenery, route, boosts, staggered targets and compact flight layout. */
 @import './styles/arcade.css';
+
+/* Highlight the invitation to speaking practice on both course home screens. */
+.tutor-invitation { max-width: 40rem; margin: 1rem 0; padding: 12px 16px; color: #b8ffec; background: #123438; border-left: 3px solid #9ce8d6; border-radius: 8px; font-size: 1rem; font-weight: 600; line-height: 1.6; }

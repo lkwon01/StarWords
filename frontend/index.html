@@ -455,7 +455,10 @@
       .nav-auth-button { padding: 9px 12px; }
     }
     .home-speaking-note { max-width: 680px; margin: 8px auto 0; padding: 0 16px; color: #eee; font-size: 1rem; line-height: 1.6; }
-  </style>
+      .buttons .home-signin-link { display: block; width: fit-content; margin: 10px auto 0; padding: 4px 8px; background: transparent; color: #feda4a; font-size: 1rem; text-decoration: underline; text-underline-offset: .2em; }
+    .buttons .home-signin-link:hover { background: transparent; color: #ffe870; transform: none; }
+    .buttons .home-signin-link[hidden] { display: none; }
+</style>
 </head>
 <body>
   <nav class="site-nav" aria-label="Main navigation">
@@ -507,6 +510,7 @@
   <div class="buttons">
     <a id="start-mission" class="sw-btn" href="games/korean-word-blaster/index.html" data-i18n="startMission">Start Mission</a>
     <p class="home-speaking-note" data-i18n="homeSpeakingNote">Sign in for speaking practice with STAR, your AI tutor.</p>
+    <a id="mission-signin-link" class="home-signin-link" href="#show-login-button" data-i18n="signIn" hidden>Sign in</a>
 
     <!--
       CI/CD RESEARCH CHANGE:
@@ -673,6 +677,7 @@ const authenticationRunsHere =
 async function updateAuthenticationDisplay() {
   if (!authenticationRunsHere) {
     joinButton.hidden = false;
+      missionSignIn.hidden = false;
     welcomeMessage.hidden = true;
     signOutButton.hidden = true;
     return;
@@ -683,6 +688,7 @@ async function updateAuthenticationDisplay() {
     const isSignedIn = user && !user.expired;
 
     joinButton.hidden = isSignedIn;
+    missionSignIn.hidden = isSignedIn;
     welcomeMessage.hidden = !isSignedIn;
     signOutButton.hidden = !isSignedIn;
 
@@ -725,6 +731,7 @@ async function updateAuthenticationDisplay() {
     console.error("Could not check the Cognito session:", error);
 
     joinButton.hidden = false;
+      missionSignIn.hidden = false;
     welcomeMessage.hidden = true;
     signOutButton.hidden = true;
   }
