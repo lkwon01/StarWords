@@ -1,11 +1,16 @@
 const translations = {
   en: {
-    languageLabel: "Language",
+    languageLabel: "Website language",
+    learningLanguageLabel: "Learn",
+    courseKorean: "Korean",
+    courseMandarin: "Mandarin Chinese",
+    koreanCourseSummary: "Korean · Seven days of listening games and guided speaking.",
+    mandarinCourseSummary: "Mandarin Chinese · Day 1: greetings, names, and introductions. Taught in English.",
     signIn: "Sign in",
     signOut: "Sign Out",
     
     footerDescription:
-      "Learn to speak Korean through practical missions, guided practice, and personalized support.",
+      "Learn Korean and Mandarin through listening games, guided speaking, and practical missions.",
   
 
 
@@ -15,13 +20,13 @@ const translations = {
     backstoryTitle: "📜 Backstory",
 
     backstory1:
-      "A long time ago, in a galaxy filled with silenced voices, the ancient language of Hangul was nearly forgotten across the stars.",
+      "Across the stars, forgotten words are waiting to be heard again.",
 
     backstory2:
-      "But a small group of rebels discovered ancient scrolls containing the secrets of Hangul.",
+      "Join the Star Words flight academy: listen, practice, and bring new voices to the galaxy.",
 
     missionText:
-      "Your mission: restore language, defeat confusion, and bring clarity to the galaxy... one Hangul word at a time.",
+      "Choose a language, launch a mission, and build confidence one phrase at a time.",
 
     startMission: "Start Mission",
 
@@ -52,12 +57,17 @@ const translations = {
   },
 
   ko: {
-    languageLabel: "언어",
+    languageLabel: "웹사이트 표시 언어",
+    learningLanguageLabel: "학습 언어",
+    courseKorean: "한국어",
+    courseMandarin: "중국어 (표준중국어)",
+    koreanCourseSummary: "한국어 · 7일간의 듣기 게임과 말하기 연습",
+    mandarinCourseSummary: "중국어 · 1일차: 인사와 자기소개. 영어로 배우는 과정입니다.",
     signIn: "로그인",
     signOut: "로그아웃",
 
     footerDescription:
-      "실용적인 미션, 단계별 연습, 개인 맞춤 지원을 통해 한국어 말하기를 배워보세요.",
+      "듣기 게임과 말하기 연습, 실용적인 미션으로 한국어와 중국어를 배워보세요.",
 
 
     
@@ -66,13 +76,13 @@ const translations = {
     backstoryTitle: "📜 이야기의 시작",
 
     backstory1:
-      "아주 오래전, 침묵된 목소리로 가득한 은하계에서 한글이라는 고대 언어는 점차 잊혀지고 있었습니다.",
+      "별들 사이에서 잊힌 단어들이 다시 들려오기를 기다리고 있습니다.",
 
     backstory2:
-      "그러던 중 작은 반란군이 한글의 비밀이 담긴 고대 문서를 발견했습니다.",
+      "Star Words 비행 아카데미에서 듣고 연습하며 은하계에 새로운 목소리를 더해보세요.",
 
     missionText:
-      "당신의 미션은 언어를 되찾고, 혼란을 물리치며, 한글 한 단어씩 은하계에 다시 빛을 가져오는 것입니다.",
+      "학습할 언어를 선택하고 미션을 시작하세요. 한 문장씩 연습하며 자신감을 키워보세요.",
 
     startMission: "미션 시작",
 
