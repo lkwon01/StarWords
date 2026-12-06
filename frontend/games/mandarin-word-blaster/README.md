@@ -30,7 +30,7 @@ The entry path selects Mandarin; Korean remains the default for existing URLs. L
 
 1. Deploy the updated `backend/speaking` through the existing SAM stack. The ZIP must include `courses.py` and `mandarin-lessons.json` alongside `lambda_function.py`, `tracking.py` and the existing Korean lessons. Run `sam build` then `sam deploy --stack-name starwords-speaking-demo-v2 --region us-east-1` with the saved configuration.
 2. Deploy frontend main using Deploy Frontend PROD. The updated DEV/PROD workflows copy both compiled game entry pages and all bundled assets. Do not deploy the raw Mandarin HTML alone; it references the shared source engine.
-3. Visit Start Mission for Korean or Learn Mandarin · Day 1 for Mandarin. Check local progress is separate, complete listening, then start an opted-in Mandarin AI conversation while signed in. Confirm English guidance, correct Mandarin and tone modelling, and a Mandarin-only report. Repeat with a second account to verify isolation.
+3. Choose Korean or Mandarin Chinese from the main site’s Learn menu, then select Start Mission. Check local progress is separate, complete listening, then start an opted-in Mandarin AI conversation while signed in. Confirm English guidance, correct Mandarin and tone modelling, and a Mandarin-only report. Repeat with a second account to verify isolation.
 
 No new table, secret, IAM permission, route or Cognito app is required. Never deploy the Mandarin frontend against the old backend: it does not understand language selection.
 

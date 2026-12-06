@@ -467,10 +467,10 @@
     </div>
     <div class="nav-actions">
       <div class="language-selector">
-        <label for="language-select" data-i18n="languageLabel">Language</label>
-        <select id="language-select">
-          <option value="en">English</option>
-          <option value="ko">한국어</option>
+        <label for="learning-language-select" data-i18n="learningLanguageLabel">Learn</label>
+        <select id="learning-language-select">
+          <option value="ko" data-i18n="courseKorean">Korean</option>
+          <option value="zh" data-i18n="courseMandarin">Mandarin Chinese</option>
         </select>
       </div>
       <button id="show-login-button" class="nav-auth-button" data-i18n="signIn">Sign in</button>
@@ -504,8 +504,9 @@
 
   <!-- ACTION BUTTONS -->
   <div class="buttons">
-    <a class="sw-btn" href="games/korean-word-blaster/index.html" data-i18n="startMission">Start Mission</a>
-    <a class="sw-btn" href="games/mandarin-word-blaster/index.html">Learn Mandarin · Day 1</a>
+    <a id="start-mission" class="sw-btn" href="games/korean-word-blaster/index.html" data-i18n="startMission">Start Mission</a>
+    <p data-course-summary="ko" data-i18n="koreanCourseSummary">Korean · Seven days of listening games and guided speaking.</p>
+    <p data-course-summary="zh" data-i18n="mandarinCourseSummary" hidden>Mandarin Chinese · Day 1: greetings, names, and introductions. Taught in English.</p>
 
     <!--
       CI/CD RESEARCH CHANGE:
@@ -558,7 +559,11 @@
     <div class="footer-grid">
       <div class="footer-brand">
         <strong>STAR WORDS</strong>
-        <p data-i18n="footerDescription">Learn to speak Korean through practical missions, guided practice, and personalized support.</p>
+        <p data-i18n="footerDescription">Learn Korean and Mandarin through listening games, guided speaking, and practical missions.</p>
+        <div class="language-selector">
+          <label for="language-select" data-i18n="languageLabel">Website language</label>
+          <select id="language-select"><option value="en">English</option><option value="ko">한국어</option></select>
+        </div>
       </div>
       <div class="footer-column">
         <h2 data-i18n="learnTitle">Learn</h2>
@@ -902,5 +907,6 @@ supportButton.addEventListener("click", async () => {
   updateAuthenticationDisplay();
 </script>
 <script src="i18n.js"></script>
+<script src="course-selector.js"></script>
 </body>
 </html>
