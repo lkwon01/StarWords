@@ -104,11 +104,24 @@ test('five-minute timeout ends the conversation and releases the microphone',asy
 test('signed-out learners see the STAR sign-in note without microphone or paid requests',async()=>{
   let microphone=false;const f=fixture({getToken:async()=>null,getUserMedia:async()=>{microphone=true;}});
   await new Promise(resolve=>setImmediate(resolve));
-  assert.match(f.get('signin-message').textContent,/Sign in.*STAR/);assert.equal(f.get('signin-link').hidden,false);
+  assert.match(f.get('signin-message').textContent,/Sign in.*STAR/);assert.equal(f.get('signin-link').hidden,false);assert.equal(f.get('signin-note').hidden,false);assert.equal(f.get('start').hidden,true);
   assert.equal(microphone,false);assert.equal(f.fetchCalls(),0);f.dispose();
 });
 test('signed-in note stays distinct from missing speaking API configuration',async()=>{
   const f=fixture({endpoint:''});await new Promise(resolve=>setImmediate(resolve));
-  assert.match(f.get('signin-message').textContent,/signed in/);assert.equal(f.get('signin-link').hidden,true);
+  assert.equal(f.get('signin-note').hidden,true);assert.equal(f.get('signin-link').hidden,true);
   assert.match(f.get('status').textContent,/being set up/);assert.equal(f.get('start').disabled,true);assert.equal(f.fetchCalls(),0);f.dispose();
+});
+
+test('signed-in learners see Start speaking only after account lookup, enabled by consent',async()=>{
+  const f=fixture();await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(f.get('signin-note').hidden,true);assert.equal(f.get('start').hidden,false);assert.equal(f.get('start').disabled,true);
+  f.get('consent').checked=true;f.get('consent').dispatch('change');assert.equal(f.get('start').disabled,false);
+  assert.equal(f.fetchCalls(),0);f.dispose();
+});
+test('pending account lookup never offers Start speaking or opens the microphone',async()=>{
+  let resolve;const token=new Promise(r=>{resolve=r;});const f=fixture({getToken:()=>token});
+  f.get('consent').checked=true;f.get('consent').dispatch('change');assert.equal(f.get('start').disabled,true);
+  resolve('token');await new Promise(r=>setImmediate(r));
+  assert.equal(f.get('start').hidden,false);assert.equal(f.get('start').disabled,false);assert.equal(f.fetchCalls(),0);f.dispose();
 });

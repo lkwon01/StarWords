@@ -8,7 +8,7 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
   const words=lesson.ids.map(id=>[id,vocabulary.find(word=>word.id===id).ko]);
   const first=vocabulary.find(word=>word.id===lesson.ids[0]);
   const known = words.filter(([id]) => Number(counts[id]) >= 2);
-  root.innerHTML = `<section class="solo-panel speaking-panel"><span class="eyebrow">DAY ${day} · LIVE AI PRACTICE</span><h2 tabindex="-1">Meet your ${course.shortName} tutor.</h2><p>Practice ${lesson.title.toLowerCase()}. Your tutor guides you in English and helps you try one short ${course.shortName} phrase at a time.</p><p class="speaking-signin-note"><span id="speaking-signin-message">Sign in to practice speaking with STAR, your AI tutor.</span> <a id="speaking-signin-link" href="../../#show-login-button">Sign in on Star Words home</a></p><p class="speaking-words"></p><p>Use a made-up name. Your microphone audio is sent to OpenAI during the session. This app does not save the conversation. AI feedback can make mistakes.</p><label class="speaking-consent"><input type="checkbox" id="speaking-consent"> I agree to use my microphone for this live AI conversation.</label><div class="center-actions"><button class="control primary" id="speaking-start">Start speaking</button><button class="control" id="speaking-mute" disabled aria-pressed="false">Mute microphone</button><button class="control" id="speaking-stop" disabled>End conversation</button><button class="control" id="speaking-exit">Finish for now</button></div><p id="speaking-save-status" role="status"></p><p id="speaking-status" class="status" role="status"></p><audio id="speaking-output" controls autoplay aria-label="AI tutor audio"></audio><div id="speaking-transcript" class="speaking-transcript" aria-label="Tutor captions"></div></section>`;
+  root.innerHTML = `<section class="solo-panel speaking-panel"><span class="eyebrow">DAY ${day} · LIVE AI PRACTICE</span><h2 tabindex="-1">Meet your ${course.shortName} tutor.</h2><p>Practice ${lesson.title.toLowerCase()}. Your tutor guides you in English and helps you try one short ${course.shortName} phrase at a time.</p><p class="speaking-words"></p><p>Use a made-up name. Your microphone audio is sent to OpenAI during the session. This app does not save the conversation. AI feedback can make mistakes.</p><label class="speaking-consent"><input type="checkbox" id="speaking-consent"> I agree to use my microphone for this live AI conversation.</label><p id="speaking-signin-note" hidden class="speaking-signin-note"><span id="speaking-signin-message">Sign in to practice speaking with STAR, your AI tutor.</span> <a id="speaking-signin-link" href="../../#show-login-button">Sign in on Star Words home</a></p><div class="center-actions"><button class="control primary" id="speaking-start" hidden disabled>Start speaking</button><button class="control" id="speaking-mute" disabled aria-pressed="false">Mute microphone</button><button class="control" id="speaking-stop" disabled>End conversation</button><button class="control" id="speaking-exit">Finish for now</button></div><p id="speaking-save-status" role="status"></p><p id="speaking-status" class="status" role="status"></p><audio id="speaking-output" controls autoplay aria-label="AI tutor audio"></audio><div id="speaking-transcript" class="speaking-transcript" aria-label="Tutor captions"></div></section>`;
   const find = id => root.querySelector('#speaking-'+id);
   const start = find('start'), stop = find('stop'), mute = find('mute'), consent = find('consent'), output = find('output');
   const continueButton=root.ownerDocument.createElement('button');
@@ -16,21 +16,29 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
   root.querySelector('.center-actions').append(continueButton);
   root.querySelector('.speaking-words').textContent = 'Your practiced words: '+(known.map(([,word])=>word).join(' · ') || 'Day '+day+' vocabulary');
   root.querySelector('h2').focus({preventScroll:true});
-  let active = null, disposed = false;
+  let active = null, disposed = false, signedIn = false;
   const status = text => { if(!disposed) find('status').textContent = text; };
   // Checking existing sign-in is read-only; it never opens the microphone or a paid session.
   void Promise.resolve().then(()=>getToken()).then(token=>{
     if(disposed)return;
-    find('signin-message').textContent=token?'You’re signed in. Practice speaking with STAR, your AI tutor.':'Sign in to practice speaking with STAR, your AI tutor.';
-    find('signin-link').hidden=Boolean(token);
-  }).catch(()=>{ /* Keep the sign-in instruction visible if account lookup fails. */ });
+    signInState(token);
+    if(configured&&supported&&!active)status(signedIn?'An optional conversation of up to five minutes. Microphone starts only after you agree and select Start speaking.':'Sign in above to practice speaking with STAR, your AI tutor.');
+  }).catch(()=>{if(!disposed)signInState(null);});
   const supported = Boolean(environment.RTCPeerConnection && environment.navigator?.mediaDevices?.getUserMedia);
   const configured = Boolean(endpoint);
   function idle() {
     continueButton.disabled=!active?.connected||active.responding||active.playing||active.listening;
     if(active && !active.responding && !active.playing && !active.listening)status(active.notice||'Your turn. Speak, or select Continue tutor for another prompt.');
   }
-  function ready() { start.disabled = !supported || !configured || !consent.checked || Boolean(active); }
+  function signInState(token) {
+    signedIn=Boolean(token);
+    find('signin-message').textContent='Sign in to practice speaking with STAR, your AI tutor.';
+    find('signin-note').hidden=signedIn;
+    find('signin-link').hidden=signedIn;
+    start.hidden=!signedIn;
+    ready();
+  }
+  function ready() { start.disabled = !signedIn || !supported || !configured || !consent.checked || Boolean(active); }
   function cleanup(message) {
     const run=active; active=null;
     if(run?.connected && run.spokeAt && run.practiceSessionId){
@@ -46,12 +54,12 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
   }
   consent.addEventListener('change',()=>{if(!consent.checked)cleanup('Microphone off.');ready();});
   start.addEventListener('click',async()=>{
-    if(active||disposed||!consent.checked||!configured||!supported)return;
+    if(active||disposed||!signedIn||!consent.checked||!configured||!supported)return;
     const run={abort:new environment.AbortController(),responding:false,playing:false,listening:false,connected:false};active=run;ready();stop.disabled=false;status('Checking sign-in…');
     try {
       const token=await getToken();if(active!==run)return;
       run.token=token;
-      if(!token)throw new Error('Sign in on the Star Words home page, then return to practice.');
+      if(!token){signInState(null);throw new Error('Sign in on the Star Words home page, then return to practice.');}
       status('Allow microphone access to connect.');
       const stream=await environment.navigator.mediaDevices.getUserMedia({audio:true});
       if(active!==run){stream.getTracks().forEach(track=>track.stop());return;}
