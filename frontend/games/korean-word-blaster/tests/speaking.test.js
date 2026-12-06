@@ -100,3 +100,15 @@ test('five-minute timeout ends the conversation and releases the microphone',asy
   assert.equal(f.track.stopped,true);assert.equal(f.peers[0].closed,true);
   assert.match(f.get('status').textContent,/Five-minute practice finished/);f.dispose();
 });
+
+test('signed-out learners see the STAR sign-in note without microphone or paid requests',async()=>{
+  let microphone=false;const f=fixture({getToken:async()=>null,getUserMedia:async()=>{microphone=true;}});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.match(f.get('signin-message').textContent,/Sign in.*STAR/);assert.equal(f.get('signin-link').hidden,false);
+  assert.equal(microphone,false);assert.equal(f.fetchCalls(),0);f.dispose();
+});
+test('signed-in note stays distinct from missing speaking API configuration',async()=>{
+  const f=fixture({endpoint:''});await new Promise(resolve=>setImmediate(resolve));
+  assert.match(f.get('signin-message').textContent,/signed in/);assert.equal(f.get('signin-link').hidden,true);
+  assert.match(f.get('status').textContent,/being set up/);assert.equal(f.get('start').disabled,true);assert.equal(f.fetchCalls(),0);f.dispose();
+});
