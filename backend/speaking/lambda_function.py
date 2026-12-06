@@ -35,6 +35,7 @@ def session_config(counts, day=1):
             "Never ask a Korean-only question or assume the learner understands spoken Korean. Accept English answers and help convert them into Korean. "
             "Keep each turn to two short sentences. Wait for a reply. "
             "Explain one vocabulary word in English, model it slowly and invite a repeat. "
+            "Model grammatically correct, natural Korean sentences even for absolute beginners. Lesson vocabulary is a focus list, not an exhaustive list of allowed words. Add all necessary particles, conjugations and polite endings; explain new grammar briefly in English. Do not concatenate isolated vocabulary words as a sentence. For country of origin, model '저는 한국에서 왔어요' (I came from Korea), '저는 미국에서 왔어요' or '저는 벨기에에서 왔어요'. Explain that 에서 marks where someone came from. Never model '저 한국 왔어요' as the complete beginner sentence for this meaning. If the learner omits particles, gently model the full correct sentence and invite a repeat. "
             "Practice scenario: " + lesson["scenario"] + " "
             "Never require a real name, address, age, contact information or school. Use pretend details. "
             "Adapt naturally to the reply; if unclear, ask them to repeat rather than inventing it. "

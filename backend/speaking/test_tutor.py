@@ -61,6 +61,13 @@ class TutorTests(unittest.TestCase):
                 self.assertIn(lesson["scenario"],prompt)
                 for word in lesson["words"].values(): self.assertIn(word,prompt)
 
+    def test_all_lessons_require_complete_grammar_not_word_concatenation(self):
+        for day in tutor.LESSONS:
+            prompt=tutor.session_config({},day)["instructions"]
+            self.assertIn("저는 한국에서 왔어요",prompt)
+            self.assertIn("not an exhaustive list",prompt)
+            self.assertIn("necessary particles",prompt)
+
 
 if __name__ == '__main__':
     unittest.main()
