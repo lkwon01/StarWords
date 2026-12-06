@@ -41,16 +41,17 @@ jobs:
           VITE_SPEAKING_API_URL: ${{ vars.SPEAKING_API_URL_PROD }}
         run: |
           npm ci
-          node --test frontend/games/korean-word-blaster/tests/game.test.js
-          node --test frontend/games/korean-word-blaster/tests/speaking.test.js
+          node --test frontend/games/korean-word-blaster/tests/*.test.js
           npm run build
 
       - name: Prepare production site
         run: |
           mkdir -p "$RUNNER_TEMP/starwords-prod-site"
-          rsync -a --exclude='/dist/' --exclude='/games/korean-word-blaster/' frontend/ "$RUNNER_TEMP/starwords-prod-site/"
+          rsync -a --exclude='/dist/' --exclude='/games/korean-word-blaster/' --exclude='/games/mandarin-word-blaster/' frontend/ "$RUNNER_TEMP/starwords-prod-site/"
           mkdir -p "$RUNNER_TEMP/starwords-prod-site/games/korean-word-blaster"
           cp frontend/dist/games/korean-word-blaster/index.html "$RUNNER_TEMP/starwords-prod-site/games/korean-word-blaster/index.html"
+          mkdir -p "$RUNNER_TEMP/starwords-prod-site/games/mandarin-word-blaster"
+          cp frontend/dist/games/mandarin-word-blaster/index.html "$RUNNER_TEMP/starwords-prod-site/games/mandarin-word-blaster/index.html"
           cp -a frontend/dist/assets "$RUNNER_TEMP/starwords-prod-site/"
 
       - name: Sync frontend to S3 (PROD)

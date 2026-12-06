@@ -4,6 +4,7 @@ on:
     paths:
       - 'backend/speaking/**'
       - 'frontend/games/korean-word-blaster/**'
+      - 'frontend/games/mandarin-word-blaster/**'
       - '.github/workflows/speaking-demo-checks.yml'
   workflow_dispatch:
 permissions:

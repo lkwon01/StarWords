@@ -1,0 +1,16 @@
+[
+  {
+    "day": 1,
+    "title": "Greetings & names",
+    "words": {
+      "hello": "你好",
+      "me": "我",
+      "name": "名字",
+      "usa": "美国",
+      "china": "中国",
+      "called": "叫",
+      "from": "来自"
+    },
+    "scenario": "Say hello, introduce a made-up name, and describe a pretend country of origin."
+  }
+]

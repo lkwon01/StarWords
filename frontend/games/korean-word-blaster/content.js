@@ -1,5 +1,6 @@
+import {course,mandarinWords,mandarinStages} from './course.js';
 // Seven-day course vocabulary. source: lesson, extracted stem, or thematic addition.
-export const words = [
+export const words = course.id==='zh'?mandarinWords:[
   {
     "id": "hello",
     "ko": "안녕하세요",
@@ -461,7 +462,7 @@ export const words = [
   }
 ];
 export const items = Object.fromEntries(words.map(item=>[item.id,item]));
-export const stages = [
+export const stages = course.id==='zh'?mandarinStages:[
   {
     "title": "Greetings & names",
     "subtitle": "Recognize each word twice to unlock the next day.",
@@ -658,7 +659,7 @@ export const shopItems = [
   {id:'violet',name:'Nebula engines',kind:'trail',price:100,level:2,color:'#d599ff'},
   {id:'buddy',name:'Robot copilot',kind:'buddy',price:140,level:3,color:'#a3eadb'},
 ];
-export const directions = {
+const baseDirections = {
   welcome:'Welcome, space pilot! Tap the big play triangle. Listen to Korean, find pictures, and fly your jet!',
   discover:'First, meet your new sounds. Listen and look at the picture. You do not need to read.',
   next:'Tap the arrow when you are ready.',
@@ -681,8 +682,9 @@ export const directions = {
   practice:'Choose a picture planet to practice its sounds. Take as much time as you like.',
   help:'Listen to Korean. Aim at the matching picture and tap to shoot. You can also use the arrow keys and space. After a hit, listen to the meaning and say it out loud. Collect coins for your space shop!',
 };
+export const directions=Object.fromEntries(Object.entries(baseDirections).map(([id,text])=>[id,text.replaceAll('Korean',course.name)]));
 export const audioEntries = [
-  ...Object.values(items).map(item=>({id:item.id,text:item.ko,language:'ko'})),
+  ...Object.values(items).map(item=>({id:item.id,text:item.ko,language:course.id})),
   ...Object.values(items).map(item=>({id:'meaning-'+item.id,text:item.meaning,language:'en'})),
   ...Object.entries(directions).map(([id,text])=>({id,text,language:'en'})),
   ...shopItems.map(item=>({id:'shop-'+item.id,text:item.name+'. '+(item.price?item.price+' coins. Pilot level '+item.level+'.':'Your free starter jet.'),language:'en'})),

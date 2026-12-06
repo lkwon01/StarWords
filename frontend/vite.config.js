@@ -7,6 +7,7 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, "index.html"),
         wordBlaster: resolve(__dirname, "games/korean-word-blaster/index.html"),
+        mandarinBlaster: resolve(__dirname, "games/mandarin-word-blaster/index.html"),
         callback: resolve(__dirname, "auth/callback.html"),
         mission: resolve(
           __dirname,
