@@ -30,6 +30,7 @@ const translations = {
     homeSpeakingNote: "Sign in for speaking practice with STAR, your AI tutor.",
 
     learnTitle: "LEARN",
+    seoulQuest: "Seoul Quest · Beginner Adventure",
     sevenDayCourse: "7-Day Korean Course",
     vocabApp: "Vocab App",
     youtubeLessons: "YouTube Lessons",
@@ -85,6 +86,7 @@ const translations = {
     homeSpeakingNote: "AI 튜터 STAR와 말하기를 연습하려면 로그인하세요.",
 
     learnTitle: "배우기",
+    seoulQuest: "서울 퀘스트 · 초급 모험",
     sevenDayCourse: "7일 한국어 과정",
     vocabApp: "어휘 앱",
     youtubeLessons: "유튜브 강의",
