@@ -31,6 +31,7 @@ const translations = {
 
     learnTitle: "LEARN",
     seoulQuest: "Seoul Quest · Beginner Adventure",
+    shadowArena: "Shadow Arena · Fighting Game",
     sevenDayCourse: "7-Day Korean Course",
     vocabApp: "Vocab App",
     youtubeLessons: "YouTube Lessons",
@@ -87,6 +88,7 @@ const translations = {
 
     learnTitle: "배우기",
     seoulQuest: "서울 퀘스트 · 초급 모험",
+    shadowArena: "섀도 아레나 · 대전 게임",
     sevenDayCourse: "7일 한국어 과정",
     vocabApp: "어휘 앱",
     youtubeLessons: "유튜브 강의",
