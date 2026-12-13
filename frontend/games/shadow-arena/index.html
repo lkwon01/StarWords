@@ -11,6 +11,7 @@ function announce(text,priority=false){
  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){$('announcerText').textContent=text;$('audioStatus').textContent='This browser does not support spoken announcements.';return}
  const now=Date.now();if(!priority&&(now<voiceLockedUntil||now-lastAnnouncement<1500))return;
  if(priority)window.speechSynthesis.cancel();else if(window.speechSynthesis.speaking)return;
+ $('announcerText').textContent=text;
  const utterance=new SpeechSynthesisUtterance(text);utterance.lang='ko-KR';utterance.rate=.95;
  const voice=window.speechSynthesis.getVoices().find(v=>/^ko([-_]|$)/i.test(v.lang));
  if(voice)utterance.voice=voice;
