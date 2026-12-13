@@ -28,8 +28,8 @@ function press(k){if(keys[k])return;keys[k]=true;if(k==='w'||k==='arrowup'){if(a
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['a','d','w','j','k','l','arrowleft','arrowright','arrowup',' '].includes(k)){e.preventDefault();press(k)}});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);window.addEventListener('blur',()=>Object.keys(keys).forEach(k=>keys[k]=false));document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(k)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys[k]=false)});$('sound').onclick=()=>{audioOn=!audioOn;$('sound').textContent='Sound: '+(audioOn?'on':'off');if(audioOn){tone(500);announce('소리가 켜졌습니다.',true)}else{if('speechSynthesis' in window)window.speechSynthesis.cancel();$('audioStatus').textContent='Sound and announcer off'}};
 $('testVoice').onclick=()=>{if(!audioOn){audioOn=true;$('sound').textContent='Sound: on'}announce('안녕하세요! 게임 시작!',true)};
 function showHud(){$('hp').style.width=Math.max(0,hero.hp)+'%';$('enemyhp').style.width=Math.max(0,enemy.hp)+'%';$('energy').textContent=Math.floor(hero.energy)+' / 100';$('clock').textContent=Math.ceil(time);$('round').textContent=round+' / 3'}
-function end(title,desc,button,win){active=false;announce(win?'승리!':'패배!',true);$('headline').textContent=title;$('desc').textContent=desc;$('eyebrow').textContent=win?'승리! · VICTORY':'ROUND OVER';$('start').textContent=button;$('overlay').hidden=false;}
-$('start').onclick=()=>{if(round>3||hero&&hero.hp<=0||time<=0)round=1;resetFight();active=true;$('overlay').hidden=true;last=performance.now();tone(600,.15);announce(round===1?'가상의 나라 흑성에서 온 흑호! 레벨 십삼, 세 번의 우승! 필살기, 흑호 일격! 가상의 나라 홍련에서 온 홍룡! 레벨 십오, 두 번의 우승! 특기, 붉은 용의 압박! 게임 시작!':round+'라운드! 게임 시작!',true)};
+function end(title,desc,button,win){active=false;announce(win?(round>3?'흑호 선수가 최종 승리했습니다. 게임이 끝났습니다.':'흑호 선수가 이번 대결에서 이겼습니다.'):'홍룡 선수가 승리했습니다. 게임이 끝났습니다.',true);$('headline').textContent=title;$('desc').textContent=desc;$('eyebrow').textContent=win?'승리! · VICTORY':'ROUND OVER';$('start').textContent=button;$('overlay').hidden=false;}
+$('start').onclick=()=>{if(round>3||hero&&hero.hp<=0||time<=0)round=1;resetFight();active=true;$('overlay').hidden=true;last=performance.now();tone(600,.15);announce(round===1?'왼쪽 선수의 이름은 흑호입니다. 흑호는 가상의 나라 흑성 출신이며, 레벨 십삼의 세 번 우승한 전사입니다. 흑호의 특기는 흑호 일격입니다. 오른쪽 선수의 이름은 홍룡입니다. 홍룡은 가상의 나라 홍련 출신이며, 레벨 십오의 두 번 우승한 장군입니다. 홍룡의 특기는 붉은 용의 압박입니다. 이제 게임을 시작합니다.':round+'라운드를 시작합니다.',true)};
 function update(dt){if(!active)return;time=Math.max(0,time-dt);hero.face=hero.x<enemy.x?1:-1;enemy.face=-hero.face;if(hero.dodge<=0)hero.vx=((keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0))*235;enemy.ai-=dt;if(enemy.ai<=0){enemy.ai=.5+Math.random()*.55;if(Math.abs(enemy.x-hero.x)<105&&Math.abs(enemy.y-hero.y)<90)attack(enemy);else enemy.vx=enemy.face*(115+round*22)}if(Math.abs(enemy.x-hero.x)<70&&enemy.attack<=0)enemy.vx=0;
 for(const f of [hero,enemy]){f.cool=Math.max(0,f.cool-dt);f.attack=Math.max(0,f.attack-dt);f.dodge=Math.max(0,f.dodge-dt);f.hit=Math.max(0,f.hit-dt);f.vy+=1150*dt;f.y=Math.min(floor,f.y+f.vy*dt);if(f.y===floor)f.vy=0;f.x=Math.max(35,Math.min(925,f.x+f.vx*dt));if(f.dodge>0)f.vx*=.94;let target=f.isEnemy?hero:enemy;if(f.attack>0&&!f.struck&&Math.abs(f.x-target.x)<(f.special?160:100)&&Math.abs(f.y-target.y)<85&&Math.sign(target.x-f.x)===f.face){f.struck=true;if(target.dodge<=0){target.hp=Math.max(0,target.hp-(f.special?29:f.isEnemy?8+round*2:12));target.hit=.2;target.vx=f.face*180;if(!f.isEnemy&&!f.special)f.energy=Math.min(100,f.energy+25);burst(target.x,target.y-70,f.special?'#ffe07b':'#fff');flash=.12;shake=8;tone(f.special?110:160,.12,'sawtooth')}}}
 particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=400*dt;p.life-=dt});particles=particles.filter(p=>p.life>0);flash=Math.max(0,flash-dt);shake=Math.max(0,shake-dt*40);callTime=Math.max(0,callTime-dt);showHud();if(hero.hp<=0){end('Knocked out!','The shadows won this time. Try again and watch their attack timing.','Try again',false)}else if(enemy.hp<=0){if(round===3){round=4;say('승리!');end('Victory! 승리!','You defeated the fortress guardian. Can you win again?','Play again',true)}else{round++;end('Round won!','The next shadow is faster. Get ready for round '+round+'.','Next round',true)}}else if(time<=0){if(hero.hp>enemy.hp){enemy.hp=0;time=.01}else end('Time is up!','Your opponent had more health. Try again!','Try again',false)}}
@@ -42,22 +42,23 @@ function drawFighter(f){
   const duration=f.special?.37:.24, progress=f.attack>0?1-f.attack/duration:0;
   const lunge=f.attack>0?Math.sin(Math.PI*progress)*(f.special?16:9):0;
   x.translate(lunge,bob);
-  // Split the forward arm into a pivoted layer so attacks visibly swing.
-  x.save();x.beginPath();x.rect(-82,-165,164,165);x.rect(5,-121,70,51);x.clip('evenodd');
-  x.drawImage(warriors,sourceX,0,half,warriors.naturalHeight,-82,-165,164,165);x.restore();
-  x.save();x.translate(5,-115);
-  const swing=f.attack>0?(-.55*Math.sin(Math.PI*progress)+.22*Math.sin(2*Math.PI*progress)):(moving?.07*Math.sin(now/95):.025*Math.sin(now/400));
-  x.rotate(swing);x.beginPath();x.rect(0,-6,70,51);x.clip();
-  x.drawImage(warriors,sourceX,0,half,warriors.naturalHeight,-87,-50,164,165);x.restore();
+  // Keep the character intact; animate the sword arm and blade as one linked action.
+  x.drawImage(warriors,sourceX,0,half,warriors.naturalHeight,-82,-165,164,165);
   if(f.attack>0){
-   // A visible blade travels through the attack arc with the weapon hand.
-   const swingAngle=-1.05+progress*1.65;
-   x.save();x.translate(-7,-75);x.rotate(swingAngle);
-   x.strokeStyle='#eacb79';x.lineWidth=6;x.beginPath();x.moveTo(-8,0);x.lineTo(9,0);x.stroke();
-   x.fillStyle='#dbdfe5';x.strokeStyle='#788b9c';x.lineWidth=1.5;
-   x.beginPath();x.moveTo(3,-2);x.lineTo(78,-5);x.lineTo(92,0);x.lineTo(78,5);x.lineTo(3,2);x.closePath();x.fill();x.stroke();x.restore();
+   const angle=-1.2+progress*1.85;
+   x.save();x.translate(-20,-83);x.rotate(angle);
+   // Shoulder, armored forearm, hand, hilt and blade move together.
+   x.lineCap='round';x.strokeStyle=f.isEnemy?'#852d28':'#303541';x.lineWidth=13;
+   x.beginPath();x.moveTo(-8,0);x.lineTo(19,0);x.stroke();
+   x.strokeStyle='#d8b58a';x.lineWidth=9;x.beginPath();x.moveTo(16,0);x.lineTo(25,0);x.stroke();
+   x.strokeStyle='#6b3c24';x.lineWidth=6;x.beginPath();x.moveTo(20,0);x.lineTo(33,0);x.stroke();
+   x.strokeStyle='#e9c879';x.lineWidth=3;x.beginPath();x.moveTo(33,-9);x.lineTo(33,9);x.stroke();
+   x.fillStyle='#eef5f7';x.strokeStyle='#8396a4';x.lineWidth=1.5;
+   x.beginPath();x.moveTo(34,-4);x.lineTo(96,-5);x.lineTo(108,0);x.lineTo(96,5);x.lineTo(34,4);x.closePath();x.fill();x.stroke();
+   x.restore();
+   x.strokeStyle=f.special?'#ffe578':'#f1f7ff';x.lineWidth=f.special?9:5;
+   x.globalAlpha=.3+.7*Math.sin(Math.PI*progress);x.beginPath();x.arc(-20,-83,112,angle-.48,angle+.05);x.stroke();x.globalAlpha=1;
   }
-  if(f.attack>0){x.strokeStyle=f.special?'#ffe578':'#fff';x.lineWidth=f.special?9:4;x.globalAlpha=.35+.65*Math.sin(Math.PI*progress);x.beginPath();x.arc(25,-95,f.special?68:48,-1.15+progress*.7,.45+progress*.7);x.stroke();x.globalAlpha=1}
   x.restore();return
  }
  const armor=f.hit>0?'#fff':f.isEnemy?'#713c59':'#246e75', trim=f.isEnemy?'#edaa85':'#f6d188';
