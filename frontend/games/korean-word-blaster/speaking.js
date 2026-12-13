@@ -56,7 +56,7 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
       void saveSpeakingProgress({endpoint,token:run.token,sessionId:run.practiceSessionId,seconds:(Date.now()-run.spokeAt)/1000,fetcher:environment.fetch.bind(environment)})
         .then(()=>{saveStatus.textContent='Speaking practice saved to your account.';})
         .catch(error=>{saveStatus.textContent=error.message;});
-    }else if(run?.connected && run.spokeAt){find('save-status').textContent='Practice was not saved. Account tracking needs a backend update.';}
+    }else if(!assessment && run?.connected && run.spokeAt){find('save-status').textContent='Practice was not saved. Account tracking needs a backend update.';}
     if(run){clearTimeout(run.timer);clearTimeout(run.connectTimer);run.abort.abort();run.stream?.getTracks().forEach(track=>track.stop());run.channel?.close();run.peer?.close();}
     output.pause();output.srcObject=null;stop.disabled=true;mute.disabled=true;mute.textContent='Mute microphone';mute.setAttribute('aria-pressed','false');
     continueButton.disabled=true;feedbackButton.disabled=true;
