@@ -12,7 +12,7 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
   if(assessment){
     root.querySelector('.eyebrow').textContent='UNOFFICIAL · KOREAN SPEAKING CHECK';
     root.querySelector('h2').textContent='Korean speaking check';
-    root.querySelector('.speaking-panel > p').textContent='Have a short conversation with STAR, an AI interviewer. After a few answers, select Get feedback for a tentative ILR-style range and practice suggestions. This experimental check is not validated and does not give an official ILR rating.';
+    root.querySelector('.speaking-panel > p').textContent='Have a short conversation with STAR, an AI interviewer. STAR asks follow-up questions and provides feedback automatically near the end. You can also select Get feedback after three replies. This experimental check is not validated and does not give an official ILR rating.';
     root.querySelector('.speaking-words').hidden=true;
   }
   const find = id => root.querySelector('#speaking-'+id);
@@ -39,7 +39,14 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
     continueButton.disabled=!active?.connected||active.responding||active.playing||active.listening;
     feedbackButton.disabled=!assessment||!active?.connected||active.responding||active.playing||active.listening||active.feedbackRequested||active.turns<3;
     if(assessment&&active?.turns>=3)feedbackButton.textContent='Get feedback';
-    if(active && !active.responding && !active.playing && !active.listening)status(active.feedbackRequested?'Feedback is available in STAR’s captions below.':active.notice||(assessment?'Your turn. After three replies, select Get feedback.':'Your turn. Speak, or select Continue tutor for another prompt.'));
+    if(assessment && active?.feedbackPending && !active.responding && !active.playing && !active.listening){ requestFeedback(active); return; }
+    if(active && !active.responding && !active.playing && !active.listening)status(active.feedbackComplete?'Feedback is available in STAR’s captions below.':active.feedbackRequested?'STAR is preparing your unofficial feedback…':active.notice||(assessment?'Your turn. After three replies, select Get feedback.':'Your turn. Speak, or select Continue tutor for another prompt.'));
+  }
+  function requestFeedback(run) {
+    if(!assessment || active!==run || !run.connected || run.feedbackRequested || run.channel.readyState!=='open') return;
+    run.feedbackPending=false;run.feedbackRequested=true;run.responding=true;feedbackButton.disabled=true;continueButton.disabled=true;
+    status('STAR is preparing your unofficial feedback…');
+    run.channel.send(JSON.stringify({type:'response.create',response:{instructions:'Conclude the practice check now. In English, give a tentative unofficial ILR-style range of 0, 0+, 1 or 2 only if supported by sufficient spontaneous evidence; otherwise say there is not enough evidence to estimate a level. Explain briefly what was demonstrated, one strength, and one specific skill to practice next. Do not invent responses or claim an official rating.'}}));
   }
   function signInState(token) {
     signedIn=Boolean(token);
@@ -58,7 +65,7 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
         .then(()=>{saveStatus.textContent='Speaking practice saved to your account.';})
         .catch(error=>{saveStatus.textContent=error.message;});
     }else if(!assessment && run?.connected && run.spokeAt){find('save-status').textContent='Practice was not saved. Account tracking needs a backend update.';}
-    if(run){clearTimeout(run.timer);clearTimeout(run.connectTimer);run.abort.abort();run.stream?.getTracks().forEach(track=>track.stop());run.channel?.close();run.peer?.close();}
+    if(run){clearTimeout(run.timer);clearTimeout(run.feedbackTimer);clearTimeout(run.connectTimer);run.abort.abort();run.stream?.getTracks().forEach(track=>track.stop());run.channel?.close();run.peer?.close();}
     output.pause();output.srcObject=null;stop.disabled=true;mute.disabled=true;mute.textContent='Mute microphone';mute.setAttribute('aria-pressed','false');
     continueButton.disabled=true;feedbackButton.disabled=true;
     ready();if(message)status(message);
@@ -84,7 +91,8 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
         let event;try{event=JSON.parse(data);}catch{return;}
         if(event.type==='session.created'){
           mute.disabled=false;status('Preparing your tutor…');
-          run.timer=setTimeout(()=>cleanup('Five-minute practice finished. Great speaking!'),300000);
+          run.timer=setTimeout(()=>cleanup(assessment?(run.feedbackComplete?'Speaking check ended. Your feedback is in the captions above.':'The session ended before feedback could be completed. Please try again.'):'Five-minute practice finished. Great speaking!'),300000);
+          if(assessment)run.feedbackTimer=setTimeout(()=>{if(active!==run||run.feedbackRequested)return;run.feedbackPending=true;status('Wrapping up: STAR will give feedback after this turn.');idle();},240000);
           const englishGuidance = 'Teaching language: English. Use English for all instructions, questions, explanations, encouragement and corrections. The learner cannot understand Korean yet. Explain one short Korean phrase in English, model it slowly, then ask in English for a repeat. Never ask a Korean-only question. Accept English replies and help turn them into simple Korean. Keep each turn to two short sentences and wait. Use only pretend personal details. Continue practicing for up to five minutes, unless the learner asks to stop. Do not end after a fixed number of replies. Finish feedback with one simple English question or invitation to repeat.';
           const koreanGrammar="Model grammatically correct, natural Korean sentences even for absolute beginners. Lesson vocabulary is a focus list, not an exhaustive list of allowed words. Add all necessary particles, conjugations and polite endings; explain new grammar briefly in English. Do not concatenate isolated vocabulary words as a sentence. For country of origin, model '저는 한국에서 왔어요' (I came from Korea), '저는 미국에서 왔어요' or '저는 벨기에에서 왔어요'. Explain that 에서 marks where someone came from. Never model '저 한국 왔어요' as the complete beginner sentence for this meaning. If the learner omits particles, gently model the full correct sentence and invite a repeat.";
           const grammarGuidance=course.id==='zh'?mandarinGrammar:koreanGrammar;
@@ -95,7 +103,7 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
         if(event.type==='session.updated' && !run.connected){
           clearTimeout(run.connectTimer);
           run.connected=true;run.responding=true;
-          run.channel.send(JSON.stringify({type:'response.create',response:{instructions:assessment?'Introduce yourself as STAR, an AI interviewer. Briefly explain in English that this is an unofficial speaking practice check, then ask one simple Korean question and wait.':`Begin Day ${day}: ${lesson.title} in English. Introduce yourself as STAR, an AI tutor. Explain that ${first.ko} means ${first.en}, say it slowly, and ask in English for the learner to repeat. Use two short sentences and wait for their reply.`}}));
+          run.channel.send(JSON.stringify({type:'response.create',response:{instructions:assessment?'Introduce yourself as STAR, an AI interviewer. Briefly explain in English that this is an unofficial speaking practice check, then ask one simple question in English requesting an answer in Korean and wait.':`Begin Day ${day}: ${lesson.title} in English. Introduce yourself as STAR, an AI tutor. Explain that ${first.ko} means ${first.en}, say it slowly, and ask in English for the learner to repeat. Use two short sentences and wait for their reply.`}}));
           status('Your tutor is getting ready…');
         }
         if(event.type==='input_audio_buffer.speech_started'){
@@ -114,6 +122,7 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
         if(event.type==='response.done'){
           run.responding=false;
           const outcome=event.response?.status;
+          if(run.feedbackRequested && outcome==='completed')run.feedbackComplete=true;
           if(outcome==='failed'){cleanup('The tutor could not finish the reply. Please start again.');return;}
           if(outcome==='incomplete'){
             if(event.response?.status_details?.reason!=='max_output_tokens'){cleanup('The tutor could not complete that reply. Please start again.');return;}
@@ -150,10 +159,8 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
     run.channel.send(JSON.stringify({type:'response.create',response:{instructions:assessment?'Continue the speaking check with a brief adaptive question based on what the learner actually said.':`Continue Day ${day}: ${lesson.title} from the conversation so far. If the last reply was cut short, briefly restate it. Use English to explain the next short ${course.shortName} phrase from this lesson, model it slowly, and ask in English for the learner to try it. Accept English replies. Use at most two short sentences, then wait.`}}));
   });
   feedbackButton.addEventListener('click',()=>{
-    const run=active;if(!assessment||!run?.connected||feedbackButton.disabled||run.channel.readyState!=='open')return;
-    run.feedbackRequested=true;run.responding=true;feedbackButton.disabled=true;continueButton.disabled=true;
-    status('STAR is preparing your unofficial feedback…');
-    run.channel.send(JSON.stringify({type:'response.create',response:{instructions:'Conclude the practice check. In English, give cautious unofficial feedback grounded only in this conversation. If there is enough evidence, offer an estimated ILR-style range between 0 and 2; otherwise say more conversation is needed. Give one strength and one next step. Do not call this an official rating.'}}));
+    const run=active;if(!assessment||!run?.connected||feedbackButton.disabled)return;
+    requestFeedback(run);
   });
   mute.addEventListener('click',()=>{if(!active?.stream)return;const muted=mute.getAttribute('aria-pressed')!=='true';active.stream.getAudioTracks().forEach(track=>track.enabled=!muted);mute.setAttribute('aria-pressed',String(muted));mute.textContent=muted?'Unmute microphone':'Mute microphone';status(muted?'Microphone muted.':'Microphone on.');});
   stop.addEventListener('click',()=>cleanup('Conversation ended. Your vocabulary progress is saved.'));
