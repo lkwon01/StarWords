@@ -40,7 +40,7 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
     feedbackButton.disabled=!assessment||!active?.connected||active.responding||active.playing||active.listening||active.feedbackRequested||active.turns<3;
     if(assessment&&active?.turns>=3)feedbackButton.textContent='Get feedback';
     if(assessment && active?.feedbackPending && !active.responding && !active.playing && !active.listening){ requestFeedback(active); return; }
-    if(active && !active.responding && !active.playing && !active.listening)status(active.feedbackRequested?'Feedback is available in STAR’s captions below.':active.notice||(assessment?'Your turn. After three replies, select Get feedback.':'Your turn. Speak, or select Continue tutor for another prompt.'));
+    if(active && !active.responding && !active.playing && !active.listening)status(active.feedbackComplete?'Feedback is available in STAR’s captions below.':active.feedbackRequested?'STAR is preparing your unofficial feedback…':active.notice||(assessment?'Your turn. After three replies, select Get feedback.':'Your turn. Speak, or select Continue tutor for another prompt.'));
   }
   function requestFeedback(run) {
     if(!assessment || active!==run || !run.connected || run.feedbackRequested || run.channel.readyState!=='open') return;
@@ -91,7 +91,7 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
         let event;try{event=JSON.parse(data);}catch{return;}
         if(event.type==='session.created'){
           mute.disabled=false;status('Preparing your tutor…');
-          run.timer=setTimeout(()=>cleanup(assessment?(run.feedbackRequested?'Speaking check ended. Your feedback is in the captions above.':'The session ended before feedback could be completed. Please try again.'):'Five-minute practice finished. Great speaking!'),300000);
+          run.timer=setTimeout(()=>cleanup(assessment?(run.feedbackComplete?'Speaking check ended. Your feedback is in the captions above.':'The session ended before feedback could be completed. Please try again.'):'Five-minute practice finished. Great speaking!'),300000);
           if(assessment)run.feedbackTimer=setTimeout(()=>{if(active!==run||run.feedbackRequested)return;run.feedbackPending=true;status('Wrapping up: STAR will give feedback after this turn.');idle();},240000);
           const englishGuidance = 'Teaching language: English. Use English for all instructions, questions, explanations, encouragement and corrections. The learner cannot understand Korean yet. Explain one short Korean phrase in English, model it slowly, then ask in English for a repeat. Never ask a Korean-only question. Accept English replies and help turn them into simple Korean. Keep each turn to two short sentences and wait. Use only pretend personal details. Continue practicing for up to five minutes, unless the learner asks to stop. Do not end after a fixed number of replies. Finish feedback with one simple English question or invitation to repeat.';
           const koreanGrammar="Model grammatically correct, natural Korean sentences even for absolute beginners. Lesson vocabulary is a focus list, not an exhaustive list of allowed words. Add all necessary particles, conjugations and polite endings; explain new grammar briefly in English. Do not concatenate isolated vocabulary words as a sentence. For country of origin, model '저는 한국에서 왔어요' (I came from Korea), '저는 미국에서 왔어요' or '저는 벨기에에서 왔어요'. Explain that 에서 marks where someone came from. Never model '저 한국 왔어요' as the complete beginner sentence for this meaning. If the learner omits particles, gently model the full correct sentence and invite a repeat.";
@@ -122,6 +122,7 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
         if(event.type==='response.done'){
           run.responding=false;
           const outcome=event.response?.status;
+          if(run.feedbackRequested && outcome==='completed')run.feedbackComplete=true;
           if(outcome==='failed'){cleanup('The tutor could not finish the reply. Please start again.');return;}
           if(outcome==='incomplete'){
             if(event.response?.status_details?.reason!=='max_output_tokens'){cleanup('The tutor could not complete that reply. Please start again.');return;}
