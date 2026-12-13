@@ -41,3 +41,36 @@ test('feedback is gated until three learner speech turns and uses the same conve
   assert.equal(f.get('feedback').disabled,true);
   f.dispose();
 });
+
+test('automatic feedback starts early and waits for an active answer',async(t)=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  const f=fixture({assessment:true,ackCheck:true});
+  try{
+    await f.start();
+    const ch=f.peers[0].channel;
+    const emit=event=>ch.onmessage({data:JSON.stringify(event)});
+    emit({type:'response.done',response:{status:'completed'}});
+    emit({type:'input_audio_buffer.speech_started'});
+    t.mock.timers.tick(210000);
+    assert.equal(f.peers[0].messages.filter(m=>m.type==='response.create').length,1);
+    emit({type:'input_audio_buffer.speech_stopped'});
+    emit({type:'response.created'});
+    emit({type:'response.done',response:{status:'completed'}});
+    assert.equal(f.peers[0].messages.filter(m=>m.type==='response.create').length,2);
+    assert.match(f.peers[0].messages.at(-1).response.instructions,/unofficial/i);
+    assert.equal(f.track.enabled,false);
+  }finally{f.dispose();t.mock.timers.reset();}
+});
+
+test('feedback deadline cancels a stuck reply and gives time to wrap up',async(t)=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  const f=fixture({assessment:true,ackCheck:true});
+  try{
+    await f.start();
+    t.mock.timers.tick(240000);
+    assert.equal(f.peers[0].messages.at(-1).type,'response.cancel');
+    f.peers[0].channel.onmessage({data:JSON.stringify({type:'response.done',response:{status:'cancelled'}})});
+    assert.equal(f.peers[0].messages.at(-1).type,'response.create');
+    assert.match(f.peers[0].messages.at(-1).response.instructions,/unofficial/i);
+  }finally{f.dispose();t.mock.timers.reset();}
+});
