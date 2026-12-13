@@ -31,7 +31,6 @@ const translations = {
 
     learnTitle: "LEARN",
     seoulQuest: "Seoul Quest · Beginner Adventure",
-    fortressDuel3d: "3D Fortress Duel · Prototype",
     starFlight: "Star Flight · Flying Game",
     shadowArena: "Shadow Arena · Fighting Game",
     sevenDayCourse: "7-Day Korean Course",
@@ -90,7 +89,6 @@ const translations = {
 
     learnTitle: "배우기",
     seoulQuest: "서울 퀘스트 · 초급 모험",
-    fortressDuel3d: "3D 요새 대결 · 시제품",
     starFlight: "스타 플라이트 · 비행 게임",
     shadowArena: "섀도 아레나 · 대전 게임",
     sevenDayCourse: "7일 한국어 과정",
