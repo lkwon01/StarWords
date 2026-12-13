@@ -42,23 +42,10 @@ function drawFighter(f){
   const duration=f.special?.37:.24, progress=f.attack>0?1-f.attack/duration:0;
   const lunge=f.attack>0?Math.sin(Math.PI*progress)*(f.special?16:9):0;
   x.translate(lunge,bob);
-  // Keep the character intact; animate the sword arm and blade as one linked action.
-  x.drawImage(warriors,sourceX,0,half,warriors.naturalHeight,-82,-165,164,165);
-  if(f.attack>0){
-   const angle=-1.2+progress*1.85;
-   x.save();x.translate(-20,-83);x.rotate(angle);
-   // Shoulder, armored forearm, hand, hilt and blade move together.
-   x.lineCap='round';x.strokeStyle=f.isEnemy?'#852d28':'#303541';x.lineWidth=13;
-   x.beginPath();x.moveTo(-8,0);x.lineTo(19,0);x.stroke();
-   x.strokeStyle='#d8b58a';x.lineWidth=9;x.beginPath();x.moveTo(16,0);x.lineTo(25,0);x.stroke();
-   x.strokeStyle='#6b3c24';x.lineWidth=6;x.beginPath();x.moveTo(20,0);x.lineTo(33,0);x.stroke();
-   x.strokeStyle='#e9c879';x.lineWidth=3;x.beginPath();x.moveTo(33,-9);x.lineTo(33,9);x.stroke();
-   x.fillStyle='#eef5f7';x.strokeStyle='#8396a4';x.lineWidth=1.5;
-   x.beginPath();x.moveTo(34,-4);x.lineTo(96,-5);x.lineTo(108,0);x.lineTo(96,5);x.lineTo(34,4);x.closePath();x.fill();x.stroke();
-   x.restore();
-   x.strokeStyle=f.special?'#ffe578':'#f1f7ff';x.lineWidth=f.special?9:5;
-   x.globalAlpha=.3+.7*Math.sin(Math.PI*progress);x.beginPath();x.arc(-20,-83,112,angle-.48,angle+.05);x.stroke();x.globalAlpha=1;
-  }
+  // Rotate the original artwork during an attack; never add another arm or sword.
+  x.save();if(f.attack>0)x.rotate(-.10*Math.sin(Math.PI*progress));
+  x.drawImage(warriors,sourceX,0,half,warriors.naturalHeight,-82,-165,164,165);x.restore();
+  if(f.attack>0){x.strokeStyle=f.special?'#ffe578':'#f1f7ff';x.lineWidth=f.special?7:3;x.globalAlpha=.22+.5*Math.sin(Math.PI*progress);x.beginPath();x.arc(15,-78,74,-1.05+progress*.8,.05+progress*.8);x.stroke();x.globalAlpha=1;}
   x.restore();return
  }
  const armor=f.hit>0?'#fff':f.isEnemy?'#713c59':'#246e75', trim=f.isEnemy?'#edaa85':'#f6d188';
