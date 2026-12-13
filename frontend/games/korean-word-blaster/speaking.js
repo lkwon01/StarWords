@@ -45,6 +45,7 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
   function requestFeedback(run) {
     if(!assessment || active!==run || !run.connected || run.feedbackRequested || run.channel.readyState!=='open') return;
     run.feedbackPending=false;run.feedbackRequested=true;run.responding=true;feedbackButton.disabled=true;continueButton.disabled=true;
+    run.stream?.getAudioTracks().forEach(track=>track.enabled=false);
     status('STAR is preparing your unofficial feedback…');
     run.channel.send(JSON.stringify({type:'response.create',response:{instructions:'Conclude the practice check now. In English, give a tentative unofficial ILR-style range of 0, 0+, 1 or 2 only if supported by sufficient spontaneous evidence; otherwise say there is not enough evidence to estimate a level. Explain briefly what was demonstrated, one strength, and one specific skill to practice next. Do not invent responses or claim an official rating.'}}));
   }
@@ -65,7 +66,7 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
         .then(()=>{saveStatus.textContent='Speaking practice saved to your account.';})
         .catch(error=>{saveStatus.textContent=error.message;});
     }else if(!assessment && run?.connected && run.spokeAt){find('save-status').textContent='Practice was not saved. Account tracking needs a backend update.';}
-    if(run){clearTimeout(run.timer);clearTimeout(run.feedbackTimer);clearTimeout(run.connectTimer);run.abort.abort();run.stream?.getTracks().forEach(track=>track.stop());run.channel?.close();run.peer?.close();}
+    if(run){clearTimeout(run.timer);clearTimeout(run.feedbackTimer);clearTimeout(run.feedbackDeadline);clearTimeout(run.connectTimer);run.abort.abort();run.stream?.getTracks().forEach(track=>track.stop());run.channel?.close();run.peer?.close();}
     output.pause();output.srcObject=null;stop.disabled=true;mute.disabled=true;mute.textContent='Mute microphone';mute.setAttribute('aria-pressed','false');
     continueButton.disabled=true;feedbackButton.disabled=true;
     ready();if(message)status(message);
@@ -92,7 +93,18 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
         if(event.type==='session.created'){
           mute.disabled=false;status('Preparing your tutor…');
           run.timer=setTimeout(()=>cleanup(assessment?(run.feedbackComplete?'Speaking check ended. Your feedback is in the captions above.':'The session ended before feedback could be completed. Please try again.'):'Five-minute practice finished. Great speaking!'),300000);
-          if(assessment)run.feedbackTimer=setTimeout(()=>{if(active!==run||run.feedbackRequested)return;run.feedbackPending=true;status('Wrapping up: STAR will give feedback after this turn.');idle();},240000);
+          if(assessment){
+            run.feedbackTimer=setTimeout(()=>{if(active!==run||run.feedbackRequested)return;run.feedbackPending=true;status('Wrapping up: STAR will give feedback after this turn.');idle();},210000);
+            run.feedbackDeadline=setTimeout(()=>{
+              if(active!==run||run.feedbackRequested||!run.connected)return;
+              run.feedbackPending=true;
+              run.stream?.getAudioTracks().forEach(track=>track.enabled=false);
+              run.listening=false;
+              if(run.playing){run.channel.send(JSON.stringify({type:'output_audio_buffer.clear'}));run.playing=false;}
+              if(run.responding){run.channel.send(JSON.stringify({type:'response.cancel'}));}
+              else idle();
+            },240000);
+          }
           const englishGuidance = 'Teaching language: English. Use English for all instructions, questions, explanations, encouragement and corrections. The learner cannot understand Korean yet. Explain one short Korean phrase in English, model it slowly, then ask in English for a repeat. Never ask a Korean-only question. Accept English replies and help turn them into simple Korean. Keep each turn to two short sentences and wait. Use only pretend personal details. Continue practicing for up to five minutes, unless the learner asks to stop. Do not end after a fixed number of replies. Finish feedback with one simple English question or invitation to repeat.';
           const koreanGrammar="Model grammatically correct, natural Korean sentences even for absolute beginners. Lesson vocabulary is a focus list, not an exhaustive list of allowed words. Add all necessary particles, conjugations and polite endings; explain new grammar briefly in English. Do not concatenate isolated vocabulary words as a sentence. For country of origin, model '저는 한국에서 왔어요' (I came from Korea), '저는 미국에서 왔어요' or '저는 벨기에에서 왔어요'. Explain that 에서 marks where someone came from. Never model '저 한국 왔어요' as the complete beginner sentence for this meaning. If the learner omits particles, gently model the full correct sentence and invite a repeat.";
           const grammarGuidance=course.id==='zh'?mandarinGrammar:koreanGrammar;
@@ -155,6 +167,7 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
   });
   continueButton.addEventListener('click',()=>{
     const run=active;if(!run?.connected||continueButton.disabled||run.channel.readyState!=='open')return;
+    if(assessment && (run.feedbackPending||run.feedbackRequested))return;
     run.responding=true;run.notice='';continueButton.disabled=true;status('Asking your tutor to continue…');
     run.channel.send(JSON.stringify({type:'response.create',response:{instructions:assessment?'Continue the speaking check with a brief adaptive question based on what the learner actually said.':`Continue Day ${day}: ${lesson.title} from the conversation so far. If the last reply was cut short, briefly restate it. Use English to explain the next short ${course.shortName} phrase from this lesson, model it slowly, and ask in English for the learner to try it. Accept English replies. Use at most two short sentences, then wait.`}}));
   });
