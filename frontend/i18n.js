@@ -30,6 +30,7 @@ const translations = {
     homeSpeakingNote: "Sign in for speaking practice with STAR, your AI tutor.",
 
     learnTitle: "LEARN",
+    gamesTitle: "Games",
     seoulQuest: "Seoul Quest · Beginner Adventure",
     starFlight: "Star Flight · Flying Game",
     shadowArena: "Shadow Arena · Fighting Game",
@@ -88,6 +89,7 @@ const translations = {
     homeSpeakingNote: "AI 튜터 STAR와 말하기를 연습하려면 로그인하세요.",
 
     learnTitle: "배우기",
+    gamesTitle: "게임",
     seoulQuest: "서울 퀘스트 · 초급 모험",
     starFlight: "스타 플라이트 · 비행 게임",
     shadowArena: "섀도 아레나 · 대전 게임",
