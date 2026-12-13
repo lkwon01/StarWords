@@ -137,6 +137,7 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
       if(active!==run)return;
       if(!response.ok){const messages={401:'Your sign-in expired. Sign in again on the home page.',403:'Speaking access was denied. Please sign in again or contact Star Words support.',429:'Today’s demo limit is reached. Try again tomorrow.',503:'The speaking tutor is not configured yet.'};throw new Error(messages[response.status]||'The tutor is unavailable. Please try again later.');}
       const answer=await response.json();if(active!==run)return;
+      if(assessment && answer.mode!=='speaking_check')throw new Error('Speaking check is not available yet. Please try again later.');
       if(typeof answer.sdp!=='string')throw new Error('The tutor could not connect. Please try again.');
       run.practiceSessionId=answer.practiceSessionId;
       await run.peer.setRemoteDescription({type:'answer',sdp:answer.sdp});
