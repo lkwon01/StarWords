@@ -1,5 +1,14 @@
 # Days 1–6 live speaking practice
 
+## Unofficial Korean speaking check
+
+The Korean roadmap and Korean Flight Academy link to a separate, experimental five-minute speaking check. It uses the same authenticated Realtime voice service, existing daily quota and microphone consent. Audio is sent to OpenAI during the session; the app does not store audio or transcripts. The check does not create lesson progress records. Results are spoken and displayed in the session only; they are not saved.
+
+After at least three detected speech turns, learners can request feedback. STAR uses an ILR-style 0–2 range only as a tentative, unvalidated practice estimate, and may say there is insufficient evidence. It must not claim an official ILR or ACTFL rating. Avoid using the result for admissions, employment or other high-stakes decisions. Evaluate prompt quality and possible bias with qualified Korean-language raters before broader use.
+
+Deploy the backend to the existing SAM stack using the existing configuration before deploying the frontend. The frontend requires a `mode: speaking_check` acknowledgement and fails closed against an older backend. The check shares the existing five-attempt-per-account UTC daily quota; there is no global spending cap. Test a signed-in user with microphone consent, at least three responses, feedback, silence, unsupported/denied microphone, quota exhaustion and an older backend. Verify privacy disclosures and age-appropriate consent for your audience before release.
+
+
 Speaking practice is available to every user who signs in through the existing Star Words Cognito user pool. API Gateway validates JWT issuer/audience before Lambda runs; requests without verified authorizer claims are rejected. No manual tester list is required.
 
 ## Lesson support and rollout
