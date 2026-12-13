@@ -9,7 +9,7 @@ let lastAnnouncement=0,voiceLockedUntil=0;
 const englishAnnouncements={"흑호 일격!":"Black Tiger Strike!","공격!":"Attack!","피해!":"Dodge!","점프!":"Jump!","소리가 켜졌습니다.":"Sound is on.","안녕하세요! 게임 시작!":"Hello! The game begins!","흑호 선수가 최종 승리했습니다. 게임이 끝났습니다.":"Heukho is the final winner. The game is over.","흑호 선수가 이번 대결에서 이겼습니다.":"Heukho won this round.","홍룡 선수가 승리했습니다. 게임이 끝났습니다.":"Hongryong is the winner. The game is over.","왼쪽 선수의 이름은 흑호입니다. 흑호는 가상의 나라 흑성 출신이며, 레벨 십삼의 세 번 우승한 전사입니다. 흑호의 특기는 흑호 일격입니다. 오른쪽 선수의 이름은 홍룡입니다. 홍룡은 가상의 나라 홍련 출신이며, 레벨 십오의 두 번 우승한 장군입니다. 홍룡의 특기는 붉은 용의 압박입니다. 이제 게임을 시작합니다.":"The fighter on the left is Heukho. He is a level 13 warrior from the fictional land of Heukseong and a three-time champion. His specialty is Black Tiger Strike. The fighter on the right is Hongryong. He is a level 15 general from the fictional land of Hongryeon and a two-time champion. His specialty is Red Dragon Pressure. The game begins now."};
 function setAnnouncement(text){
  $('announcerText').textContent=text;
- const round=text.match(/^(\\d+)라운드를 시작합니다\\.$/);
+ const round=text.match(/^(\d+)라운드를 시작합니다\.$/);
  $('announcerEnglish').textContent=englishAnnouncements[text]||(round?'Round '+round[1]+' begins now.':'');
 }
 function announce(text,priority=false){
