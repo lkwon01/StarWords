@@ -39,7 +39,7 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
     continueButton.disabled=!active?.connected||active.responding||active.playing||active.listening;
     feedbackButton.disabled=!assessment||!active?.connected||active.responding||active.playing||active.listening||active.feedbackRequested||active.turns<3;
     if(assessment&&active?.turns>=3)feedbackButton.textContent='Get feedback';
-    if(active && !active.responding && !active.playing && !active.listening)status(active.notice||'Your turn. Speak, or select Continue tutor for another prompt.');
+    if(active && !active.responding && !active.playing && !active.listening)status(active.feedbackRequested?'Feedback is available in STAR’s captions below.':active.notice||(assessment?'Your turn. After three replies, select Get feedback.':'Your turn. Speak, or select Continue tutor for another prompt.'));
   }
   function signInState(token) {
     signedIn=Boolean(token);
@@ -100,16 +100,16 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
         }
         if(event.type==='input_audio_buffer.speech_started'){
           if(run.connected)run.spokeAt??=Date.now();
-          run.listening=true;run.notice='';continueButton.disabled=true;status('Listening to you…');
+          run.listening=true;run.notice='';continueButton.disabled=true;feedbackButton.disabled=true;status('Listening to you…');
         }
         if(event.type==='input_audio_buffer.speech_stopped'){
           run.listening=false;if(assessment)run.turns++;status('Your tutor is preparing a reply…');
         }
         if(event.type==='response.created'){
-          run.responding=true;run.notice='';continueButton.disabled=true;status('Your tutor is preparing a reply…');
+          run.responding=true;run.notice='';continueButton.disabled=true;feedbackButton.disabled=true;status('Your tutor is preparing a reply…');
         }
         if(event.type==='output_audio_buffer.started'){
-          run.playing=true;continueButton.disabled=true;status('Your tutor is speaking…');
+          run.playing=true;continueButton.disabled=true;feedbackButton.disabled=true;status('Your tutor is speaking…');
         }
         if(event.type==='response.done'){
           run.responding=false;
