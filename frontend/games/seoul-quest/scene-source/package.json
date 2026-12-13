@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "esbuild scene-main.js --bundle --minify --format=iife --outfile=../seoul-3d.js"
+  }
+}
