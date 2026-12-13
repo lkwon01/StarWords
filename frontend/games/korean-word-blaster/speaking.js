@@ -21,7 +21,7 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
   continueButton.id='speaking-continue';continueButton.className='control';continueButton.textContent='Continue tutor';continueButton.disabled=true;
   root.querySelector('.center-actions').append(continueButton);
   const feedbackButton=root.ownerDocument.createElement('button');
-  feedbackButton.id='speaking-feedback';feedbackButton.className='control primary';feedbackButton.textContent='Get feedback';feedbackButton.hidden=!assessment;feedbackButton.disabled=true;
+  feedbackButton.id='speaking-feedback';feedbackButton.className='control primary';feedbackButton.textContent='Get feedback (after 3 replies)';feedbackButton.hidden=!assessment;feedbackButton.disabled=true;
   root.querySelector('.center-actions').append(feedbackButton);
   if(!assessment)root.querySelector('.speaking-words').textContent = 'Your practiced words: '+(known.map(([,word])=>word).join(' · ') || 'Day '+day+' vocabulary');
   root.querySelector('h2').focus({preventScroll:true});
@@ -38,6 +38,7 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
   function idle() {
     continueButton.disabled=!active?.connected||active.responding||active.playing||active.listening;
     feedbackButton.disabled=!assessment||!active?.connected||active.responding||active.playing||active.listening||active.feedbackRequested||active.turns<3;
+    if(assessment&&active?.turns>=3)feedbackButton.textContent='Get feedback';
     if(active && !active.responding && !active.playing && !active.listening)status(active.notice||'Your turn. Speak, or select Continue tutor for another prompt.');
   }
   function signInState(token) {
@@ -89,7 +90,7 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
           const grammarGuidance=course.id==='zh'?mandarinGrammar:koreanGrammar;
           const teachingGuidance=course.id==='zh'?englishGuidance.replaceAll('Korean','Mandarin Chinese'):englishGuidance;
           const baseInstructions=typeof event.session?.instructions==='string'?event.session.instructions:'You are STAR, a friendly AI tutor teaching beginner '+course.shortName+'.';
-          run.channel.send(JSON.stringify({type:'session.update',session:{type:'realtime',max_output_tokens:768,instructions:assessment?baseInstructions:baseInstructions+'\n'+teachingGuidance+'\n'+grammarGuidance+'\nCurrent lesson: Day '+day+', '+lesson.title+'. Stay on this topic; focus on these words while adding necessary grammar and particles: '+words.map(([,word])=>word).join(', ')+'\nPracticed words: '+known.map(([,word])=>word).join(', ')}}));
+          run.channel.send(JSON.stringify({type:'session.update',session:{type:'realtime',max_output_tokens:768,...(assessment?{}:{instructions:baseInstructions+'\n'+teachingGuidance+'\n'+grammarGuidance+'\nCurrent lesson: Day '+day+', '+lesson.title+'. Stay on this topic; focus on these words while adding necessary grammar and particles: '+words.map(([,word])=>word).join(', ')+'\nPracticed words: '+known.map(([,word])=>word).join(', ')})}}));
         }
         if(event.type==='session.updated' && !run.connected){
           clearTimeout(run.connectTimer);
