@@ -21,7 +21,7 @@ function fighter(px,color,isEnemy=false){return{x:px,y:floor,vx:0,vy:0,hp:100,en
 function say(s){callout=s;callTime=1.1}function burst(px,py,col){for(let i=0;i<12;i++)particles.push({x:px,y:py,vx:(Math.random()-.5)*300,vy:-Math.random()*200,life:.35+Math.random()*.3,col})}
 function attack(f,special=false){if(!active||f.cool>0||f.dodge>0)return;if(special&&f.energy<100){say('Need more energy!');return}f.attack=special?.37:.24;f.cool=special?.85:.48;f.struck=false;f.special=special;if(special){f.energy=0;say('힘!  POWER!');announce('힘!');tone(170,.25,'sawtooth')}else if(!f.isEnemy){say('공격!');announce('공격!');tone(310,.07,'square')}}
 function dodge(){if(!active||hero.cool>0||hero.dodge>0)return;hero.dodge=.32;hero.cool=.55;hero.vx=hero.face*-340;say('피해!');announce('피해!');tone(470,.1)}
-function press(k){if(keys[k])return;keys[k]=true;if(k==='w'||k==='arrowup'){if(active&&hero.y>=floor-1){hero.vy=-480;tone(420)}}if(k==='j')attack(hero);if(k==='k')dodge();if(k==='l')attack(hero,true)}
+function press(k){if(keys[k])return;keys[k]=true;if(k==='w'||k==='arrowup'){if(active&&hero.y>=floor-1){hero.vy=-480;say('점프!');announce('점프!');tone(420)}}if(k==='j')attack(hero);if(k==='k')dodge();if(k==='l')attack(hero,true)}
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['a','d','w','j','k','l','arrowleft','arrowright','arrowup',' '].includes(k)){e.preventDefault();press(k)}});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);window.addEventListener('blur',()=>Object.keys(keys).forEach(k=>keys[k]=false));document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(k)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys[k]=false)});$('sound').onclick=()=>{audioOn=!audioOn;$('sound').textContent='Sound: '+(audioOn?'on':'off');if(audioOn){tone(500);announce('소리가 켜졌습니다.',true)}else{if('speechSynthesis' in window)window.speechSynthesis.cancel();$('audioStatus').textContent='Sound and announcer off'}};
 function showHud(){$('hp').style.width=Math.max(0,hero.hp)+'%';$('enemyhp').style.width=Math.max(0,enemy.hp)+'%';$('energy').textContent=Math.floor(hero.energy)+' / 100';$('clock').textContent=Math.ceil(time);$('round').textContent=round+' / 3'}
 function end(title,desc,button,win){active=false;announce(win?'승리!':'패배!',true);$('headline').textContent=title;$('desc').textContent=desc;$('eyebrow').textContent=win?'승리! · VICTORY':'ROUND OVER';$('start').textContent=button;$('overlay').hidden=false;}
@@ -31,7 +31,23 @@ for(const f of [hero,enemy]){f.cool=Math.max(0,f.cool-dt);f.attack=Math.max(0,f.
 particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=400*dt;p.life-=dt});particles=particles.filter(p=>p.life>0);flash=Math.max(0,flash-dt);shake=Math.max(0,shake-dt*40);callTime=Math.max(0,callTime-dt);showHud();if(hero.hp<=0){end('Knocked out!','The shadows won this time. Try again and watch their attack timing.','Try again',false)}else if(enemy.hp<=0){if(round===3){round=4;say('승리!');end('Victory! 승리!','You defeated the fortress guardian. Can you win again?','Play again',true)}else{round++;end('Round won!','The next shadow is faster. Get ready for round '+round+'.','Next round',true)}}else if(time<=0){if(hero.hp>enemy.hp){enemy.hp=0;time=.01}else end('Time is up!','Your opponent had more health. Try again!','Try again',false)}}
 function drawFighter(f){
  x.save();x.translate(f.x,f.y);x.scale(f.face,1);if(f.dodge>0)x.globalAlpha=.5;
- if(warriors.complete&&warriors.naturalWidth){const half=warriors.naturalWidth/2;const bob=Math.abs(f.vx)>30?Math.sin(performance.now()/100)*3:0;x.drawImage(warriors,f.isEnemy?half:0,0,half,warriors.naturalHeight,-82,-165+bob,164,165);if(f.attack>0){x.strokeStyle=f.special?'#ffe578':'#fff';x.lineWidth=f.special?9:4;x.beginPath();x.arc(25,-95,f.special?68:48,-1,1);x.stroke()}x.restore();return}
+ if(warriors.complete&&warriors.naturalWidth){
+  const half=warriors.naturalWidth/2, sourceX=f.isEnemy?half:0;
+  const now=performance.now(), moving=Math.abs(f.vx)>30;
+  const bob=moving?Math.sin(now/95)*3:Math.sin(now/400)*1.2;
+  const duration=f.special?.37:.24, progress=f.attack>0?1-f.attack/duration:0;
+  const lunge=f.attack>0?Math.sin(Math.PI*progress)*(f.special?16:9):0;
+  x.translate(lunge,bob);
+  // Split the forward arm into a pivoted layer so attacks visibly swing.
+  x.save();x.beginPath();x.rect(-82,-165,164,165);x.rect(5,-121,70,51);x.clip('evenodd');
+  x.drawImage(warriors,sourceX,0,half,warriors.naturalHeight,-82,-165,164,165);x.restore();
+  x.save();x.translate(5,-115);
+  const swing=f.attack>0?(-.55*Math.sin(Math.PI*progress)+.22*Math.sin(2*Math.PI*progress)):(moving?.07*Math.sin(now/95):.025*Math.sin(now/400));
+  x.rotate(swing);x.beginPath();x.rect(0,-6,70,51);x.clip();
+  x.drawImage(warriors,sourceX,0,half,warriors.naturalHeight,-87,-50,164,165);x.restore();
+  if(f.attack>0){x.strokeStyle=f.special?'#ffe578':'#fff';x.lineWidth=f.special?9:4;x.globalAlpha=.35+.65*Math.sin(Math.PI*progress);x.beginPath();x.arc(25,-95,f.special?68:48,-1.15+progress*.7,.45+progress*.7);x.stroke();x.globalAlpha=1}
+  x.restore();return
+ }
  const armor=f.hit>0?'#fff':f.isEnemy?'#713c59':'#246e75', trim=f.isEnemy?'#edaa85':'#f6d188';
  const stride=Math.sin(performance.now()/85)*Math.min(13,Math.abs(f.vx)/14);
  // Armored legs and boots
@@ -47,6 +63,6 @@ function drawFighter(f){
  x.fillStyle=f.isEnemy?'#d4aa90':'#e9c1a0';x.beginPath();x.arc(0,-119,15,0,7);x.fill();x.fillStyle=armor;x.strokeStyle=trim;x.lineWidth=2;x.beginPath();x.arc(0,-124,17,Math.PI,0);x.lineTo(18,-118);x.lineTo(-18,-118);x.closePath();x.fill();x.stroke();x.fillRect(-18,-120,5,19);x.fillRect(13,-120,5,19);x.strokeStyle=trim;x.beginPath();x.moveTo(0,-141);x.lineTo(2,-152);x.lineTo(12,-158);x.stroke();x.fillStyle=trim;x.fillRect(5,-122,3,3);
  if(f.attack>0){x.strokeStyle=f.special?'#ffe578':'#fff';x.lineWidth=f.special?9:4;x.beginPath();x.arc(24,-93,f.special?65:40,-1,1);x.stroke()}x.restore()
 }
-function draw(){x.save();x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);if(battlefield.complete&&battlefield.naturalWidth){x.drawImage(battlefield,0,0,960,540)}else{x.fillStyle='#3c3a32';x.fillRect(-10,-10,980,560)}if(hero){drawFighter(hero);drawFighter(enemy)}particles.forEach(p=>{x.fillStyle=p.col;x.globalAlpha=Math.min(1,p.life*3);x.fillRect(p.x,p.y,5,5)});x.globalAlpha=1;if(callTime>0){x.textAlign='center';x.font='bold 28px system-ui';x.fillStyle='#fff2a6';x.fillText(callout,480,120)}if(flash>0){x.fillStyle='#ffffff22';x.fillRect(0,0,960,540)}x.restore()}
+function draw(){x.save();x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);if(battlefield.complete&&battlefield.naturalWidth){x.drawImage(battlefield,0,0,960,540)}else{x.fillStyle='#3c3a32';x.fillRect(-10,-10,980,560)}if(hero){for(const f of [hero,enemy]){x.save();x.fillStyle='rgba(20,15,10,.38)';x.beginPath();x.ellipse(f.x,448,44,9,0,0,Math.PI*2);x.fill();x.restore()}drawFighter(hero);drawFighter(enemy)}particles.forEach(p=>{x.fillStyle=p.col;x.globalAlpha=Math.min(1,p.life*3);x.fillRect(p.x,p.y,5,5)});x.globalAlpha=1;if(callTime>0){x.textAlign='center';x.font='bold 28px system-ui';x.fillStyle='#fff2a6';x.fillText(callout,480,120)}if(flash>0){x.fillStyle='#ffffff22';x.fillRect(0,0,960,540)}x.restore()}
 function loop(t){let dt=Math.min(.033,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop)}resetFight();requestAnimationFrame(loop)})();
 </script></body></html>
