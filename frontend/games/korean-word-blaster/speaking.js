@@ -12,7 +12,7 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
   if(assessment){
     root.querySelector('.eyebrow').textContent='UNOFFICIAL · KOREAN SPEAKING CHECK';
     root.querySelector('h2').textContent='Korean speaking check';
-    root.querySelector('.speaking-panel > p').textContent='Have a short conversation with STAR, an AI interviewer. After a few answers, select Get feedback for a tentative ILR-style range and practice suggestions. This is not an official ILR rating.';
+    root.querySelector('.speaking-panel > p').textContent='Have a short conversation with STAR, an AI interviewer. After a few answers, select Get feedback for a tentative ILR-style range and practice suggestions. This experimental check is not validated and does not give an official ILR rating.';
     root.querySelector('.speaking-words').hidden=true;
   }
   const find = id => root.querySelector('#speaking-'+id);
