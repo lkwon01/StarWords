@@ -103,7 +103,7 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
         if(event.type==='session.updated' && !run.connected){
           clearTimeout(run.connectTimer);
           run.connected=true;run.responding=true;
-          run.channel.send(JSON.stringify({type:'response.create',response:{instructions:assessment?'Introduce yourself briefly in English as STAR, an AI interviewer, then ask 간단히 자기소개해 주세요. and wait. Do not add extra sentences.':`Begin Day ${day}: ${lesson.title} in English. Introduce yourself as STAR, an AI tutor. Explain that ${first.ko} means ${first.en}, say it slowly, and ask in English for the learner to repeat. Use two short sentences and wait for their reply.`}}));
+          run.channel.send(JSON.stringify({type:'response.create',response:{instructions:assessment?'Briefly introduce yourself in English as STAR and say this is an unofficial practice check. Then ask 간단히 자기소개해 주세요. and wait. Do not add extra sentences.':`Begin Day ${day}: ${lesson.title} in English. Introduce yourself as STAR, an AI tutor. Explain that ${first.ko} means ${first.en}, say it slowly, and ask in English for the learner to repeat. Use two short sentences and wait for their reply.`}}));
           status('Your tutor is getting ready…');
         }
         if(event.type==='input_audio_buffer.speech_started'){
