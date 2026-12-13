@@ -4,7 +4,7 @@
 (()=>{'use strict';const c=document.getElementById('game'),x=c.getContext('2d'),$=id=>document.getElementById(id),keys={},floor=445;let hero,enemy,round=1,time=60,active=false,last=0,particles=[],flash=0,shake=0,callout='',callTime=0,audioOn=true,ac;
 function tone(freq,dur=.08,type='sine'){if(!audioOn)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();let o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(freq,ac.currentTime);g.gain.setValueAtTime(.045,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+dur)}catch{}}
 const battlefield=new Image();battlefield.src='battlefield.webp';
-const warriors=new Image();warriors.src='warriors.webp';
+const warriors=new Image();warriors.src='warriors.webp?v=sword-poses-1';
 let lastAnnouncement=0,voiceLockedUntil=0;
 function announce(text,priority=false){
  if(!audioOn){$('announcerText').textContent=text;return;}
