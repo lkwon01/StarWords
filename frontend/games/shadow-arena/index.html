@@ -24,7 +24,7 @@ const translations={
 let announcementGeneration=0,announcementTimer=null,announcementBusy=false;
 function stopAnnouncement(){announcementGeneration++;announcementBusy=false;clearTimeout(announcementTimer);announcementTimer=null;if('speechSynthesis' in window)window.speechSynthesis.cancel()}
 function showSentence(korean){$('announcerText').textContent=korean;const match=korean.match(/^(\d+)라운드를 시작합니다\.$/);$('announcerEnglish').textContent=translations[korean]||(match?'Round '+match[1]+' begins now.':'')}
-function announce(text,priority=false){
+function announce(text,priority=false,onComplete=null){
  const now=Date.now();if(!priority&&(announcementBusy||now<voiceLockedUntil||now-lastAnnouncement<1500))return;
  stopAnnouncement();const generation=announcementGeneration;const sentences=text.match(/[^.!?]+[.!?]+|[^.!?]+$/g)?.map(s=>s.trim()).filter(Boolean)||[];if(!sentences.length)return;
  announcementBusy=true;lastAnnouncement=now;if(priority)voiceLockedUntil=now+3000;
@@ -33,7 +33,7 @@ function announce(text,priority=false){
  function next(){
   if(generation!==announcementGeneration)return;
   clearTimeout(announcementTimer);
-  if(index>=sentences.length){announcementBusy=false;return}
+  if(index>=sentences.length){announcementBusy=false;if(onComplete)onComplete();return}
   const sentence=sentences[index++];showSentence(sentence);
   if(!hasSpeech){announcementTimer=setTimeout(next,Math.max(2400,Math.min(6500,1800+sentence.length*100)));return}
   let finished=false;const advance=()=>{if(finished||generation!==announcementGeneration)return;finished=true;next()};
@@ -73,7 +73,7 @@ window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['a','d','w',
 $('testVoice').onclick=()=>{if(!audioOn){audioOn=true;$('sound').textContent='Sound: on'}announce('안녕하세요! 게임 시작!',true)};
 function showHud(){$('hp').style.width=Math.max(0,hero.hp)+'%';$('enemyhp').style.width=Math.max(0,enemy.hp)+'%';$('energy').textContent=Math.floor(hero.energy)+' / 100';$('clock').textContent=Math.ceil(time);$('round').textContent='DUEL'}
 function end(title,desc,button,win){active=false;windup=0;$('combatCue').textContent='';announce(win?'흑호 선수가 최종 승리했습니다. 게임이 끝났습니다.':'홍룡 선수가 승리했습니다. 게임이 끝났습니다.',true);$('headline').textContent=title;$('desc').textContent='Sword hits: '+successfulHits+' · Blocks: '+blocks+' · Dodges: '+dodges+'. '+(win?'You defended the fortress!':'Tip: hold S for a quick attack; dodge the heavy attack.');$('eyebrow').textContent=win?'승리! · VICTORY':'ROUND OVER';$('start').textContent='Fight again';$('overlay').hidden=false;}
-$('start').onclick=()=>{round=1;points=0;successfulHits=0;$('points').textContent='0 pts';challengeDue=false;resetFight();active=true;$('overlay').hidden=true;last=performance.now();tone(600,.15);announce('왼쪽 선수의 이름은 흑호입니다. 오른쪽 선수의 이름은 홍룡입니다. 이제 게임을 시작합니다.',true)};
+$('start').onclick=()=>{round=1;points=0;successfulHits=0;$('points').textContent='0 pts';challengeDue=false;resetFight();active=false;$('overlay').hidden=true;$('sound').disabled=true;$('testVoice').disabled=true;$('combatCue').textContent='선수 소개 중 · Fighter introductions';tone(600,.15);announce('왼쪽 선수의 이름은 흑호입니다. 오른쪽 선수의 이름은 홍룡입니다. 이제 게임을 시작합니다.',true,()=>{Object.keys(keys).forEach(k=>keys[k]=false);$('sound').disabled=false;$('testVoice').disabled=false;$('combatCue').textContent='';last=performance.now();active=true})};
 const VoiceControl=window.SpeechRecognition||window.webkitSpeechRecognition;
 $('voiceSpecial').disabled=!VoiceControl;
 $('voiceSpecial').onclick=()=>{if(!active||!VoiceControl)return;if(hero.energy<100){say('Charge your special first!');return}stopAnnouncement();const r=new VoiceControl();r.lang='ko-KR';r.maxAlternatives=3;r.onstart=()=>{$('audioStatus').textContent='Say 공격!'};r.onresult=e=>{const spoken=Array.from(e.results[0],v=>v.transcript.replace(/[\s.!?]/g,''));if(spoken.some(s=>s==='공격'||s==='공격해'||s==='공격하세요'))attack(hero,true);else $('audioStatus').textContent='Try saying 공격! or press L.'};r.onerror=()=>{$('audioStatus').textContent='Voice unavailable. Press L for special.'};try{r.start()}catch{$('audioStatus').textContent='Voice unavailable. Press L for special.'}};
