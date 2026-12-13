@@ -16,8 +16,8 @@ function nextBubble(){
  const earned=!gems.has(conversationWord);gems.add(conversationWord);found.add(conversationWord);airportTalks.add(conversationWord);refresh();close();
  $('status').textContent=(earned?'💎 Gem collected! ':'Conversation practiced. ')+gems.size+' / 5 gems.';
  const next=airportRoute.find(i=>!gems.has(i));const destination=next===undefined?'SNU bus':stages[0].words[next][3];
- open(`<div class="scene-transition" role="status"><div class="eyebrow">${earned?'GEM COLLECTED':'SCENE COMPLETE'}</div><h2>${destination}</h2><p>Moving to the next scene…</p><button id="stopJourney" class="secondary">Explore on my own</button></div>`);sceneStyle(true);const revision=screenRevision;$('stopJourney').onclick=close;
- bubbleTimer=setTimeout(()=>{if(revision!==screenRevision||!modal)return;close();if(next===undefined){player={x:stages[0].gate.x-95,y:stages[0].gate.y};near='gate';interact();}else{const w=stages[0].words[next];player={x:w[5],y:w[6]+75};startConversation(next);}},1200);
+ $('status').textContent+=' Click the floor to walk to '+destination+'.';
+
 }
 function renderBubble(){
  clearBubbleTimer();const q=conversations[stage][conversationWord][conversationTurn],station=stages[stage].words[conversationWord];

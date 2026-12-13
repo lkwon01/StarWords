@@ -3,7 +3,17 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {createQuestWorld} from './scene-world.js';
 import {findPath} from './scene-navigation.js';
 const bridge=window.SeoulQuestBridge,container=document.querySelector('.world');
-const mapHelp=()=>{document.getElementById('movementHelp').innerHTML='Map mode · Move with WASD / arrow keys<br>On mobile: hold direction buttons<br>Walk up to characters to talk automatically';};
+const mapHelp=()=>{document.getElementById('movementHelp').innerHTML='Click the floor to walk · WASD / arrow keys also work<br>On mobile: hold direction buttons<br>Walk up to characters to talk automatically';};
+// Keep click-to-walk available on the map when WebGL is unavailable, too.
+document.getElementById('game').addEventListener('click',event=>{
+ if(window.quest3DActive||bridge.snapshot().modal)return;
+ const rect=event.currentTarget.getBoundingClientRect(),state=bridge.snapshot();
+ let target={x:(event.clientX-rect.left)/rect.width*960,y:(event.clientY-rect.top)/rect.height*620},action=null;
+ const station=state.stations.findIndex(w=>Math.hypot(w[5]-target.x,w[6]-target.y)<55);
+ if(station>=0){const w=state.stations[station];target={x:w[5],y:w[6]+70};action=station;}
+ else if(Math.hypot(state.gate.x-target.x,state.gate.y-target.y)<65){target={x:state.gate.x-95,y:state.gate.y};action='gate';}
+ bridge.setPath(findPath(state.player,target,bridge.canWalk),action);
+});
 let renderer,controls,world,frame,resize;
 try {
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
