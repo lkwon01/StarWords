@@ -25,7 +25,7 @@ function announce(text,priority=false){
 }
 const challengeBank=[['안녕하세요','Hello'],['감사합니다','Thank you'],['물','Water'],['친구','Friend'],['학교','School'],['고양이','Cat'],['맛있어요','It is delicious'],['어디예요?','Where is it?']];
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-function cleanWord(s){return s.replace(/[\\s.,!?。！？]/g,'').toLowerCase()}
+function cleanWord(s){return s.replace(/[\s.,!?。！？]/g,'').toLowerCase()}
 function listenChallenge(){if(!challengeWord)return;if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){$('feedback').textContent='Audio unavailable. Choose an answer.';return}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('따라 말해 보세요. '+challengeWord[0]);u.lang='ko-KR';u.rate=.85;const voice=window.speechSynthesis.getVoices().find(v=>/^ko([-_]|$)/i.test(v.lang));if(voice)u.voice=voice;u.onerror=()=>{$('feedback').textContent='Audio unavailable. Choose an answer.'};window.speechSynthesis.speak(u)}
 function finishChallenge(){challengeWord=null;if(rec){try{rec.abort()}catch{}rec=null}if('speechSynthesis' in window)window.speechSynthesis.cancel();$('challenge').hidden=true;Object.keys(keys).forEach(k=>keys[k]=false);active=true;last=performance.now()}
 function answerChallenge(text){if(!challengeWord)return;if(cleanWord(text)===cleanWord(challengeWord[0])){points+=5;$('points').textContent=points+' pts';$('feedback').textContent='Correct! '+challengeWord[0]+' = '+challengeWord[1]+'. +5 points';challengeWord=null;if(rec){try{rec.abort()}catch{}rec=null}$('listen').disabled=true;$('speak').disabled=true;document.querySelectorAll('#choices button').forEach(b=>b.disabled=true);$('skip').textContent='Resume fight'}else $('feedback').textContent='Try again.'}
