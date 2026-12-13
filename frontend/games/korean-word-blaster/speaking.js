@@ -2,19 +2,28 @@ import {course,mandarinGrammar} from './course.js';
 import {saveSpeakingProgress} from './account-progress.js';
 import {stages, words as vocabulary} from './content.js';
 // Opt-in live voice practice for signed-in users. No audio or transcripts are saved by this app.
-export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, onExit, environment = globalThis}) {
+export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, onExit, assessment = false, environment = globalThis}) {
   if(!Number.isInteger(day)||day<1||day>course.speakingDays)throw new RangeError('This speaking lesson is not available.');
   const lesson=stages[day-1];
   const words=lesson.ids.map(id=>[id,vocabulary.find(word=>word.id===id).ko]);
   const first=vocabulary.find(word=>word.id===lesson.ids[0]);
   const known = words.filter(([id]) => Number(counts[id]) >= 2);
   root.innerHTML = `<section class="solo-panel speaking-panel"><span class="eyebrow">DAY ${day} · LIVE AI PRACTICE</span><h2 tabindex="-1">Meet your ${course.shortName} tutor.</h2><p>Practice ${lesson.title.toLowerCase()}. Your tutor guides you in English and helps you try one short ${course.shortName} phrase at a time.</p><p class="speaking-words"></p><p>Use a made-up name. Your microphone audio is sent to OpenAI during the session. This app does not save the conversation. AI feedback can make mistakes.</p><label class="speaking-consent"><input type="checkbox" id="speaking-consent"> I agree to use my microphone for this live AI conversation.</label><p id="speaking-signin-note" hidden class="speaking-signin-note"><span id="speaking-signin-message">Sign in to practice speaking with STAR, your AI tutor.</span> <a id="speaking-signin-link" href="../../#show-login-button">Sign in on Star Words home</a></p><div class="center-actions"><button class="control primary" id="speaking-start" hidden disabled>Start speaking</button><button class="control" id="speaking-mute" disabled aria-pressed="false">Mute microphone</button><button class="control" id="speaking-stop" disabled>End conversation</button><button class="control" id="speaking-exit">Finish for now</button></div><p id="speaking-save-status" role="status"></p><p id="speaking-status" class="status" role="status"></p><audio id="speaking-output" controls autoplay aria-label="AI tutor audio"></audio><div id="speaking-transcript" class="speaking-transcript" aria-label="Tutor captions"></div></section>`;
+  if(assessment){
+    root.querySelector('.eyebrow').textContent='UNOFFICIAL · KOREAN SPEAKING CHECK';
+    root.querySelector('h2').textContent='Korean speaking check';
+    root.querySelector('.speaking-panel > p').textContent='Have a short conversation with STAR, an AI interviewer. After a few answers, select Get feedback for a tentative ILR-style range and practice suggestions. This experimental check is not validated and does not give an official ILR rating.';
+    root.querySelector('.speaking-words').hidden=true;
+  }
   const find = id => root.querySelector('#speaking-'+id);
   const start = find('start'), stop = find('stop'), mute = find('mute'), consent = find('consent'), output = find('output');
   const continueButton=root.ownerDocument.createElement('button');
   continueButton.id='speaking-continue';continueButton.className='control';continueButton.textContent='Continue tutor';continueButton.disabled=true;
   root.querySelector('.center-actions').append(continueButton);
-  root.querySelector('.speaking-words').textContent = 'Your practiced words: '+(known.map(([,word])=>word).join(' · ') || 'Day '+day+' vocabulary');
+  const feedbackButton=root.ownerDocument.createElement('button');
+  feedbackButton.id='speaking-feedback';feedbackButton.className='control primary';feedbackButton.textContent='Get feedback (after 3 replies)';feedbackButton.hidden=!assessment;feedbackButton.disabled=true;
+  root.querySelector('.center-actions').append(feedbackButton);
+  if(!assessment)root.querySelector('.speaking-words').textContent = 'Your practiced words: '+(known.map(([,word])=>word).join(' · ') || 'Day '+day+' vocabulary');
   root.querySelector('h2').focus({preventScroll:true});
   let active = null, disposed = false, signedIn = false;
   const status = text => { if(!disposed) find('status').textContent = text; };
@@ -28,7 +37,9 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
   const configured = Boolean(endpoint);
   function idle() {
     continueButton.disabled=!active?.connected||active.responding||active.playing||active.listening;
-    if(active && !active.responding && !active.playing && !active.listening)status(active.notice||'Your turn. Speak, or select Continue tutor for another prompt.');
+    feedbackButton.disabled=!assessment||!active?.connected||active.responding||active.playing||active.listening||active.feedbackRequested||active.turns<3;
+    if(assessment&&active?.turns>=3)feedbackButton.textContent='Get feedback';
+    if(active && !active.responding && !active.playing && !active.listening)status(active.feedbackRequested?'Feedback is available in STAR’s captions below.':active.notice||(assessment?'Your turn. After three replies, select Get feedback.':'Your turn. Speak, or select Continue tutor for another prompt.'));
   }
   function signInState(token) {
     signedIn=Boolean(token);
@@ -46,16 +57,16 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
       void saveSpeakingProgress({endpoint,token:run.token,sessionId:run.practiceSessionId,seconds:(Date.now()-run.spokeAt)/1000,fetcher:environment.fetch.bind(environment)})
         .then(()=>{saveStatus.textContent='Speaking practice saved to your account.';})
         .catch(error=>{saveStatus.textContent=error.message;});
-    }else if(run?.connected && run.spokeAt){find('save-status').textContent='Practice was not saved. Account tracking needs a backend update.';}
+    }else if(!assessment && run?.connected && run.spokeAt){find('save-status').textContent='Practice was not saved. Account tracking needs a backend update.';}
     if(run){clearTimeout(run.timer);clearTimeout(run.connectTimer);run.abort.abort();run.stream?.getTracks().forEach(track=>track.stop());run.channel?.close();run.peer?.close();}
     output.pause();output.srcObject=null;stop.disabled=true;mute.disabled=true;mute.textContent='Mute microphone';mute.setAttribute('aria-pressed','false');
-    continueButton.disabled=true;
+    continueButton.disabled=true;feedbackButton.disabled=true;
     ready();if(message)status(message);
   }
   consent.addEventListener('change',()=>{if(!consent.checked)cleanup('Microphone off.');ready();});
   start.addEventListener('click',async()=>{
     if(active||disposed||!signedIn||!consent.checked||!configured||!supported)return;
-    const run={abort:new environment.AbortController(),responding:false,playing:false,listening:false,connected:false};active=run;ready();stop.disabled=false;status('Checking sign-in…');
+    const run={abort:new environment.AbortController(),responding:false,playing:false,listening:false,connected:false,turns:0,feedbackRequested:false};active=run;ready();stop.disabled=false;status('Checking sign-in…');
     try {
       const token=await getToken();if(active!==run)return;
       run.token=token;
@@ -79,26 +90,26 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
           const grammarGuidance=course.id==='zh'?mandarinGrammar:koreanGrammar;
           const teachingGuidance=course.id==='zh'?englishGuidance.replaceAll('Korean','Mandarin Chinese'):englishGuidance;
           const baseInstructions=typeof event.session?.instructions==='string'?event.session.instructions:'You are STAR, a friendly AI tutor teaching beginner '+course.shortName+'.';
-          run.channel.send(JSON.stringify({type:'session.update',session:{type:'realtime',max_output_tokens:768,instructions:baseInstructions+'\n'+teachingGuidance+'\n'+grammarGuidance+'\nCurrent lesson: Day '+day+', '+lesson.title+'. Stay on this topic; focus on these words while adding necessary grammar and particles: '+words.map(([,word])=>word).join(', ')+'\nPracticed words: '+known.map(([,word])=>word).join(', ')}}));
+          run.channel.send(JSON.stringify({type:'session.update',session:{type:'realtime',max_output_tokens:768,...(assessment?{}:{instructions:baseInstructions+'\n'+teachingGuidance+'\n'+grammarGuidance+'\nCurrent lesson: Day '+day+', '+lesson.title+'. Stay on this topic; focus on these words while adding necessary grammar and particles: '+words.map(([,word])=>word).join(', ')+'\nPracticed words: '+known.map(([,word])=>word).join(', ')})}}));
         }
         if(event.type==='session.updated' && !run.connected){
           clearTimeout(run.connectTimer);
           run.connected=true;run.responding=true;
-          run.channel.send(JSON.stringify({type:'response.create',response:{instructions:`Begin Day ${day}: ${lesson.title} in English. Introduce yourself as STAR, an AI tutor. Explain that ${first.ko} means ${first.en}, say it slowly, and ask in English for the learner to repeat. Use two short sentences and wait for their reply.`}}));
+          run.channel.send(JSON.stringify({type:'response.create',response:{instructions:assessment?'Introduce yourself as STAR, an AI interviewer. Briefly explain in English that this is an unofficial speaking practice check, then ask one simple Korean question and wait.':`Begin Day ${day}: ${lesson.title} in English. Introduce yourself as STAR, an AI tutor. Explain that ${first.ko} means ${first.en}, say it slowly, and ask in English for the learner to repeat. Use two short sentences and wait for their reply.`}}));
           status('Your tutor is getting ready…');
         }
         if(event.type==='input_audio_buffer.speech_started'){
           if(run.connected)run.spokeAt??=Date.now();
-          run.listening=true;run.notice='';continueButton.disabled=true;status('Listening to you…');
+          run.listening=true;run.notice='';continueButton.disabled=true;feedbackButton.disabled=true;status('Listening to you…');
         }
         if(event.type==='input_audio_buffer.speech_stopped'){
-          run.listening=false;status('Your tutor is preparing a reply…');
+          run.listening=false;if(assessment)run.turns++;status('Your tutor is preparing a reply…');
         }
         if(event.type==='response.created'){
-          run.responding=true;run.notice='';continueButton.disabled=true;status('Your tutor is preparing a reply…');
+          run.responding=true;run.notice='';continueButton.disabled=true;feedbackButton.disabled=true;status('Your tutor is preparing a reply…');
         }
         if(event.type==='output_audio_buffer.started'){
-          run.playing=true;continueButton.disabled=true;status('Your tutor is speaking…');
+          run.playing=true;continueButton.disabled=true;feedbackButton.disabled=true;status('Your tutor is speaking…');
         }
         if(event.type==='response.done'){
           run.responding=false;
@@ -123,10 +134,11 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
       const offer=await run.peer.createOffer();if(active!==run)return;
       await run.peer.setLocalDescription(offer);if(active!==run)return;
       status('Connecting to your tutor…');
-      const response=await environment.fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({sdp:offer.sdp,day,...(course.id==='ko'?{}:{language:course.id}),counts:Object.fromEntries(words.map(([id])=>[id,Math.min(2,Math.max(0,Number(counts[id])||0))]))}),signal:run.abort.signal});
+      const response=await environment.fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({sdp:offer.sdp,day,...(assessment?{mode:'speaking_check'}:{}),...(course.id==='ko'?{}:{language:course.id}),counts:Object.fromEntries(words.map(([id])=>[id,Math.min(2,Math.max(0,Number(counts[id])||0))]))}),signal:run.abort.signal});
       if(active!==run)return;
       if(!response.ok){const messages={401:'Your sign-in expired. Sign in again on the home page.',403:'Speaking access was denied. Please sign in again or contact Star Words support.',429:'Today’s demo limit is reached. Try again tomorrow.',503:'The speaking tutor is not configured yet.'};throw new Error(messages[response.status]||'The tutor is unavailable. Please try again later.');}
       const answer=await response.json();if(active!==run)return;
+      if(assessment && answer.mode!=='speaking_check')throw new Error('Speaking check is not available yet. Please try again later.');
       if(typeof answer.sdp!=='string')throw new Error('The tutor could not connect. Please try again.');
       run.practiceSessionId=answer.practiceSessionId;
       await run.peer.setRemoteDescription({type:'answer',sdp:answer.sdp});
@@ -135,7 +147,13 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
   continueButton.addEventListener('click',()=>{
     const run=active;if(!run?.connected||continueButton.disabled||run.channel.readyState!=='open')return;
     run.responding=true;run.notice='';continueButton.disabled=true;status('Asking your tutor to continue…');
-    run.channel.send(JSON.stringify({type:'response.create',response:{instructions:`Continue Day ${day}: ${lesson.title} from the conversation so far. If the last reply was cut short, briefly restate it. Use English to explain the next short ${course.shortName} phrase from this lesson, model it slowly, and ask in English for the learner to try it. Accept English replies. Use at most two short sentences, then wait.`}}));
+    run.channel.send(JSON.stringify({type:'response.create',response:{instructions:assessment?'Continue the speaking check with a brief adaptive question based on what the learner actually said.':`Continue Day ${day}: ${lesson.title} from the conversation so far. If the last reply was cut short, briefly restate it. Use English to explain the next short ${course.shortName} phrase from this lesson, model it slowly, and ask in English for the learner to try it. Accept English replies. Use at most two short sentences, then wait.`}}));
+  });
+  feedbackButton.addEventListener('click',()=>{
+    const run=active;if(!assessment||!run?.connected||feedbackButton.disabled||run.channel.readyState!=='open')return;
+    run.feedbackRequested=true;run.responding=true;feedbackButton.disabled=true;continueButton.disabled=true;
+    status('STAR is preparing your unofficial feedback…');
+    run.channel.send(JSON.stringify({type:'response.create',response:{instructions:'Conclude the practice check. In English, give cautious unofficial feedback grounded only in this conversation. If there is enough evidence, offer an estimated ILR-style range between 0 and 2; otherwise say more conversation is needed. Give one strength and one next step. Do not call this an official rating.'}}));
   });
   mute.addEventListener('click',()=>{if(!active?.stream)return;const muted=mute.getAttribute('aria-pressed')!=='true';active.stream.getAudioTracks().forEach(track=>track.enabled=!muted);mute.setAttribute('aria-pressed',String(muted));mute.textContent=muted?'Unmute microphone':'Mute microphone';status(muted?'Microphone muted.':'Microphone on.');});
   stop.addEventListener('click',()=>cleanup('Conversation ended. Your vocabulary progress is saved.'));
