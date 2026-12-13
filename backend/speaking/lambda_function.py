@@ -182,7 +182,7 @@ def lambda_handler(event, context):
         config = speaking_check_config() if mode == "speaking_check" else session_config(counts, day, language)
         answer = create_call(body["sdp"], config, key, subject)
         if mode == "speaking_check":
-            return reply(200, {"sdp": answer})
+            return reply(200, {"sdp": answer, "mode": "speaking_check"})
         return reply(200, {"sdp": answer, "practiceSessionId": tracking.start_session(subject, day, language=language)})
     except ClientError as error:
         if error.response.get("Error", {}).get("Code") == "ConditionalCheckFailedException":
