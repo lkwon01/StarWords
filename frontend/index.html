@@ -575,7 +575,7 @@
         <h2 data-i18n="learnTitle">Learn</h2>
         <a data-korean-only href="korean-roadmap.html"><span aria-hidden="true">🗺️</span> <span data-i18n="koreanRoadmap">Korean Learning Roadmap</span></a>
         <a data-korean-only href="vocabulary/index.html" data-i18n="vocabularyTitle">Vocabulary</a>
-        <a data-korean-only href="games/index.html" data-i18n="gamesTitle">Games</a>
+        <a id="footer-games" href="games/index.html" data-i18n="gamesTitle">Games</a>
         <a data-korean-only href="quest/index.html" data-i18n="questTitle">Quest</a>
         <a data-korean-only href="games/korean-word-blaster/index.html?mode=speaking-check">Korean Speaking Test</a>
         <a id="footer-youtube-lessons" href="https://youtube.com/playlist?list=PLz6aiCfrzdgeMVR4792kSTt0zG0U7vkG0" data-i18n="youtubeLessons">YouTube Lessons</a>
@@ -929,5 +929,14 @@ supportButton.addEventListener("click", async () => {
 </script>
 <script src="i18n.js"></script>
 <script src="course-selector.js"></script>
+<script>
+  function updateFooterGames(language) {
+    document.getElementById("footer-games").href = language === "zh"
+      ? "games/mandarin-word-blaster/index.html"
+      : "games/index.html";
+  }
+  document.addEventListener("starwords:coursechange", (event) => updateFooterGames(event.detail.language));
+  updateFooterGames(document.getElementById("learning-language-select").value);
+</script>
 </body>
 </html>
