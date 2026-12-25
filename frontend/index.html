@@ -578,6 +578,7 @@
         <a id="footer-games" href="games/index.html" data-i18n="gamesTitle">Games</a>
         <a data-korean-only href="quest/index.html" data-i18n="questTitle">Quest</a>
         <a data-korean-only href="games/korean-word-blaster/index.html?mode=speaking-check">Korean Speaking Test</a>
+        <a id="footer-mandarin-speaking-check" href="games/mandarin-word-blaster/index.html?mode=speaking-check" hidden>Mandarin Speaking Test</a>
         <a id="footer-youtube-lessons" href="https://youtube.com/playlist?list=PLz6aiCfrzdgeMVR4792kSTt0zG0U7vkG0" data-i18n="youtubeLessons">YouTube Lessons</a>
       </div>
       <div class="footer-column">
@@ -931,6 +932,7 @@ supportButton.addEventListener("click", async () => {
 <script src="course-selector.js"></script>
 <script>
   function updateFooterGames(language) {
+    document.getElementById("footer-mandarin-speaking-check").hidden = language !== "zh";
     document.getElementById("footer-games").href = language === "zh"
       ? "games/mandarin-word-blaster/index.html"
       : "games/index.html";
