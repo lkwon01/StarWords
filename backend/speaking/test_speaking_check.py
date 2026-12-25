@@ -17,11 +17,19 @@ class SpeakingCheckTests(unittest.TestCase):
             self.assertEqual(tutor.lambda_handler({"body": "{}"}, None)["statusCode"], 401)
             create.assert_not_called()
 
-    def test_invalid_mode_and_mandarin_check_rejected(self):
-        for payload in ({"mode": "unexpected"}, {"mode": "speaking_check", "language": "zh"}):
+    def test_invalid_mode_and_language_are_rejected(self):
+        for payload in ({"mode": "unexpected"}, {"mode": "speaking_check", "language": "invalid"}):
             with patch.object(tutor, "create_call") as create:
                 self.assertEqual(tutor.lambda_handler(self.event(**payload), None)["statusCode"], 400)
                 create.assert_not_called()
+
+    def test_mandarin_check_uses_mandarin_and_avoids_official_claims(self):
+        instructions = tutor.mandarin_speaking_check_config()["instructions"]
+        self.assertIn("Mandarin", instructions)
+        self.assertIn("请简单介绍一下自己", instructions)
+        self.assertIn("insufficient evidence", instructions)
+        self.assertIn("unofficial", instructions)
+        self.assertNotIn("간단히", instructions)
 
     @patch.dict(os.environ, {"OPENAI_SECRET_ARN": "secret", "QUOTA_TABLE": "quota"})
     def test_check_uses_separate_prompt_and_does_not_create_lesson_progress(self):
