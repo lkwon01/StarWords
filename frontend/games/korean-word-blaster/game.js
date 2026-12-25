@@ -67,7 +67,7 @@ async function narrate(entries,onComplete=()=>{}) {
 function leaveSession(){session?.releasePause?.();session=null;document.querySelector('#pause-dialog').close();document.body.classList.remove('paused');}
 function home() {
   leaveSession();
-  view(`<section class="home-hero"><div class="hero-copy"><div class="eyebrow"><span class="signal-dot"></span> STARWORDS FLIGHT ACADEMY</div><h1>Little pilot.<br><em>Big universe.</em></h1><p class="hero-sub">A ${course.name} listening & speaking adventure.</p><p class="tutor-invitation">STAR, your AI tutor, is waiting for you after vocabulary practice. Finish your mission, then look for Practice Speaking. Sign in for speaking practice.</p><div class="hero-cta">${button('start','play','Launch mission','primary launch')}${button('shop','bag','Space shop','shop-link')}${course.id==='ko'?button('speaking-check','talk','Speaking check','compact'):''}</div><div class="how-it-works"><span>${icon('speaker')} Listen</span><i>·</i><span>${icon('aim')} Aim</span><i>·</i><span>${icon('talk')} Say it</span></div><p class="parent-note">No reading needed. No timer. Just a little courage.</p><nav class="course-switch" aria-label="Learning language"><a href="/games/korean-word-blaster/index.html" ${course.id==='ko'?'aria-current="page"':''}>Korean</a><a href="/games/mandarin-word-blaster/index.html" ${course.id==='zh'?'aria-current="page"':''}>Mandarin Chinese · Day 1</a></nav></div><div class="hero-ship" aria-hidden="true"><div class="orbit-ring"></div>${ship()}<div class="ship-caption"><span class="signal-dot"></span> ${shopItems.find(item=>item.id===progress.equipped.ship).name.toUpperCase()}<small>ALL SYSTEMS READY</small></div></div></section>
+  view(`<section class="home-hero"><div class="hero-copy"><div class="eyebrow"><span class="signal-dot"></span> STARWORDS FLIGHT ACADEMY</div><h1>Little pilot.<br><em>Big universe.</em></h1><p class="hero-sub">A ${course.name} listening & speaking adventure.</p><p class="tutor-invitation">STAR, your AI tutor, is waiting for you after vocabulary practice. Finish your mission, then look for Practice Speaking. Sign in for speaking practice.</p><div class="hero-cta">${button('start','play','Launch mission','primary launch')}${button('shop','bag','Space shop','shop-link')}${button('speaking-check','talk','Speaking check','compact')}</div><div class="how-it-works"><span>${icon('speaker')} Listen</span><i>·</i><span>${icon('aim')} Aim</span><i>·</i><span>${icon('talk')} Say it</span></div><p class="parent-note">No reading needed. No timer. Just a little courage.</p><nav class="course-switch" aria-label="Learning language"><a href="/games/korean-word-blaster/index.html" ${course.id==='ko'?'aria-current="page"':''}>Korean</a><a href="/games/mandarin-word-blaster/index.html" ${course.id==='zh'?'aria-current="page"':''}>Mandarin Chinese · Day 1</a></nav></div><div class="hero-ship" aria-hidden="true"><div class="orbit-ring"></div>${ship()}<div class="ship-caption"><span class="signal-dot"></span> ${shopItems.find(item=>item.id===progress.equipped.ship).name.toUpperCase()}<small>ALL SYSTEMS READY</small></div></div></section>
     <section class="mission-section"><div class="section-heading"><div><span class="eyebrow">YOUR FLIGHT PATH</span><h2>${course.id==='zh'?'Day 1. Your first Mandarin conversation.':'Seven days. A universe of words.'}</h2></div><div class="center-actions">${button('dashboard','star','My progress','compact')}${button('practice','replay','Free flight','compact')}</div></div><div class="mission-path">${missionCards(false)}</div>${course.id==='zh'?mandarinLesson():''}</section>`, 'home');
 }
 function mandarinLesson(){
@@ -215,7 +215,6 @@ function dashboard(){
   void mountDashboard(app,{endpoint:(import.meta.env.VITE_SPEAKING_API_URL||'').trim(),getToken:accountToken,progress});
 }
 function speakingCheck(){
-  if(course.id!=='ko')return;
   leaveSession();view('', 'speaking');
   disposeSpeaking=mountSpeakingDemo(app,{counts:{},day:1,assessment:true,endpoint:(import.meta.env.VITE_SPEAKING_API_URL||'').trim(),getToken:accountToken,onExit:home});
 }
@@ -319,6 +318,6 @@ reduced.addEventListener('change',settings);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 settings();save();
 const entryMode = new URLSearchParams(window.location.search).get('mode');
-if(entryMode==='practice')practice();else if(entryMode==='speaking-check'&&course.id==='ko')speakingCheck();else home();
+if(entryMode==='practice')practice();else if(entryMode==='speaking-check')speakingCheck();else home();
 
 
