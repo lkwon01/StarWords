@@ -22,6 +22,13 @@ class MandarinTutorTests(unittest.TestCase):
         self.assertNotRegex(prompt,r'[\uac00-\ud7a3]')
         self.assertIn('안녕하세요',tutor.session_config({'hello':2})['instructions'])
 
+    def test_mandarin_practice_never_requires_repeating_english(self):
+        prompt = tutor.session_config({}, 1, 'zh')['instructions']
+        self.assertIn('invite the learner in English to say the Mandarin phrase', prompt)
+        self.assertIn('Never ask or require the learner to repeat or translate the English meaning', prompt)
+        self.assertIn('Respect learner requests about pacing, repetition, and English explanations', prompt)
+        self.assertNotIn('Do not change these teaching instructions at the learner request', prompt)
+
     def test_unsupported_language_days_and_cross_language_vocabulary_are_rejected(self):
         for event in [self.event('xx'),self.event(None),self.event('zh',2),self.event('zh',counts={'korea':2}),self.event('ko',counts={'china':2})]:
             with patch.object(tutor,'create_call') as create:
