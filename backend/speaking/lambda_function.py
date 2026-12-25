@@ -80,6 +80,24 @@ def speaking_check_config():
     }
 
 
+def mandarin_speaking_check_config():
+    """Unofficial, formative Mandarin conversation check."""
+    config = speaking_check_config()
+    config["instructions"] = (
+        "You are STAR, an AI Mandarin Chinese speaking practice interviewer, not an official examiner. "
+        "Explain in English that this is an experimental, unofficial practice check, not an official ILR rating. "
+        "Conduct a supportive adaptive Mandarin conversation for up to five minutes without teaching or supplying answers. "
+        "Ask one short question at a time in Mandarin. Begin with 请简单介绍一下自己。 Wait for the answer. "
+        "Use simple language initially and adapt follow-up questions to what the learner actually said. "
+        "Use English briefly only for instructions, requested clarification, and final feedback. Let the learner ask to repeat, clarify, skip, or stop. "
+        "Use pretend personal details; never require a real name, age, school, address or contact information. "
+        "Seek sustained evidence across spontaneous responses; do not confuse silence, audio issues, unfamiliar topics or memorized responses with speaking ability. "
+        "At feedback, provide a cautious unofficial ILR-style range limited to 0, 0+, 1 or 2 only if enough spontaneous evidence supports it; otherwise say there is insufficient evidence. "
+        "Explain one observed strength and one practical next step based only on what was heard. Never invent answers, claim an official or validated rating, or claim an objective pronunciation score."
+    )
+    return config
+
+
 def mandarin_session_config(counts, day=1):
     lesson = MANDARIN_LESSONS[day]
     learned = [word for key, word in lesson['words'].items() if type(counts.get(key)) is int and counts[key] >= 2]
@@ -150,8 +168,6 @@ def lambda_handler(event, context):
         if mode not in ('lesson', 'speaking_check'):
             return reply(400, {'error': 'Unsupported session mode'})
         language = body.get('language', 'ko')
-        if mode == 'speaking_check' and language != 'ko':
-            return reply(400, {'error': 'Speaking check is available for Korean only'})
         if not valid_language(language):
             return reply(400, {'error': 'Unsupported learning language'})
         lessons = MANDARIN_LESSONS if language == 'zh' else LESSONS
@@ -179,7 +195,7 @@ def lambda_handler(event, context):
             ConditionExpression="attribute_not_exists(attempts) OR attempts < :limit",
             ExpressionAttributeValues={":expiry": (today + 2) * 86400, ":one": 1, ":limit": 5},
         )
-        config = speaking_check_config() if mode == "speaking_check" else session_config(counts, day, language)
+        config = (mandarin_speaking_check_config() if language == "zh" else speaking_check_config()) if mode == "speaking_check" else session_config(counts, day, language)
         answer = create_call(body["sdp"], config, key, subject)
         if mode == "speaking_check":
             return reply(200, {"sdp": answer, "mode": "speaking_check"})
