@@ -155,6 +155,17 @@ function setLanguage(lang) {
     }
   });
 
+  const mandarinCourse = document.getElementById("learning-language-select")?.value === "zh";
+  document.querySelectorAll("[data-korean-only]").forEach((element) => {
+    element.hidden = mandarinCourse;
+  });
+  const youtubeLessons = document.getElementById("footer-youtube-lessons");
+  if (youtubeLessons) {
+    youtubeLessons.href = mandarinCourse
+      ? "https://www.youtube.com/playlist?list=PLc058msDGvDE"
+      : "https://www.youtube.com/playlist?list=PLz6aiCfrzdgeMVR4792kSTt0zG0U7vkG0";
+  }
+
   const languageSelect = document.getElementById("language-select");
 
   if (languageSelect) {
