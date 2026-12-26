@@ -1,4 +1,4 @@
-"""Korean Days 1–6, Mandarin Day 1, and Spanish Day 1 speaking practice for signed-in users behind API Gateway's Cognito JWT authorizer."""
+"""Korean Days 1–6, and Mandarin, Spanish, and French Day 1 speaking practice for signed-in users behind API Gateway's Cognito JWT authorizer."""
 import base64
 import hashlib
 import json
@@ -11,7 +11,7 @@ import uuid
 
 import boto3
 import tracking
-from courses import MANDARIN_LESSONS, SPANISH_LESSONS, valid_language
+from courses import MANDARIN_LESSONS, SPANISH_LESSONS, FRENCH_LESSONS, valid_language
 from botocore.exceptions import ClientError
 
 LESSONS = {lesson['day']: lesson for lesson in json.loads(Path(__file__).with_name('lessons.json').read_text())}
@@ -19,6 +19,8 @@ WORDS = LESSONS[1]['words']
 
 
 def session_config(counts, day=1, language="ko"):
+    if language == "fr":
+        return french_session_config(counts, day)
     if language == "es":
         return spanish_session_config(counts, day)
     if language == "zh":
@@ -170,6 +172,47 @@ def spanish_speaking_check_config():
     return config
 
 
+def french_session_config(counts, day=1):
+    lesson = FRENCH_LESSONS[day]
+    learned = [word for key, word in lesson['words'].items() if type(counts.get(key)) is int and counts[key] >= 2]
+    config = speaking_check_config()
+    config['instructions'] = (
+        'You are STAR, a friendly AI French tutor for an absolute beginner who understands English. Identify yourself as AI in English. '
+        'Teach French, never Korean, Mandarin or Spanish. Use English for directions, questions, explanations, encouragement and corrections. '
+        'Explain unfamiliar grammar terms in plain English before using them. Être means to be; I am is je suis, not je être. '
+        'Briefly explain the meaning, model one short natural French phrase, then invite the learner in English to say the French phrase. '
+        'Never ask the learner to repeat or translate the English meaning. Accept English replies and help turn them into French. '
+        'Use at most two short sentences per turn and wait for a reply. Model complete grammatical sentences. '
+        'Examples: Bonjour ! (Hello), Je m’appelle Anna. (My name is Anna), Comment tu t’appelles ? (What is your name, informal), '
+        'Je viens des États-Unis. (I come from the United States). Use pretend names. For origins, model Je viens de France, '
+        'Je viens du Canada, and Je viens des États-Unis. Never say Je viens de les États-Unis. Explain that de changes with the country expression. '
+        'Use tu for informal singular you; explain vous as polite singular or plural when useful. Explain silent final letters and connected speech briefly in English. '
+        'Use only pretend personal details; never require a real name, address, age, school or contact information. '
+        'Offer at most one gentle correction; never claim an objective pronunciation score or invent what was said. If audio is unclear, ask to try again. '
+        'Continue for up to five minutes unless the learner wants to stop. Do not end after a fixed number of replies. '
+        'End feedback with a simple English question or an invitation to practice French. Respect requests for pacing, repetition and explanations. '
+        'Stay on Day 1 greetings and introductions. Practice scenario: ' + lesson['scenario'] +
+        ' Vocabulary focus: ' + ', '.join(lesson['words'].values()) + '. Vocabulary recognized twice: ' + ', '.join(learned)
+    )
+    return config
+
+
+def french_speaking_check_config():
+    config = speaking_check_config()
+    config['instructions'] = (
+        'You are STAR, an AI French speaking practice interviewer, not an official examiner. '
+        'Explain in English that this is an experimental unofficial practice check, not an official ILR rating. '
+        'Conduct an adaptive French conversation for up to five minutes without teaching, supplying answers or asking for repetition of model answers. '
+        'Ask one short French question at a time. Begin with Présente-toi en quelques mots, s’il te plaît. Then wait. '
+        'Start simply and adapt follow-up questions to what was actually said. Use English only for instructions, requested clarification and final feedback. '
+        'Allow repetition, clarification, skipping and stopping. Use pretend details; never require a real name, age, address, school or contact information. '
+        'Seek sustained spontaneous evidence across replies; do not confuse audio issues, silence, unfamiliar topics or memorized replies with ability. '
+        'At feedback give a cautious unofficial ILR-style range limited to 0, 0+, 1 or 2 only if enough evidence supports it; otherwise say evidence is insufficient. '
+        'Give one observed strength and one practical next step based only on what was heard. Never invent replies or claim official, validated ratings or objective pronunciation scores.'
+    )
+    return config
+
+
 def reply(code, body):
     return {"statusCode": code, "headers": {"Content-Type": "application/json", "Cache-Control": "no-store"}, "body": json.dumps(body)}
 
@@ -212,7 +255,7 @@ def lambda_handler(event, context):
         language = body.get('language', 'ko')
         if not valid_language(language):
             return reply(400, {'error': 'Unsupported learning language'})
-        lessons = SPANISH_LESSONS if language == 'es' else MANDARIN_LESSONS if language == 'zh' else LESSONS
+        lessons = FRENCH_LESSONS if language == 'fr' else SPANISH_LESSONS if language == 'es' else MANDARIN_LESSONS if language == 'zh' else LESSONS
         day = body.get("day", 1)
         if type(day) is not int or day not in lessons:
             return reply(400, {"error": "Invalid lesson day"})
@@ -237,7 +280,7 @@ def lambda_handler(event, context):
             ConditionExpression="attribute_not_exists(attempts) OR attempts < :limit",
             ExpressionAttributeValues={":expiry": (today + 2) * 86400, ":one": 1, ":limit": 5},
         )
-        config = (spanish_speaking_check_config() if language == "es" else mandarin_speaking_check_config() if language == "zh" else speaking_check_config()) if mode == "speaking_check" else session_config(counts, day, language)
+        config = (french_speaking_check_config() if language == "fr" else spanish_speaking_check_config() if language == "es" else mandarin_speaking_check_config() if language == "zh" else speaking_check_config()) if mode == "speaking_check" else session_config(counts, day, language)
         answer = create_call(body["sdp"], config, key, subject)
         if mode == "speaking_check":
             return reply(200, {"sdp": answer, "mode": "speaking_check"})

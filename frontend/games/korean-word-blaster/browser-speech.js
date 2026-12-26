@@ -1,10 +1,11 @@
-// Device voices provide fallback listening audio for Mandarin and Spanish.
+// Device voices provide fallback listening audio for Mandarin, Spanish, and French.
 export function mandarinVoice(voices){
   return voices.find(v=>/^zh[-_]CN$/i.test(v.lang))||voices.find(v=>/^zh(?:[-_](?:TW|SG|Hans|Hant)(?:-|$))?$|^cmn(?:-|$)/i.test(v.lang));
 }
 export function spanishVoice(voices){return voices.find(v=>/^es[-_]MX$/i.test(v.lang))||voices.find(v=>/^es(?:[-_]|$)/i.test(v.lang));}
+export function frenchVoice(voices){return voices.find(v=>/^fr[-_]FR$/i.test(v.lang))||voices.find(v=>/^fr(?:[-_]|$)/i.test(v.lang));}
 export class BrowserSpeech{
-  constructor(environment=globalThis,language='zh-CN'){this.environment=environment;this.language=language;this.languageName=language.startsWith('es')?'Spanish':'Mandarin';this.selectVoice=language.startsWith('es')?spanishVoice:mandarinVoice;this.revision=0;this.lastError='';}
+  constructor(environment=globalThis,language='zh-CN'){this.environment=environment;this.language=language;this.languageName=language.startsWith('fr')?'French':language.startsWith('es')?'Spanish':'Mandarin';this.selectVoice=language.startsWith('fr')?frenchVoice:language.startsWith('es')?spanishVoice:mandarinVoice;this.revision=0;this.lastError='';}
   stop(){this.revision++;this.cancelWait?.();this.finish?.(false);this.environment.speechSynthesis?.cancel();}
   async voice(){
     const synth=this.environment.speechSynthesis;

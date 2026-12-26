@@ -1,0 +1,16 @@
+[
+  {
+    "day": 1,
+    "title": "Greetings & names",
+    "scenario": "Meet a new classmate. Greet them, introduce yourself with a pretend name, and say which country you come from.",
+    "words": {
+      "hello": "Bonjour",
+      "me": "Je",
+      "name": "Nom",
+      "usa": "Les États-Unis",
+      "called": "Je m’appelle",
+      "from": "Je viens de",
+      "thanks": "Merci"
+    }
+  }
+]

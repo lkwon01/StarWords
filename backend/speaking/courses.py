@@ -6,8 +6,10 @@ MANDARIN_LESSONS = {lesson['day']: lesson for lesson in json.loads(Path(__file__
 
 SPANISH_LESSONS = {lesson['day']: lesson for lesson in json.loads(Path(__file__).with_name('spanish-lessons.json').read_text())}
 
+FRENCH_LESSONS = {lesson['day']: lesson for lesson in json.loads(Path(__file__).with_name('french-lessons.json').read_text())}
+
 def valid_language(language):
-    return isinstance(language, str) and language in ('ko', 'zh', 'es')
+    return isinstance(language, str) and language in ('ko', 'zh', 'es', 'fr')
 
 def valid_listening_day(language, day):
     return type(day) is int and 1 <= day <= (7 if language == 'ko' else 1)

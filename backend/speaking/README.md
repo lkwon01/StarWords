@@ -85,3 +85,11 @@ Spanish uses `language: es` on the existing authenticated speaking/progress rout
 Run `sam build` and `sam deploy --stack-name starwords-speaking-demo-v2 --region us-east-1` with the existing saved parameters in AWS CloudShell. After the stack completes, run Deploy Frontend PROD on main. The frontend build/deployment workflows include the Spanish game entry.
 
 Spanish listening uses device speech synthesis, preferring es-MX and falling back to another Spanish voice. Missing voices show a retry message with device-setting guidance; the game never substitutes Korean or Mandarin. English instructions use English speech. No microphone or OpenAI request is needed for listening. Optional AI practice/check retains the existing consent, sign-in, captions, timer, and quota. Verify real audio and a signed-in speaking session after deployment; automated tests use offline mocks.
+
+## French Day 1
+
+French uses `language: fr` and a server-owned `french-lessons.json` on the existing authenticated speaking/progress endpoints. It supports Day 1 only. Deploy the updated `lambda_function.py`, `courses.py`, and lesson JSON through the existing SAM stack before the frontend. Existing Korean, Mandarin, and Spanish records keep their keys; French records use `course#fr#`. No new database, permission, API route, environment variable or quota increase is required. All four courses share the existing daily voice-attempt quota.
+
+Use the saved configuration with `sam build` then `sam deploy --stack-name starwords-speaking-demo-v2 --region us-east-1`. After completion, run Deploy Frontend PROD on main. Frontend DEV and PROD packaging includes the compiled French entry. Device speech prefers fr-FR and falls back to another French voice; missing voices show device-setting guidance instead of substituting another language. The guide explains “to be” and “I am” before introducing verb changes.
+
+Automated tests cover content alignment, voice selection, progress isolation, session validation and prompts using offline mocks. Verify real device audio and a signed-in voice session after deployment.

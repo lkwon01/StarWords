@@ -1,5 +1,6 @@
 // One engine, separate language content and progress. An entry page selects the course.
 export function courseForPath(pathname=''){
+  if(pathname.includes('/french-word-blaster/'))return {id:'fr',name:'French',shortName:'French',languageTag:'fr-FR',speakingDays:1,storageKey:'french-word-blaster:v3',entry:'/games/french-word-blaster/index.html'};
   if(pathname.includes('/spanish-word-blaster/'))return {id:'es',name:'Spanish',shortName:'Spanish',languageTag:'es-MX',speakingDays:1,storageKey:'spanish-word-blaster:v3',entry:'/games/spanish-word-blaster/index.html'};
   const mandarin=pathname.includes('/mandarin-word-blaster/');
   return mandarin?{id:'zh',name:'Mandarin Chinese',shortName:'Mandarin',languageTag:'zh-CN',speakingDays:1,storageKey:'mandarin-word-blaster:v3',entry:'/games/mandarin-word-blaster/index.html'}:{id:'ko',name:'Korean',shortName:'Korean',languageTag:'ko',speakingDays:6,storageKey:'korean-word-blaster:v3',entry:'/games/korean-word-blaster/index.html'};
@@ -45,3 +46,23 @@ export const spanishExamples=[
   {text:'Soy de Estados Unidos.',en:'I am from the United States.'},
 ];
 export const spanishGrammar='Teach natural beginner Spanish, never Korean or Mandarin. Model complete sentences: ¡Hola! (Hello), Me llamo Ana. (My name is Ana), ¿Cómo te llamas? (What is your name), Soy de Estados Unidos. (I am from the United States). Use Me llamo + a pretend name and Soy de + a pretend country. Explain accents and punctuation briefly in English when helpful. Use broadly understood Latin American Spanish, with tú for informal singular you. The vocabulary list is a focus, not a restriction on grammar. Give at most one gentle correction and never claim an objective pronunciation score.';
+
+const frenchVocabulary=[
+  ['hello','Bonjour','Hello','wave'],
+  ['me','Je','I','person'],
+  ['name','Nom','Name','tag'],
+  ['usa','Les États-Unis','The United States','flag'],
+  ['called',"Je m’appelle",'My name is','called'],
+  ['from','Je viens de','I come from','arrival'],
+  ['thanks','Merci','Thank you','heart'],
+];
+export const frenchWords=frenchVocabulary.map(([id,text,en,icon])=>({id,text,ko:text,en,icon,meaning:'This means '+en.toLowerCase()+'.',day:1,source:'theme'}));
+const frenchIds=frenchWords.map(word=>word.id);
+export const frenchStages=[{title:'Greetings & names',subtitle:'Recognize each sound twice, then try a conversation.',icon:'wave',ids:frenchIds,rounds:frenchIds,choices:5,color:'#78e3d6'}];
+export const frenchExamples=[
+  {text:'Bonjour !',en:'Hello!'},
+  {text:'Je m’appelle Anna.',en:'My name is Anna.'},
+  {text:'Comment tu t’appelles ?',en:'What is your name? (informal)'},
+  {text:'Je viens des États-Unis.',en:'I come from the United States.'},
+];
+export const frenchGrammar='Teach natural beginner French, never Korean, Mandarin or Spanish. Use complete sentences: Bonjour ! (Hello), Je m’appelle Anna. (My name is Anna), Comment tu t’appelles ? (What is your name, informal), Je viens des États-Unis. (I come from the United States). Use Je m’appelle plus a pretend name. For origins model Je viens de France, Je viens du Canada, and Je viens des États-Unis; do not say Je viens de les États-Unis. Explain that de changes with the country expression. Explain any grammar term in plain English before using it. Être means to be, but I am is je suis, not je être. Explain silent final letters and natural connected speech briefly in English when helpful. Use tu for informal singular you, explaining that vous is polite singular or plural. The vocabulary is a focus, not a restriction on necessary grammar. Give at most one gentle correction; never claim an objective pronunciation score.';

@@ -5,11 +5,12 @@ const translations = {
     courseKorean: "Korean",
     courseMandarin: "Mandarin Chinese",
     courseSpanish: "Spanish",
+    courseFrench: "French",
     signIn: "Sign in",
     signOut: "Sign Out",
     
     footerDescription:
-      "Learn Korean, Mandarin, and Spanish through listening games, guided speaking, and practical missions.",
+      "Learn Korean, Mandarin, Spanish, and French through listening games, guided speaking, and practical missions.",
   
 
 
@@ -71,11 +72,12 @@ const translations = {
     courseKorean: "한국어",
     courseMandarin: "중국어 (표준중국어)",
     courseSpanish: "스페인어",
+    courseFrench: "프랑스어",
     signIn: "로그인",
     signOut: "로그아웃",
 
     footerDescription:
-      "듣기 게임과 말하기 연습, 실용적인 미션으로 한국어, 중국어, 스페인어를 배워보세요.",
+      "듣기 게임과 말하기 연습, 실용적인 미션으로 한국어, 중국어, 스페인어, 프랑스어를 배워보세요.",
 
 
     
@@ -142,7 +144,7 @@ function setLanguage(lang) {
     if (translations[selected][key]) {
       const isStory = ["backstory1", "backstory2", "missionText"].includes(key);
       const learningLanguage = document.getElementById("learning-language-select")?.value || "ko";
-      const courseNames = {zh:["Chinese","중국어"],es:["Spanish","스페인어"]};
+      const courseNames = {zh:["Chinese","중국어"],es:["Spanish","스페인어"],fr:["French","프랑스어"]};
       const text = translations[selected][key];
       element.textContent = isStory && courseNames[learningLanguage]
         ? text.replaceAll("Hangul", courseNames[learningLanguage][0]).replaceAll("한글", courseNames[learningLanguage][1])
@@ -165,7 +167,7 @@ function setLanguage(lang) {
   });
   const youtubeLessons = document.getElementById("footer-youtube-lessons");
   if (youtubeLessons) {
-    youtubeLessons.hidden = learningCourse === "es";
+    youtubeLessons.hidden = learningCourse === "es" || learningCourse === "fr";
     youtubeLessons.href = mandarinCourse
       ? "https://www.youtube.com/playlist?list=PLc058msDGvDE"
       : "https://www.youtube.com/playlist?list=PLz6aiCfrzdgeMVR4792kSTt0zG0U7vkG0";

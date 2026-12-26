@@ -1,6 +1,6 @@
-import {course,mandarinWords,mandarinStages,spanishWords,spanishStages} from './course.js';
+import {course,mandarinWords,mandarinStages,spanishWords,spanishStages,frenchWords,frenchStages} from './course.js';
 // Seven-day course vocabulary. source: lesson, extracted stem, or thematic addition.
-export const words = course.id==='es'?spanishWords:course.id==='zh'?mandarinWords:[
+export const words = course.id==='fr'?frenchWords:course.id==='es'?spanishWords:course.id==='zh'?mandarinWords:[
   {
     "id": "hello",
     "ko": "안녕하세요",
@@ -462,7 +462,7 @@ export const words = course.id==='es'?spanishWords:course.id==='zh'?mandarinWord
   }
 ];
 export const items = Object.fromEntries(words.map(item=>[item.id,item]));
-export const stages = course.id==='es'?spanishStages:course.id==='zh'?mandarinStages:[
+export const stages = course.id==='fr'?frenchStages:course.id==='es'?spanishStages:course.id==='zh'?mandarinStages:[
   {
     "title": "Greetings & names",
     "subtitle": "Recognize each word twice to unlock the next day.",
