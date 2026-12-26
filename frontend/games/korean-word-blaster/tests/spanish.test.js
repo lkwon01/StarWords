@@ -51,7 +51,7 @@ test('Spanish course selection restores and the footer switches guides without l
  const document={readyState:'complete',getElementById:id=>id==='learning-language-select'?select:start,dispatchEvent(){}};
  vm.runInNewContext(readFileSync(new URL('../../../course-selector.js',import.meta.url),'utf8'),{document,localStorage:{getItem:()=> 'es',setItem(){}},CustomEvent:class{}});
  assert.equal(select.value,'es');assert.equal(start.href,'games/spanish-word-blaster/index.html');
- const nodes=Object.fromEntries(['footer-grammar','footer-games','footer-mandarin-speaking-check','footer-spanish-speaking-check','footer-french-speaking-check'].map(id=>[id,{}]));
+ const nodes=Object.fromEntries(['footer-grammar','footer-games','footer-mandarin-speaking-check','footer-spanish-speaking-check','footer-french-speaking-check','footer-japanese-speaking-check'].map(id=>[id,{}]));
  const code=html.slice(html.indexOf('  function updateFooterGames(language)'),html.indexOf('  document.addEventListener("starwords:coursechange", (event) => updateFooterGames'));
  const context={document:{getElementById:id=>nodes[id]}};vm.runInNewContext(code,context);
  for(const [language,file] of [['es','spanish'],['zh','chinese'],['ko','korean']]){context.updateFooterGames(language);assert.equal(nodes['footer-grammar'].href,'resources/'+file+'-sentence-basics.pdf');assert.equal(nodes['footer-spanish-speaking-check'].hidden,language!=='es');}
@@ -66,3 +66,4 @@ test('Spanish selection updates both display languages and hides unrelated resou
  courseSelect.value='zh';context.setLanguage('en');assert.match(story.textContent,/Chinese/);assert.equal(youtube.hidden,false);
  courseSelect.value='ko';context.setLanguage('en');assert.equal(korean.hidden,false);
 });
+

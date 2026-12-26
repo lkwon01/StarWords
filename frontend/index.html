@@ -507,6 +507,7 @@
           <option value="zh" data-i18n="courseMandarin">Mandarin Chinese</option>
           <option value="es" data-i18n="courseSpanish">Spanish</option>
           <option value="fr" data-i18n="courseFrench">French</option>
+          <option value="ja" data-i18n="courseJapanese">Japanese</option>
         </select>
       </div>
       <button id="show-login-button" class="nav-auth-button" data-i18n="signIn">Sign in</button>
@@ -610,6 +611,7 @@
           </div>
         </details>
         <a data-korean-only href="games/korean-word-blaster/index.html?mode=speaking-check">Korean Speaking Test</a>
+        <a id="footer-japanese-speaking-check" href="games/japanese-word-blaster/index.html?mode=speaking-check" hidden>Japanese Speaking Test</a>
         <a id="footer-french-speaking-check" href="games/french-word-blaster/index.html?mode=speaking-check" hidden>French Speaking Test</a>
         <a id="footer-spanish-speaking-check" href="games/spanish-word-blaster/index.html?mode=speaking-check" hidden>Spanish Speaking Test</a>
         <a id="footer-mandarin-speaking-check" href="games/mandarin-word-blaster/index.html?mode=speaking-check" hidden>Mandarin Speaking Test</a>
@@ -651,6 +653,7 @@
   const searchResults = document.getElementById("search-results");
 
   const lessons = [
+    { title: "Japanese · Beginner Day 1", description: "Listen, practice greetings, and try the Japanese speaking tutor", keywords: "japanese 日本語 greetings introductions beginner speaking", url: "games/japanese-word-blaster/index.html" },
     { title: "French · Beginner Day 1", description: "Listen, practice greetings, and try the French speaking tutor", keywords: "french français greetings introductions beginner speaking", url: "games/french-word-blaster/index.html" },
     { title: "Spanish · Beginner Day 1", description: "Listen, practice greetings, and try the Spanish speaking tutor", keywords: "spanish español greetings introductions beginner speaking", url: "games/spanish-word-blaster/index.html" },
     { title: "Vocabulary", description: "Vocabulary practice and the Android app", keywords: "vocabulary words practice app", url: "vocabulary/index.html" },
@@ -969,24 +972,31 @@ supportButton.addEventListener("click", async () => {
 <script>
   function updateFooterGames(language) {
     const grammarLink = document.getElementById("footer-grammar");
-    grammarLink.href = language === "fr"
+    grammarLink.href = language === "ja"
+      ? "resources/japanese-sentence-basics.pdf"
+      : language === "fr"
       ? "resources/french-sentence-basics.pdf"
       : language === "es"
       ? "resources/spanish-sentence-basics.pdf"
       : language === "zh"
       ? "resources/chinese-sentence-basics.pdf"
       : "resources/korean-sentence-basics.pdf";
-    grammarLink.title = language === "fr"
+    grammarLink.title = language === "ja"
+      ? "Japanese sentence basics (PDF, opens in a new tab)"
+      : language === "fr"
       ? "French sentence basics (PDF, opens in a new tab)"
       : language === "es"
       ? "Spanish sentence basics (PDF, opens in a new tab)"
       : language === "zh"
       ? "Chinese sentence basics (PDF, opens in a new tab)"
       : "Korean sentence basics (PDF, opens in a new tab)";
+    document.getElementById("footer-japanese-speaking-check").hidden = language !== "ja";
     document.getElementById("footer-french-speaking-check").hidden = language !== "fr";
     document.getElementById("footer-spanish-speaking-check").hidden = language !== "es";
     document.getElementById("footer-mandarin-speaking-check").hidden = language !== "zh";
-    document.getElementById("footer-games").href = language === "fr"
+    document.getElementById("footer-games").href = language === "ja"
+      ? "games/japanese-word-blaster/index.html"
+      : language === "fr"
       ? "games/french-word-blaster/index.html"
       : language === "es"
       ? "games/spanish-word-blaster/index.html"
@@ -999,4 +1009,5 @@ supportButton.addEventListener("click", async () => {
 </script>
 </body>
 </html>
+
 

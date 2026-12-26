@@ -53,7 +53,7 @@ test('French selector restores, footer changes guides, and other courses still w
  const document={readyState:'complete',getElementById:id=>id==='learning-language-select'?select:start,dispatchEvent(){}};
  vm.runInNewContext(readFileSync(new URL('../../../course-selector.js',import.meta.url),'utf8'),{document,localStorage:{getItem:()=> 'fr',setItem(){}},CustomEvent:class{}});
  assert.equal(select.value,'fr');assert.equal(start.href,'games/french-word-blaster/index.html');
- const nodes=Object.fromEntries(['footer-grammar','footer-games',...['french','spanish','mandarin'].map(n=>'footer-'+n+'-speaking-check')].map(id=>[id,{}]));
+ const nodes=Object.fromEntries(['footer-grammar','footer-games',...['japanese','french','spanish','mandarin'].map(n=>'footer-'+n+'-speaking-check')].map(id=>[id,{}]));
  const code=html.slice(html.indexOf('  function updateFooterGames(language)'),html.indexOf('  document.addEventListener("starwords:coursechange", (event) => updateFooterGames'));
  const context={document:{getElementById:id=>nodes[id]}};vm.runInNewContext(code,context);
  for(const [language,file] of [['fr','french'],['es','spanish'],['zh','chinese'],['ko','korean']]){context.updateFooterGames(language);assert.equal(nodes['footer-grammar'].href,'resources/'+file+'-sentence-basics.pdf');assert.equal(nodes['footer-french-speaking-check'].hidden,language!=='fr');}
@@ -67,3 +67,4 @@ test('French course updates both display languages and hides unrelated links',()
  context.setLanguage('ko');assert.match(story.textContent,/프랑스어/);
  select.value='zh';context.setLanguage('en');assert.match(story.textContent,/Chinese/);assert.equal(youtube.hidden,false);
 });
+

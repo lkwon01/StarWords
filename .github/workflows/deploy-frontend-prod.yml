@@ -47,7 +47,7 @@ jobs:
       - name: Prepare production site
         run: |
           mkdir -p "$RUNNER_TEMP/starwords-prod-site"
-          rsync -a --exclude='/dist/' --exclude='/games/korean-word-blaster/' --exclude='/games/mandarin-word-blaster/' --exclude='/games/spanish-word-blaster/' --exclude='/games/french-word-blaster/' frontend/ "$RUNNER_TEMP/starwords-prod-site/"
+          rsync -a --exclude='/dist/' --exclude='/games/korean-word-blaster/' --exclude='/games/mandarin-word-blaster/' --exclude='/games/spanish-word-blaster/' --exclude='/games/french-word-blaster/' --exclude='/games/japanese-word-blaster/' frontend/ "$RUNNER_TEMP/starwords-prod-site/"
           mkdir -p "$RUNNER_TEMP/starwords-prod-site/games/korean-word-blaster"
           cp frontend/dist/games/korean-word-blaster/index.html "$RUNNER_TEMP/starwords-prod-site/games/korean-word-blaster/index.html"
           mkdir -p "$RUNNER_TEMP/starwords-prod-site/games/mandarin-word-blaster"
@@ -56,6 +56,8 @@ jobs:
           cp frontend/dist/games/spanish-word-blaster/index.html "$RUNNER_TEMP/starwords-prod-site/games/spanish-word-blaster/index.html"
           mkdir -p "$RUNNER_TEMP/starwords-prod-site/games/french-word-blaster"
           cp frontend/dist/games/french-word-blaster/index.html "$RUNNER_TEMP/starwords-prod-site/games/french-word-blaster/index.html"
+          mkdir -p "$RUNNER_TEMP/starwords-prod-site/games/japanese-word-blaster"
+          cp frontend/dist/games/japanese-word-blaster/index.html "$RUNNER_TEMP/starwords-prod-site/games/japanese-word-blaster/index.html"
           cp -a frontend/dist/assets "$RUNNER_TEMP/starwords-prod-site/"
 
       - name: Sync frontend to S3 (PROD)
@@ -67,5 +69,6 @@ jobs:
           aws cloudfront create-invalidation \
             --distribution-id E32I4RC42RAJL8 \
             --paths "/*"
+
 
 

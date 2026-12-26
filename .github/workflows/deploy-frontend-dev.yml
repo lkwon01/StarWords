@@ -38,7 +38,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/starwords-dev-site"
           # Keep existing static pages intact; deploy the game as compiled assets.
-          rsync -a --exclude='/dist/' --exclude='/games/korean-word-blaster/' --exclude='/games/mandarin-word-blaster/' --exclude='/games/spanish-word-blaster/' --exclude='/games/french-word-blaster/' frontend/ "$RUNNER_TEMP/starwords-dev-site/"
+          rsync -a --exclude='/dist/' --exclude='/games/korean-word-blaster/' --exclude='/games/mandarin-word-blaster/' --exclude='/games/spanish-word-blaster/' --exclude='/games/french-word-blaster/' --exclude='/games/japanese-word-blaster/' frontend/ "$RUNNER_TEMP/starwords-dev-site/"
           mkdir -p "$RUNNER_TEMP/starwords-dev-site/games/korean-word-blaster"
           cp frontend/dist/games/korean-word-blaster/index.html "$RUNNER_TEMP/starwords-dev-site/games/korean-word-blaster/index.html"
           mkdir -p "$RUNNER_TEMP/starwords-dev-site/games/mandarin-word-blaster"
@@ -47,6 +47,8 @@ jobs:
           cp frontend/dist/games/spanish-word-blaster/index.html "$RUNNER_TEMP/starwords-dev-site/games/spanish-word-blaster/index.html"
           mkdir -p "$RUNNER_TEMP/starwords-dev-site/games/french-word-blaster"
           cp frontend/dist/games/french-word-blaster/index.html "$RUNNER_TEMP/starwords-dev-site/games/french-word-blaster/index.html"
+          mkdir -p "$RUNNER_TEMP/starwords-dev-site/games/japanese-word-blaster"
+          cp frontend/dist/games/japanese-word-blaster/index.html "$RUNNER_TEMP/starwords-dev-site/games/japanese-word-blaster/index.html"
           cp -a frontend/dist/assets "$RUNNER_TEMP/starwords-dev-site/"
 
       - name: Configure AWS credentials (OIDC)
@@ -64,6 +66,7 @@ jobs:
           aws cloudfront create-invalidation \
             --distribution-id EN8HM6X3I0LOK \
             --paths "/*"
+
 
 
 

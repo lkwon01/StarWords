@@ -1,4 +1,4 @@
-import {course,mandarinExamples,spanishExamples,frenchExamples} from './course.js';
+import {course,mandarinExamples,spanishExamples,frenchExamples,japaneseExamples} from './course.js';
 import {items,directions,shopItems} from './content.js';
 import {BrowserSpeech} from './browser-speech.js';
 const clips=import.meta.glob('./assets/audio/**/*.{wav,mp3}',{eager:true,query:'?url',import:'default'});
@@ -18,7 +18,7 @@ export class GameAudio{
       if(url)ok=await this.clip(url);
       else if(this.speech){
         const [language,id]=entry.split('/');
-        const examples=course.id==='fr'?frenchExamples:course.id==='es'?spanishExamples:mandarinExamples;
+        const examples=course.id==='ja'?japaneseExamples:course.id==='fr'?frenchExamples:course.id==='es'?spanishExamples:mandarinExamples;
         const text=language===course.id?(id.startsWith('example-')?examples[Number(id.slice(8))]?.text:items[id]?.ko):id.startsWith('meaning-')?items[id.slice(8)]?.meaning:id.startsWith('shop-')?shopItems.find(item=>item.id===id.slice(5))?.name:directions[id];
         ok=await this.speech.sequence([{text,language:language===course.id?course.languageTag:'en-US'}]);this.lastError=this.speech.lastError;
       }else ok=false;
@@ -46,4 +46,5 @@ export class GameAudio{
     oscillator.start();oscillator.stop(ctx.currentTime+.26);
   }
 }
+
 

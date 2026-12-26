@@ -1,5 +1,6 @@
 // One engine, separate language content and progress. An entry page selects the course.
 export function courseForPath(pathname=''){
+  if(pathname.includes('/japanese-word-blaster/'))return {id:'ja',name:'Japanese',shortName:'Japanese',languageTag:'ja-JP',speakingDays:1,storageKey:'japanese-word-blaster:v3',entry:'/games/japanese-word-blaster/index.html'};
   if(pathname.includes('/french-word-blaster/'))return {id:'fr',name:'French',shortName:'French',languageTag:'fr-FR',speakingDays:1,storageKey:'french-word-blaster:v3',entry:'/games/french-word-blaster/index.html'};
   if(pathname.includes('/spanish-word-blaster/'))return {id:'es',name:'Spanish',shortName:'Spanish',languageTag:'es-MX',speakingDays:1,storageKey:'spanish-word-blaster:v3',entry:'/games/spanish-word-blaster/index.html'};
   const mandarin=pathname.includes('/mandarin-word-blaster/');
@@ -66,3 +67,24 @@ export const frenchExamples=[
   {text:'Je viens des États-Unis.',en:'I come from the United States.'},
 ];
 export const frenchGrammar='Teach natural beginner French, never Korean, Mandarin or Spanish. Use complete sentences: Bonjour ! (Hello), Je m’appelle Anna. (My name is Anna), Comment tu t’appelles ? (What is your name, informal), Je viens des États-Unis. (I come from the United States). Use Je m’appelle plus a pretend name. For origins model Je viens de France, Je viens du Canada, and Je viens des États-Unis; do not say Je viens de les États-Unis. Explain that de changes with the country expression. Explain any grammar term in plain English before using it. Être means to be, but I am is je suis, not je être. Explain silent final letters and natural connected speech briefly in English when helpful. Use tu for informal singular you, explaining that vous is polite singular or plural. The vocabulary is a focus, not a restriction on necessary grammar. Give at most one gentle correction; never claim an objective pronunciation score.';
+
+
+const japaneseVocabulary=[
+  ['hello','こんにちは','konnichiwa','Hello','wave'],
+  ['me','わたし','watashi','I / me','person'],
+  ['name','なまえ','namae','Name','tag'],
+  ['usa','アメリカ','Amerika','United States','flag'],
+  ['called','といいます','to iimasu','Am called','called'],
+  ['from','から','kara','From','arrival'],
+  ['thanks','ありがとうございます','arigatō gozaimasu','Thank you (polite)','heart'],
+];
+export const japaneseWords=japaneseVocabulary.map(([id,text,romaji,en,icon])=>({id,text,ko:text,romaji,en,icon,meaning:'This means '+en.toLowerCase()+'.',day:1,source:'theme'}));
+const japaneseIds=japaneseWords.map(word=>word.id);
+export const japaneseStages=[{title:'Greetings & names',subtitle:'Recognize each sound twice, then try a conversation.',icon:'wave',ids:japaneseIds,rounds:japaneseIds,choices:5,color:'#78e3d6'}];
+export const japaneseExamples=[
+  {text:'こんにちは。',romaji:'Konnichiwa.',en:'Hello.'},
+  {text:'アンナといいます。',romaji:'Anna to iimasu.',en:'My name is Anna.'},
+  {text:'お名前は何ですか。',romaji:'Onamae wa nan desu ka.',en:'What is your name? (polite)'},
+  {text:'アメリカから来ました。',romaji:'Amerika kara kimashita.',en:'I come from the United States.'},
+];
+export const japaneseGrammar='Teach natural polite beginner Japanese, never Korean, Mandarin, Spanish or French. Model complete sentences: こんにちは。 (Konnichiwa, Hello), アンナといいます。 (Anna to iimasu, My name is Anna), お名前は何ですか。 (Onamae wa nan desu ka, What is your name), アメリカから来ました。 (Amerika kara kimashita, I come from the United States). Use a pretend name before といいます and a pretend country before から来ました. Never concatenate vocabulary fragments as a sentence. The vocabulary is a focus, not a restriction on grammar. Explain sentence order and particles in plain English; topic は sounds wa and object を sounds o. There is no grammatical masculine/feminine noun agreement. Use わたし for neutral polite beginner self-reference without prescribing gender stereotypes. Captions may include kana, kanji with readings, and romaji; speak the Japanese naturally, never English letter names. Give at most one gentle correction and never claim an objective pronunciation score.';

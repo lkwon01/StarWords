@@ -93,3 +93,12 @@ French uses `language: fr` and a server-owned `french-lessons.json` on the exist
 Use the saved configuration with `sam build` then `sam deploy --stack-name starwords-speaking-demo-v2 --region us-east-1`. After completion, run Deploy Frontend PROD on main. Frontend DEV and PROD packaging includes the compiled French entry. Device speech prefers fr-FR and falls back to another French voice; missing voices show device-setting guidance instead of substituting another language. The grammar guide focuses on subject–verb–object order, masculine/feminine forms, and present, past, and future tense.
 
 Automated tests cover content alignment, voice selection, progress isolation, session validation and prompts using offline mocks. Verify real device audio and a signed-in voice session after deployment.
+
+
+## Japanese Day 1
+
+Japanese uses `language: ja` and server-owned `japanese-lessons.json` on the existing authenticated speaking/progress endpoints. It supports Day 1 only. Deploy updated `lambda_function.py`, `courses.py`, and lesson JSON through the existing SAM stack before the frontend. Japanese summary/history keys use `course#ja#`; all existing language keys remain unchanged. No new table, permission, route, environment variable or quota increase is needed. All five courses share the existing daily voice quota.
+
+Use the saved configuration with `sam build` then `sam deploy --stack-name starwords-speaking-demo-v2 --region us-east-1`. After completion, run Deploy Frontend PROD on main. DEV and PROD packaging include the compiled Japanese entry. Device listening prefers ja-JP, falling back to another Japanese voice; missing voices show device-setting guidance instead of substituting a different language. Japanese labels/examples include romaji and English meanings. The grammar PDF explains subject–object–verb order, particles, tense, time/place and connectors, and notes the absence of grammatical noun gender. No Japanese YouTube playlist is linked until one is supplied.
+
+Automated checks use offline mocks for speaking and account progress. Verify actual device speech, microphone consent, and a signed-in tutor/check session after deployment.

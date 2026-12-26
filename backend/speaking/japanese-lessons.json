@@ -1,0 +1,16 @@
+[
+  {
+    "day": 1,
+    "title": "Greetings & names",
+    "scenario": "Meet a new classmate. Greet them politely, introduce yourself with a pretend name, and say which country you come from.",
+    "words": {
+      "hello": "こんにちは",
+      "me": "わたし",
+      "name": "なまえ",
+      "usa": "アメリカ",
+      "called": "といいます",
+      "from": "から",
+      "thanks": "ありがとうございます"
+    }
+  }
+]
