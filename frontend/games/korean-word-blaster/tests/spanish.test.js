@@ -61,7 +61,7 @@ test('Spanish selection updates both display languages and hides unrelated resou
  const story={dataset:{i18n:'backstory1'},textContent:''};const korean={hidden:false};const youtube={};const courseSelect={value:'es'};
  const document={documentElement:{lang:'en'},getElementById:id=>id==='learning-language-select'?courseSelect:id==='footer-youtube-lessons'?youtube:null,querySelectorAll:s=>s==='[data-i18n]'?[story]:s==='[data-korean-only]'?[korean]:[],addEventListener(){}};
  const context={document,localStorage:{setItem(){}}};vm.runInNewContext(readFileSync(new URL('../../../i18n.js',import.meta.url),'utf8'),context);
- context.setLanguage('en');assert.match(story.textContent,/Spanish/);assert.doesNotMatch(story.textContent,/Hangul/);assert.equal(korean.hidden,true);assert.equal(youtube.hidden,true);
+ context.setLanguage('en');assert.match(story.textContent,/Spanish/);assert.doesNotMatch(story.textContent,/Hangul/);assert.equal(korean.hidden,true);assert.equal(youtube.hidden,false);assert.equal(youtube.href,'https://www.youtube.com/playlist?list=PLGa8L68AG9wQ');
  context.setLanguage('ko');assert.match(story.textContent,/스페인어/);
  courseSelect.value='zh';context.setLanguage('en');assert.match(story.textContent,/Chinese/);assert.equal(youtube.hidden,false);
  courseSelect.value='ko';context.setLanguage('en');assert.equal(korean.hidden,false);
