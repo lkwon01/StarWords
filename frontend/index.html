@@ -599,7 +599,7 @@
         <h2 data-i18n="learnTitle">Learn</h2>
         <a data-korean-only href="korean-roadmap.html"><span aria-hidden="true">🗺️</span> <span data-i18n="koreanRoadmap">Korean Learning Roadmap</span></a>
         <a data-korean-only href="vocabulary/index.html" data-i18n="vocabularyTitle">Vocabulary</a>
-        <a data-korean-only href="resources/korean-sentence-basics.pdf" target="_blank" rel="noopener" title="Korean sentence basics (PDF, opens in a new tab)">Grammar</a>
+        <a id="footer-grammar" href="resources/korean-sentence-basics.pdf" target="_blank" rel="noopener" title="Korean sentence basics (PDF, opens in a new tab)">Grammar</a>
         <details class="footer-activities">
           <summary>Activities</summary>
           <div class="footer-activity-links">
@@ -962,6 +962,13 @@ supportButton.addEventListener("click", async () => {
 <script src="course-selector.js"></script>
 <script>
   function updateFooterGames(language) {
+    const grammarLink = document.getElementById("footer-grammar");
+    grammarLink.href = language === "zh"
+      ? "resources/chinese-sentence-basics.pdf"
+      : "resources/korean-sentence-basics.pdf";
+    grammarLink.title = language === "zh"
+      ? "Chinese sentence basics (PDF, opens in a new tab)"
+      : "Korean sentence basics (PDF, opens in a new tab)";
     document.getElementById("footer-mandarin-speaking-check").hidden = language !== "zh";
     document.getElementById("footer-games").href = language === "zh"
       ? "games/mandarin-word-blaster/index.html"
