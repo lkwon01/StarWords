@@ -315,11 +315,24 @@
       text-decoration: none;
     }
 
-    .footer-activities h3 {
-      margin: 14px 0 0;
+    .footer-activities {
+      margin: 14px 0;
+    }
+
+    .footer-activities summary {
+      width: fit-content;
       color: #a7a7a7;
-      font-size: inherit;
-      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .footer-activities summary:hover,
+    .footer-activities summary:focus-visible {
+      color: #feda4a;
+    }
+
+    .footer-activities summary:focus-visible {
+      outline: 2px solid #feda4a;
+      outline-offset: 4px;
     }
 
     .footer-activity-links {
@@ -587,13 +600,13 @@
         <a data-korean-only href="korean-roadmap.html"><span aria-hidden="true">🗺️</span> <span data-i18n="koreanRoadmap">Korean Learning Roadmap</span></a>
         <a data-korean-only href="vocabulary/index.html" data-i18n="vocabularyTitle">Vocabulary</a>
         <a data-korean-only href="resources/korean-sentence-basics.pdf" target="_blank" rel="noopener" title="Korean sentence basics (PDF, opens in a new tab)">Grammar</a>
-        <div class="footer-activities" role="group" aria-labelledby="footer-activities-title">
-          <h3 id="footer-activities-title">Activities</h3>
+        <details class="footer-activities">
+          <summary>Activities</summary>
           <div class="footer-activity-links">
             <a id="footer-games" href="games/index.html" data-i18n="gamesTitle">Games</a>
             <a data-korean-only href="quest/index.html" data-i18n="questTitle">Quest</a>
           </div>
-        </div>
+        </details>
         <a data-korean-only href="games/korean-word-blaster/index.html?mode=speaking-check">Korean Speaking Test</a>
         <a id="footer-mandarin-speaking-check" href="games/mandarin-word-blaster/index.html?mode=speaking-check" hidden>Mandarin Speaking Test</a>
         <a id="footer-youtube-lessons" href="https://youtube.com/playlist?list=PLz6aiCfrzdgeMVR4792kSTt0zG0U7vkG0" data-i18n="youtubeLessons">YouTube Lessons</a>
