@@ -167,8 +167,10 @@ function setLanguage(lang) {
   });
   const youtubeLessons = document.getElementById("footer-youtube-lessons");
   if (youtubeLessons) {
-    youtubeLessons.hidden = learningCourse === "es" || learningCourse === "fr";
-    youtubeLessons.href = mandarinCourse
+    youtubeLessons.hidden = learningCourse === "fr";
+    youtubeLessons.href = learningCourse === "es"
+      ? "https://www.youtube.com/playlist?list=PLGa8L68AG9wQ"
+      : mandarinCourse
       ? "https://www.youtube.com/playlist?list=PLc058msDGvDE"
       : "https://www.youtube.com/playlist?list=PLz6aiCfrzdgeMVR4792kSTt0zG0U7vkG0";
   }
