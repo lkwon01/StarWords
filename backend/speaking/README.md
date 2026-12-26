@@ -76,3 +76,12 @@ Verify with signed-in test accounts: complete a listening mission and a speaking
 ## Mandarin Day 1
 
 Mandarin now shares the authenticated speaking/progress routes. Requests send `language: zh` (or the GET query `language=zh`); omitted language still means Korean. Deploy the new `courses.py` and `mandarin-lessons.json` with the updated function/tracking modules through the existing SAM stack before deploying frontend. No new table, environment variable, permission or route is needed. Mandarin supports Day 1 only. Server-issued sessions bind language and day, and Mandarin summary/history keys are namespaced separately from legacy Korean keys. Both courses share the existing five-attempt daily voice quota. See frontend/games/mandarin-word-blaster/README.md for the lesson, audio regeneration and rollout checks.
+
+
+## Spanish Day 1
+
+Spanish uses `language: es` on the existing authenticated speaking/progress routes. Requests without a language still use Korean. Deploy `lambda_function.py`, `courses.py`, and `spanish-lessons.json` together through the existing SAM stack before deploying the frontend. No table, IAM permission, route, environment variable, or quota increase is needed. Spanish supports Day 1 only; vocabulary counts are validated against server-owned Spanish content. Spanish summary and history keys use `course#es#`; Korean and Mandarin records retain their existing keys. All three languages share the existing daily voice quota.
+
+Run `sam build` and `sam deploy --stack-name starwords-speaking-demo-v2 --region us-east-1` with the existing saved parameters in AWS CloudShell. After the stack completes, run Deploy Frontend PROD on main. The frontend build/deployment workflows include the Spanish game entry.
+
+Spanish listening uses device speech synthesis, preferring es-MX and falling back to another Spanish voice. Missing voices show a retry message with device-setting guidance; the game never substitutes Korean or Mandarin. English instructions use English speech. No microphone or OpenAI request is needed for listening. Optional AI practice/check retains the existing consent, sign-in, captions, timer, and quota. Verify real audio and a signed-in speaking session after deployment; automated tests use offline mocks.

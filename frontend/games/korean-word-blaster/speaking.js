@@ -1,4 +1,4 @@
-import {course,mandarinGrammar} from './course.js';
+import {course,mandarinGrammar,spanishGrammar} from './course.js';
 import {saveSpeakingProgress} from './account-progress.js';
 import {stages, words as vocabulary} from './content.js';
 // Opt-in live voice practice for signed-in users. No audio or transcripts are saved by this app.
@@ -107,15 +107,15 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
           }
           const englishGuidance = 'Teaching language: English. Use English for all instructions, questions, explanations, encouragement and corrections. The learner cannot understand Korean yet. Explain one short Korean phrase in English, model it slowly, then ask in English for a repeat. Never ask a Korean-only question. Accept English replies and help turn them into simple Korean. Keep each turn to two short sentences and wait. Use only pretend personal details. Continue practicing for up to five minutes, unless the learner asks to stop. Do not end after a fixed number of replies. Finish feedback with one simple English question or invitation to repeat.';
           const koreanGrammar="Model grammatically correct, natural Korean sentences even for absolute beginners. Lesson vocabulary is a focus list, not an exhaustive list of allowed words. Add all necessary particles, conjugations and polite endings; explain new grammar briefly in English. Do not concatenate isolated vocabulary words as a sentence. For country of origin, model '저는 한국에서 왔어요' (I came from Korea), '저는 미국에서 왔어요' or '저는 벨기에에서 왔어요'. Explain that 에서 marks where someone came from. Never model '저 한국 왔어요' as the complete beginner sentence for this meaning. If the learner omits particles, gently model the full correct sentence and invite a repeat.";
-          const grammarGuidance=course.id==='zh'?mandarinGrammar:koreanGrammar;
-          const teachingGuidance=course.id==='zh'?'Use English for explanations and directions. Explain the meaning briefly, model one short Mandarin phrase, and invite the learner in English to say the Mandarin phrase. Never ask the learner to repeat or translate the English meaning. Respect requests about pacing, repetition and explanations. Use pretend personal details and wait for each reply.':englishGuidance;
+          const grammarGuidance=course.id==='es'?spanishGrammar:course.id==='zh'?mandarinGrammar:koreanGrammar;
+          const teachingGuidance=course.id==='es'?'Use English for all explanations and directions. Explain the meaning briefly, model one short Spanish phrase, and invite the learner in English to say the Spanish phrase. Never ask the learner to repeat the English meaning. Respect pacing and repetition requests, use pretend details, and wait for a reply.':course.id==='zh'?'Use English for explanations and directions. Explain the meaning briefly, model one short Mandarin phrase, and invite the learner in English to say the Mandarin phrase. Never ask the learner to repeat or translate the English meaning. Respect requests about pacing, repetition and explanations. Use pretend personal details and wait for each reply.':englishGuidance;
           const baseInstructions=typeof event.session?.instructions==='string'?event.session.instructions:'You are STAR, a friendly AI tutor teaching beginner '+course.shortName+'.';
           run.channel.send(JSON.stringify({type:'session.update',session:{type:'realtime',max_output_tokens:768,...(assessment?{}:{instructions:baseInstructions+'\n'+teachingGuidance+'\n'+grammarGuidance+'\nCurrent lesson: Day '+day+', '+lesson.title+'. Stay on this topic; focus on these words while adding necessary grammar and particles: '+words.map(([,word])=>word).join(', ')+'\nPracticed words: '+known.map(([,word])=>word).join(', ')})}}));
         }
         if(event.type==='session.updated' && !run.connected){
           clearTimeout(run.connectTimer);
           run.connected=true;run.responding=true;
-          run.channel.send(JSON.stringify({type:'response.create',response:{instructions:assessment?(course.id==='zh'?'Briefly introduce yourself in English as STAR and say this is an unofficial practice check. Then ask 请简单介绍一下自己。 and wait. Do not add extra sentences.':'Briefly introduce yourself in English as STAR and say this is an unofficial practice check. Then ask 간단히 자기소개해 주세요. and wait. Do not add extra sentences.'):`Begin Day ${day}: ${lesson.title} in English. Introduce yourself as STAR, an AI tutor. Explain that ${first.ko} means ${first.en}, say it slowly, and ask in English for the learner to say the ${course.shortName} phrase. Never ask them to repeat the English meaning. Use two short sentences and wait for their reply.`}}));
+          run.channel.send(JSON.stringify({type:'response.create',response:{instructions:assessment?(course.id==='es'?'Briefly introduce yourself in English as STAR and explain this is an unofficial practice check. Then ask Preséntate brevemente, por favor. and wait. Do not supply an answer.':course.id==='zh'?'Briefly introduce yourself in English as STAR and say this is an unofficial practice check. Then ask 请简单介绍一下自己。 and wait. Do not add extra sentences.':'Briefly introduce yourself in English as STAR and say this is an unofficial practice check. Then ask 간단히 자기소개해 주세요. and wait. Do not add extra sentences.'):`Begin Day ${day}: ${lesson.title} in English. Introduce yourself as STAR, an AI tutor. Explain that ${first.ko} means ${first.en}, say it slowly, and ask in English for the learner to say the ${course.shortName} phrase. Never ask them to repeat the English meaning. Use two short sentences and wait for their reply.`}}));
           status('Your tutor is getting ready…');
         }
         if(event.type==='input_audio_buffer.speech_started'){
@@ -184,5 +184,6 @@ export function mountSpeakingDemo(root, {counts, day = 1, endpoint, getToken, on
   status(!configured?'Speaking practice is being set up. You can finish for now.':!supported?'Live speaking needs a browser with microphone and WebRTC support.':'An optional conversation of up to five minutes. Microphone starts only after you agree and select Start speaking.');ready();
   return ()=>{cleanup();disposed=true;environment.document.removeEventListener('visibilitychange',hidden);environment.removeEventListener('pagehide',unload);};
 }
+
 
 

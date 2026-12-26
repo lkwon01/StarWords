@@ -1,4 +1,4 @@
-"""Korean Days 1–6 and Mandarin Day 1 speaking practice for signed-in users behind API Gateway's Cognito JWT authorizer."""
+"""Korean Days 1–6, Mandarin Day 1, and Spanish Day 1 speaking practice for signed-in users behind API Gateway's Cognito JWT authorizer."""
 import base64
 import hashlib
 import json
@@ -11,7 +11,7 @@ import uuid
 
 import boto3
 import tracking
-from courses import MANDARIN_LESSONS, valid_language
+from courses import MANDARIN_LESSONS, SPANISH_LESSONS, valid_language
 from botocore.exceptions import ClientError
 
 LESSONS = {lesson['day']: lesson for lesson in json.loads(Path(__file__).with_name('lessons.json').read_text())}
@@ -19,6 +19,8 @@ WORDS = LESSONS[1]['words']
 
 
 def session_config(counts, day=1, language="ko"):
+    if language == "es":
+        return spanish_session_config(counts, day)
     if language == "zh":
         return mandarin_session_config(counts, day)
     lesson = LESSONS[day]
@@ -128,6 +130,46 @@ def mandarin_session_config(counts, day=1):
     }
 
 
+def spanish_session_config(counts, day=1):
+    lesson = SPANISH_LESSONS[day]
+    learned = [word for key, word in lesson['words'].items() if type(counts.get(key)) is int and counts[key] >= 2]
+    config = speaking_check_config()
+    config['instructions'] = (
+        'You are STAR, a friendly AI Spanish tutor for an absolute beginner who understands English. Identify yourself as AI in English. '
+        'Teach Spanish, never Korean or Mandarin. Use broadly understood Latin American Spanish with informal singular tú. '
+        'Use English for instructions, questions, explanations, encouragement and corrections. '
+        'Explain the meaning briefly in English, model one short Spanish phrase naturally, then invite the learner in English to say the Spanish phrase. '
+        'Never ask the learner to repeat or translate the English meaning. Accept English replies and help convert them to Spanish. '
+        'Keep each turn to two short sentences and wait for a reply. '
+        'Model complete grammatical sentences, not a string of vocabulary. Examples: ¡Hola! (Hello), Me llamo Ana. (My name is Ana), '
+        '¿Cómo te llamas? (What is your name), Soy de Estados Unidos. (I am from the United States). '
+        'Use Me llamo plus a pretend name and Soy de plus a pretend country. Explain accents and punctuation briefly in English if useful. '
+        'Use only pretend details; never require a real name, address, age, contact information or school. '
+        'Give at most one gentle correction and never claim an objective pronunciation score. If audio is unclear ask to try again; never invent a reply. '
+        'Practice for up to five minutes unless the learner asks to stop; do not end after a fixed number of replies. '
+        'End feedback with the next English question or invitation to practice Spanish. Respect requests for pacing, repetition and explanations. '
+        'Stay on Day 1 greetings and introductions. Practice scenario: ' + lesson['scenario'] +
+        ' Vocabulary focus: ' + ', '.join(lesson['words'].values()) + '. Vocabulary recognized twice: ' + ', '.join(learned)
+    )
+    return config
+
+
+def spanish_speaking_check_config():
+    config = speaking_check_config()
+    config['instructions'] = (
+        'You are STAR, an AI Spanish speaking practice interviewer, not an official examiner. '
+        'Explain in English that this is an experimental unofficial practice check, not an official ILR rating. '
+        'Conduct an adaptive Spanish conversation for up to five minutes without teaching, supplying answers or asking for repetition of model answers. '
+        'Ask one short question at a time in Spanish. Begin with Preséntate brevemente, por favor. Then wait. '
+        'Start simply and adapt follow-up questions to what was actually said. Use English only for instructions, requested clarification, and final feedback. '
+        'Allow the learner to ask to repeat, clarify, skip or stop. Use pretend details; never require a real name, age, address, school or contact information. '
+        'Seek sustained spontaneous evidence across responses; never confuse audio issues, silence, unfamiliar topics or memorized replies with ability. '
+        'At feedback give a cautious unofficial ILR-style range limited to 0, 0+, 1 or 2 only if enough evidence supports it; otherwise say evidence is insufficient. '
+        'Give one observed strength and one practical next step based only on what was heard. Never invent replies, claim official or validated ratings, or objective pronunciation scores.'
+    )
+    return config
+
+
 def reply(code, body):
     return {"statusCode": code, "headers": {"Content-Type": "application/json", "Cache-Control": "no-store"}, "body": json.dumps(body)}
 
@@ -170,7 +212,7 @@ def lambda_handler(event, context):
         language = body.get('language', 'ko')
         if not valid_language(language):
             return reply(400, {'error': 'Unsupported learning language'})
-        lessons = MANDARIN_LESSONS if language == 'zh' else LESSONS
+        lessons = SPANISH_LESSONS if language == 'es' else MANDARIN_LESSONS if language == 'zh' else LESSONS
         day = body.get("day", 1)
         if type(day) is not int or day not in lessons:
             return reply(400, {"error": "Invalid lesson day"})
@@ -195,7 +237,7 @@ def lambda_handler(event, context):
             ConditionExpression="attribute_not_exists(attempts) OR attempts < :limit",
             ExpressionAttributeValues={":expiry": (today + 2) * 86400, ":one": 1, ":limit": 5},
         )
-        config = (mandarin_speaking_check_config() if language == "zh" else speaking_check_config()) if mode == "speaking_check" else session_config(counts, day, language)
+        config = (spanish_speaking_check_config() if language == "es" else mandarin_speaking_check_config() if language == "zh" else speaking_check_config()) if mode == "speaking_check" else session_config(counts, day, language)
         answer = create_call(body["sdp"], config, key, subject)
         if mode == "speaking_check":
             return reply(200, {"sdp": answer, "mode": "speaking_check"})
@@ -208,5 +250,6 @@ def lambda_handler(event, context):
         return reply(503, {"error": "Tutor not configured"})
     except (urllib.error.URLError, TimeoutError):
         return reply(502, {"error": "Tutor temporarily unavailable"})
+
 
 

@@ -4,11 +4,12 @@ const translations = {
     learningLanguageLabel: "Learn",
     courseKorean: "Korean",
     courseMandarin: "Mandarin Chinese",
+    courseSpanish: "Spanish",
     signIn: "Sign in",
     signOut: "Sign Out",
     
     footerDescription:
-      "Learn Korean and Mandarin through listening games, guided speaking, and practical missions.",
+      "Learn Korean, Mandarin, and Spanish through listening games, guided speaking, and practical missions.",
   
 
 
@@ -69,11 +70,12 @@ const translations = {
     learningLanguageLabel: "학습 언어",
     courseKorean: "한국어",
     courseMandarin: "중국어 (표준중국어)",
+    courseSpanish: "스페인어",
     signIn: "로그인",
     signOut: "로그아웃",
 
     footerDescription:
-      "듣기 게임과 말하기 연습, 실용적인 미션으로 한국어와 중국어를 배워보세요.",
+      "듣기 게임과 말하기 연습, 실용적인 미션으로 한국어, 중국어, 스페인어를 배워보세요.",
 
 
     
@@ -139,10 +141,11 @@ function setLanguage(lang) {
 
     if (translations[selected][key]) {
       const isStory = ["backstory1", "backstory2", "missionText"].includes(key);
-      const mandarin = document.getElementById("learning-language-select")?.value === "zh";
+      const learningLanguage = document.getElementById("learning-language-select")?.value || "ko";
+      const courseNames = {zh:["Chinese","중국어"],es:["Spanish","스페인어"]};
       const text = translations[selected][key];
-      element.textContent = isStory && mandarin
-        ? text.replaceAll("Hangul", "Chinese").replaceAll("한글", "중국어")
+      element.textContent = isStory && courseNames[learningLanguage]
+        ? text.replaceAll("Hangul", courseNames[learningLanguage][0]).replaceAll("한글", courseNames[learningLanguage][1])
         : text;
     }
   });
@@ -155,12 +158,14 @@ function setLanguage(lang) {
     }
   });
 
-  const mandarinCourse = document.getElementById("learning-language-select")?.value === "zh";
+  const learningCourse = document.getElementById("learning-language-select")?.value || "ko";
+  const mandarinCourse = learningCourse === "zh";
   document.querySelectorAll("[data-korean-only]").forEach((element) => {
-    element.hidden = mandarinCourse;
+    element.hidden = learningCourse !== "ko";
   });
   const youtubeLessons = document.getElementById("footer-youtube-lessons");
   if (youtubeLessons) {
+    youtubeLessons.hidden = learningCourse === "es";
     youtubeLessons.href = mandarinCourse
       ? "https://www.youtube.com/playlist?list=PLc058msDGvDE"
       : "https://www.youtube.com/playlist?list=PLz6aiCfrzdgeMVR4792kSTt0zG0U7vkG0";
@@ -195,3 +200,4 @@ document.addEventListener("DOMContentLoaded", () => {
 document.addEventListener("starwords:coursechange", () => {
   setLanguage(document.documentElement.lang || "en");
 });
+

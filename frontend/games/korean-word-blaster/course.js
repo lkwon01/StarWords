@@ -1,5 +1,6 @@
 // One engine, separate language content and progress. An entry page selects the course.
 export function courseForPath(pathname=''){
+  if(pathname.includes('/spanish-word-blaster/'))return {id:'es',name:'Spanish',shortName:'Spanish',languageTag:'es-MX',speakingDays:1,storageKey:'spanish-word-blaster:v3',entry:'/games/spanish-word-blaster/index.html'};
   const mandarin=pathname.includes('/mandarin-word-blaster/');
   return mandarin?{id:'zh',name:'Mandarin Chinese',shortName:'Mandarin',languageTag:'zh-CN',speakingDays:1,storageKey:'mandarin-word-blaster:v3',entry:'/games/mandarin-word-blaster/index.html'}:{id:'ko',name:'Korean',shortName:'Korean',languageTag:'ko',speakingDays:6,storageKey:'korean-word-blaster:v3',entry:'/games/korean-word-blaster/index.html'};
 }
@@ -23,3 +24,24 @@ export const mandarinExamples=[
   {text:'我来自美国。',pinyin:'Wǒ láizì Měiguó.',en:'I am from the United States.'},
 ];
 export const mandarinGrammar='Teach natural Mandarin Chinese, never Korean. Use simplified Chinese in captions and tone-marked pinyin when helpful. Model complete sentences: 你好！ (Nǐ hǎo!, Hello), 我叫安娜。 (Wǒ jiào Ānnà., My name is Anna), 你叫什么名字？ (Nǐ jiào shénme míngzi?, What is your name), 我来自美国。 (Wǒ láizì Měiguó., I am from the United States). Use 我叫 + a pretend name and 我来自 + a pretend country; do not insert 是 before 叫 or 来自. The vocabulary list is a focus, not a restriction on necessary grammar. Written 你好 is nǐ hǎo; in connected speech the first third tone rises like a second tone. Model naturally instead of two exaggerated dipping tones. 名字 has a neutral final syllable zi. Offer at most one gentle correction and never claim an objective tone or pronunciation score.';
+
+
+const spanishVocabulary=[
+  ['hello','Hola','Hello','wave'],
+  ['me','Yo','I / me','person'],
+  ['name','Nombre','Name','tag'],
+  ['usa','Estados Unidos','United States','flag'],
+  ['called','Me llamo','My name is','called'],
+  ['from','Soy de','I am from','arrival'],
+  ['thanks','Gracias','Thank you','heart'],
+];
+export const spanishWords=spanishVocabulary.map(([id,text,en,icon])=>({id,text,ko:text,en,icon,meaning:'This means '+en.toLowerCase()+'.',day:1,source:'theme'}));
+const spanishIds=spanishWords.map(word=>word.id);
+export const spanishStages=[{title:'Greetings & names',subtitle:'Recognize each sound twice, then try a conversation.',icon:'wave',ids:spanishIds,rounds:spanishIds,choices:5,color:'#78e3d6'}];
+export const spanishExamples=[
+  {text:'¡Hola!',en:'Hello!'},
+  {text:'Me llamo Ana.',en:'My name is Ana.'},
+  {text:'¿Cómo te llamas?',en:'What is your name?'},
+  {text:'Soy de Estados Unidos.',en:'I am from the United States.'},
+];
+export const spanishGrammar='Teach natural beginner Spanish, never Korean or Mandarin. Model complete sentences: ¡Hola! (Hello), Me llamo Ana. (My name is Ana), ¿Cómo te llamas? (What is your name), Soy de Estados Unidos. (I am from the United States). Use Me llamo + a pretend name and Soy de + a pretend country. Explain accents and punctuation briefly in English when helpful. Use broadly understood Latin American Spanish, with tú for informal singular you. The vocabulary list is a focus, not a restriction on grammar. Give at most one gentle correction and never claim an objective pronunciation score.';

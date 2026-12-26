@@ -4,9 +4,9 @@
     const select=document.getElementById('learning-language-select');
     const start=document.getElementById('start-mission');
     if(!select||!start)return;
-    const courses={ko:'games/korean-word-blaster/index.html',zh:'games/mandarin-word-blaster/index.html'};
+    const courses={ko:'games/korean-word-blaster/index.html',zh:'games/mandarin-word-blaster/index.html',es:'games/spanish-word-blaster/index.html'};
     function apply(value){
-      const selected=value==='zh'?'zh':'ko';
+      const selected=Object.hasOwn(courses,value)?value:'ko';
       select.value=selected;start.setAttribute('href',courses[selected]);
       document.dispatchEvent(new CustomEvent('starwords:coursechange',{detail:{language:selected}}));
       try{localStorage.setItem('starwords-learning-language',selected);}catch{ /* Selection still works without storage. */ }
@@ -16,3 +16,4 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initialize);else initialize();
 })();
+

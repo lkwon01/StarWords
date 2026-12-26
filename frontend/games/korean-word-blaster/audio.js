@@ -1,9 +1,9 @@
-import {course,mandarinExamples} from './course.js';
+import {course,mandarinExamples,spanishExamples} from './course.js';
 import {items,directions,shopItems} from './content.js';
 import {BrowserSpeech} from './browser-speech.js';
 const clips=import.meta.glob('./assets/audio/**/*.{wav,mp3}',{eager:true,query:'?url',import:'default'});
 export class GameAudio{
-  constructor(enabled){this.enabled=enabled;this.revision=0;this.current=null;this.context=null;this.speech=course.id==='zh'?new BrowserSpeech():null;this.lastError='';}
+  constructor(enabled){this.enabled=enabled;this.revision=0;this.current=null;this.context=null;this.speech=course.id!=='ko'?new BrowserSpeech(globalThis,course.languageTag):null;this.lastError='';}
   unlock(){try{this.context||=new(window.AudioContext||window.webkitAudioContext)();this.context.resume().catch(()=>{});}catch{}}
   stop(){this.speech?.stop();this.revision++;if(this.current){this.current.pause();this.finish?.(false);}}
   setEnabled(value){this.enabled=value;if(!value)this.stop();}
@@ -12,14 +12,15 @@ export class GameAudio{
     if(!this.enabled)return false;
     for(const entry of entries){
       if(revision!==this.revision)return false;
-      const path=course.id==='zh'&&entry.startsWith('en/')?'zh-en/'+entry.slice(3):entry;
+      const path=course.id!=='ko'&&entry.startsWith('en/')?course.id+'-en/'+entry.slice(3):entry;
       const url=clips['./assets/audio/'+path+'.mp3']||clips['./assets/audio/'+path+'.wav'];
       let ok;
       if(url)ok=await this.clip(url);
       else if(this.speech){
         const [language,id]=entry.split('/');
-        const text=language==='zh'?(id.startsWith('example-')?mandarinExamples[Number(id.slice(8))]?.text:items[id]?.ko):id.startsWith('meaning-')?items[id.slice(8)]?.meaning:id.startsWith('shop-')?shopItems.find(item=>item.id===id.slice(5))?.name:directions[id];
-        ok=await this.speech.sequence([{text,language:language==='zh'?'zh-CN':'en-US'}]);this.lastError=this.speech.lastError;
+        const examples=course.id==='es'?spanishExamples:mandarinExamples;
+        const text=language===course.id?(id.startsWith('example-')?examples[Number(id.slice(8))]?.text:items[id]?.ko):id.startsWith('meaning-')?items[id.slice(8)]?.meaning:id.startsWith('shop-')?shopItems.find(item=>item.id===id.slice(5))?.name:directions[id];
+        ok=await this.speech.sequence([{text,language:language===course.id?course.languageTag:'en-US'}]);this.lastError=this.speech.lastError;
       }else ok=false;
       if(!ok||revision!==this.revision)return false;
     }
@@ -45,3 +46,4 @@ export class GameAudio{
     oscillator.start();oscillator.stop(ctx.currentTime+.26);
   }
 }
+
