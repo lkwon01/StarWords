@@ -53,7 +53,7 @@ test('Japanese selector restores, footer changes guides, and other courses still
  const select={value:'ko',addEventListener(){}};const start={setAttribute(k,v){this[k]=v;}};
  const document={readyState:'complete',getElementById:id=>id==='learning-language-select'?select:start,dispatchEvent(){}};
  vm.runInNewContext(readFileSync(new URL('../../../course-selector.js',import.meta.url),'utf8'),{document,localStorage:{getItem:()=> 'ja',setItem(){}},CustomEvent:class{}});
- assert.equal(select.value,'ja');assert.equal(start.href,'games/japanese-word-blaster/index.html');
+ assert.equal(select.value,'ja');assert.equal(start.href,'quiz.html?lang=ja');
  const nodes=Object.fromEntries(['footer-grammar','footer-games',...['japanese','french','spanish','mandarin'].map(n=>'footer-'+n+'-speaking-check')].map(id=>[id,{}]));
  const code=html.slice(html.indexOf('  function updateFooterGames(language)'),html.indexOf('  document.addEventListener("starwords:coursechange", (event) => updateFooterGames'));
  const context={document:{getElementById:id=>nodes[id]}};vm.runInNewContext(code,context);
