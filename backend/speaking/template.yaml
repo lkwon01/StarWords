@@ -69,6 +69,18 @@ Resources:
       TimeToLiveSpecification:
         AttributeName: expiresAt
         Enabled: true
+  OnboardingResponses:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: userId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userId
+          KeyType: HASH
   TutorFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -82,6 +94,8 @@ Resources:
           OPENAI_SECRET_ARN: !Ref OpenAISecretArn
           QUOTA_TABLE: !Ref Quotas
           PRACTICE_TABLE: !Ref PracticeProgress
+          ONBOARDING_TABLE: !Ref OnboardingResponses
+          ONBOARDING_ADMIN_GROUP: StarWordsAdmins
           REALTIME_MODEL: gpt-realtime-2.1
       Policies:
         - Statement:
@@ -94,7 +108,22 @@ Resources:
             - Effect: Allow
               Action: [dynamodb:PutItem, dynamodb:GetItem, dynamodb:Query, dynamodb:UpdateItem]
               Resource: !GetAtt PracticeProgress.Arn
+            - Effect: Allow
+              Action: [dynamodb:PutItem, dynamodb:Scan]
+              Resource: !GetAtt OnboardingResponses.Arn
       Events:
+        SaveOnboarding:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref DemoApi
+            Path: /onboarding/responses
+            Method: POST
+        ReportOnboarding:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref DemoApi
+            Path: /onboarding/responses
+            Method: GET
         ReadProgress:
           Type: HttpApi
           Properties:
