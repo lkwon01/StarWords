@@ -532,6 +532,14 @@ body::after { background-size: 600px 300px; opacity: .35; animation: stars-far 6
 @keyframes stars-far { from { background-position: 0 0; } to { background-position: -600px -300px; } }
 @media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none; } }
 
+/* Gently float Star, while respecting reduced-motion settings. */
+@media (prefers-reduced-motion: no-preference) {
+  .star-preview img { animation: star-mascot-float 4s ease-in-out infinite; }
+  @keyframes star-mascot-float {
+    0%, 100% { transform: translateY(0) rotate(-1deg); }
+    50% { transform: translateY(-12px) rotate(1deg); }
+  }
+}
 </style>
 </head>
 <body>
