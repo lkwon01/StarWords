@@ -511,14 +511,25 @@ body { background-image: radial-gradient(circle at 75% 25%,#3b2b79 0, transparen
 @media(max-width:640px) { .star-preview { margin-top:30px; grid-template-columns:1fr; text-align:center; } .star-preview img { width:180px; grid-row:1; } .buttons { text-align:center; } .home-speaking-note { text-align:center; } .preview-features { grid-template-columns:1fr; } }
 
 
-/* A subtle moving star field, paused for reduced-motion preferences. */
+/* Two seamless layers of drifting stars. */
 body::before, body::after {
-  content: ""; position: fixed; inset: -30px; z-index: -1; pointer-events: none;
-  background-image: radial-gradient(2px 2px at 8% 18%, #fff 85%, transparent), radial-gradient(1.5px 1.5px at 24% 54%, #ffdf82 85%, transparent), radial-gradient(2px 2px at 43% 12%, #fff 85%, transparent), radial-gradient(1.5px 1.5px at 64% 76%, #fff 85%, transparent), radial-gradient(2px 2px at 82% 38%, #ffe5a3 85%, transparent), radial-gradient(1px 1px at 95% 85%, #fff 85%, transparent);
-  background-size: 420px 320px; opacity: .65; animation: star-drift 48s linear infinite;
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-repeat: repeat;
+  background-image:
+    radial-gradient(1px 1px at 7% 12%, rgba(255,255,255,.8) 70%, transparent),
+    radial-gradient(1px 1px at 20% 51%, rgba(255,255,255,.65) 70%, transparent),
+    radial-gradient(1.5px 1.5px at 33% 28%, rgba(255,255,255,.75) 70%, transparent),
+    radial-gradient(1px 1px at 44% 81%, rgba(255,255,255,.65) 70%, transparent),
+    radial-gradient(1px 1px at 56% 8%, rgba(255,255,255,.85) 70%, transparent),
+    radial-gradient(2px 2px at 68% 56%, rgba(255,255,255,.65) 50%, transparent),
+    radial-gradient(1px 1px at 77% 32%, rgba(255,255,255,.7) 70%, transparent),
+    radial-gradient(1.5px 1.5px at 89% 73%, rgba(255,255,255,.7) 70%, transparent),
+    radial-gradient(1px 1px at 97% 18%, rgba(255,255,255,.6) 70%, transparent);
 }
-body::after { background-size: 620px 480px; opacity: .32; animation-duration: 75s; animation-direction: reverse; }
-@keyframes star-drift { from { transform: translateY(0); } to { transform: translateY(40px); } }
+body::before { background-size: 480px 240px; opacity: .7; animation: stars-near 28s linear infinite; }
+body::after { background-size: 600px 300px; opacity: .35; animation: stars-far 65s linear infinite; }
+@keyframes stars-near { from { background-position: 0 0; } to { background-position: -480px -240px; } }
+@keyframes stars-far { from { background-position: 0 0; } to { background-position: -600px -300px; } }
 @media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none; } }
 
 </style>
