@@ -9,8 +9,8 @@ class Db:
 db=Db()
 boto=types.ModuleType('boto3'); boto.resource=lambda name: types.SimpleNamespace(Table=lambda name:db)
 exc=types.ModuleType('botocore.exceptions'); exc.ClientError=type('ClientError',(Exception,),{})
-sys.modules.update({'boto3':boto,'botocore':types.ModuleType('botocore'),'botocore.exceptions':exc})
-spec=importlib.util.spec_from_file_location('onboarding',str(Path(__file__).with_name('onboarding.py'))); m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+with patch.dict(sys.modules, {'boto3':boto,'botocore':types.ModuleType('botocore'),'botocore.exceptions':exc}):
+ spec=importlib.util.spec_from_file_location('onboarding',str(Path(__file__).with_name('onboarding.py'))); m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 
 class TestOnboarding(unittest.TestCase):
  def setUp(self):
