@@ -532,11 +532,18 @@ body::after { background-size: 600px 300px; opacity: .35; animation: stars-far 6
 @keyframes stars-far { from { background-position: 0 0; } to { background-position: -600px -300px; } }
 @media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none; } }
 
+
+.nav-brand { display:inline-flex; align-items:center; gap:10px; }
+.nav-mascot { width:48px; height:48px; border-radius:50%; object-fit:cover; flex:none; }
+.homepage-demo { margin:0; width:100%; justify-self:center; }
+.homepage-demo video { display:block; width:100%; aspect-ratio:16 / 9; border:1px solid #cdaa54; border-radius:18px; background:#080f35; box-shadow:0 0 55px #654ebf55; }
+.homepage-demo figcaption { color:#c8c9df; font-size:.85rem; margin-top:10px; text-align:center; }
+@media (max-width:640px) { .homepage-demo { grid-row:2; } .nav-mascot { width:36px; height:36px; } }
 </style>
 </head>
 <body>
   <nav class="site-nav" aria-label="Main navigation">
-    <a class="nav-brand" href="./">STAR WORDS</a>
+    <a class="nav-brand" href="./"><img class="nav-mascot" src="assets/starwords-tiger.png" alt="" width="48" height="48"><span>STAR WORDS</span></a>
     <div class="course-search">
       <label class="hidden" for="course-search-input">Search Korean lessons</label>
       <input id="course-search-input" type="search" placeholder="Search lessons, topics, or missions..." data-i18n-placeholder="searchPlaceholder" autocomplete="off" aria-controls="search-results" aria-expanded="false">
@@ -560,7 +567,7 @@ body::after { background-size: 600px 300px; opacity: .35; animation: stars-far 6
     </div>
   </nav>
 
-<section class="star-preview" aria-label="Welcome to StarWords"><div><h1>Welcome to <span>StarWords!</span></h1><p>Explore new languages with Star, your curious learning companion.</p><p>Practice speaking, play games, and learn one word at a time.</p></div><img src="assets/starwords-tiger.png" alt="Star, the smiling baby tiger mascot"></section>
+<section class="star-preview" aria-label="Welcome to StarWords"><div><h1>Welcome to <span>StarWords!</span></h1><p>Explore new languages with Star, your curious learning companion.</p><p>Practice speaking, play games, and learn one word at a time.</p></div><figure class="homepage-demo"><video id="homepage-demo-video" autoplay muted loop playsinline controls preload="metadata" aria-label="A silent demonstration of StarWords games, Quest, and speaking practice"><source src="assets/starwords-homepage-demo.mp4" type="video/mp4">Your browser does not support video playback.</video><figcaption>Explore StarWords in action · Silent preview</figcaption></figure></section>
   <!-- LOGO -->
   <header>
     <h1>STAR<br>WORDS</h1>
@@ -1056,6 +1063,14 @@ supportButton.addEventListener("click", async () => {
   }
   document.addEventListener("starwords:coursechange", (event) => updateFooterGames(event.detail.language));
   updateFooterGames(document.getElementById("learning-language-select").value);
+</script>
+<script>
+  // Respect visitors who prefer reduced motion while leaving playback available.
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const demo = document.getElementById("homepage-demo-video");
+    demo.removeAttribute("autoplay");
+    demo.pause();
+  }
 </script>
 </body>
 </html>
