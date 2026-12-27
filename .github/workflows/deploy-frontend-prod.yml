@@ -60,6 +60,13 @@ jobs:
           cp frontend/dist/games/japanese-word-blaster/index.html "$RUNNER_TEMP/starwords-prod-site/games/japanese-word-blaster/index.html"
           cp -a frontend/dist/assets "$RUNNER_TEMP/starwords-prod-site/"
 
+      - name: Configure onboarding API
+        env:
+          SPEAKING_URL: ${{ vars.SPEAKING_API_URL_PROD }}
+          SITE_DIR: ${{ runner.temp }}/starwords-prod-site
+        run: |
+          node -e 'const fs=require("fs"),u=new URL(process.env.SPEAKING_URL);const suffix="/speaking/session";if(u.protocol!=="https:"||!u.pathname.endsWith(suffix))throw new Error("Configure SPEAKING_API_URL_PROD with the speaking session HTTPS endpoint");u.pathname=u.pathname.slice(0,-suffix.length)+"/onboarding/responses";u.search="";u.hash="";fs.writeFileSync(process.env.SITE_DIR+"/onboarding-config.js", "window.STARWORDS_ONBOARDING_API="+JSON.stringify(u.toString())+";\n")'
+
       - name: Sync frontend to S3 (PROD)
         run: |
           aws s3 sync "$RUNNER_TEMP/starwords-prod-site/" s3://starwords.space

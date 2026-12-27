@@ -11,6 +11,7 @@ import uuid
 
 import boto3
 import tracking
+import onboarding
 from courses import MANDARIN_LESSONS, SPANISH_LESSONS, FRENCH_LESSONS, JAPANESE_LESSONS, valid_language
 from botocore.exceptions import ClientError
 
@@ -280,6 +281,9 @@ def lambda_handler(event, context):
     subject = claims.get("sub")
     if not subject:
         return reply(401, {"error": "Sign-in required"})
+    if event.get("rawPath", "").rstrip("/").endswith("/onboarding/responses"):
+        code, body = onboarding.handle(event, subject, claims)
+        return reply(code, body)
     if event.get("rawPath", "").rstrip("/").endswith("/speaking/progress"):
         code, body = tracking.handle(event, subject)
         return reply(code, body)
