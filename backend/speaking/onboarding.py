@@ -2,6 +2,7 @@
 import base64
 import json
 import os
+import re
 from datetime import datetime, timezone
 import boto3
 from botocore.exceptions import ClientError
@@ -19,10 +20,15 @@ LANGUAGES = {'ko','zh','es','fr','ja'}
 
 def is_admin(claims):
     groups=claims.get('cognito:groups', [])
-    if isinstance(groups,str):
-        try: groups=json.loads(groups)
-        except ValueError: groups=[g.strip().strip('"') for g in groups.strip('[]').split(',')]
-    return isinstance(groups,list) and os.environ.get('ONBOARDING_ADMIN_GROUP','StarWordsAdmins') in groups
+    if isinstance(groups, str):
+        try:
+            groups = json.loads(groups)
+        except ValueError:
+            # API Gateway HTTP APIs can flatten array claims as "[group1 group2]".
+            groups = [part.strip('"\\\'') for part in re.split(r'[\s,]+', groups.strip('[]').strip()) if part]
+        if isinstance(groups, str):
+            groups = [groups]
+    return isinstance(groups, list) and os.environ.get('ONBOARDING_ADMIN_GROUP', 'StarWordsAdmins') in groups
 
 
 def handle(event,subject,claims):
