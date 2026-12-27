@@ -575,7 +575,7 @@ body { background-image: radial-gradient(circle at 75% 25%,#3b2b79 0, transparen
     -->
   </div>
 
-  <section class="preview-features" aria-label="Ways to learn"><a href="quest/"><strong>Speaking</strong>Practice conversations with Star.</a><a href="games/"><strong>Games</strong>Learn through interactive games.</a><a href="vocabulary/"><strong>Vocabulary</strong>Learn one word at a time.</a></section>
+  <section class="preview-features" aria-label="Ways to learn"><a id="preview-speaking" href="games/korean-word-blaster/index.html"><strong>Speaking</strong>Practice conversations with Star.</a><a href="games/index.html"><strong>Games</strong>Learn through interactive games.</a><a href="vocabulary/index.html"><strong>Vocabulary</strong>Learn one word at a time.</a></section>
 
   <!--
     CI/CD RESEARCH CHANGE:
@@ -996,6 +996,8 @@ supportButton.addEventListener("click", async () => {
 <script src="course-selector.js"></script>
 <script>
   function updateFooterGames(language) {
+    const speakingPages = {ko:"korean", zh:"mandarin", es:"spanish", fr:"french", ja:"japanese"};
+    document.getElementById("preview-speaking").href = `games/${speakingPages[language] || "korean"}-word-blaster/index.html`;
     const grammarLink = document.getElementById("footer-grammar");
     grammarLink.href = language === "ja"
       ? "resources/japanese-sentence-basics.pdf"
