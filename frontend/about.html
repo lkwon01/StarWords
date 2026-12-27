@@ -162,6 +162,28 @@
       line-height: 1.8;
     }
 
+    .founder {
+      max-width: 760px;
+      margin: 0 auto 76px;
+      text-align: center;
+    }
+
+    .founder p {
+      color: #c8c8c8;
+      font-size: 1.05rem;
+      line-height: 1.8;
+    }
+
+    .founder video {
+      display: block;
+      width: min(100%, 360px);
+      max-height: 70vh;
+      margin: 30px auto 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #000;
+    }
+
     .audiences {
       margin: 0 0 76px;
     }
@@ -329,6 +351,26 @@
           Through practical missions, guided practice, and AI-powered support, Star Words
           helps learners use Korean with a purpose — not simply memorize vocabulary and grammar.
         </p>
+      </section>
+
+      <section class="founder" aria-labelledby="founder-heading">
+        <p class="section-label">Meet the Founder</p>
+        <h2 id="founder-heading">A mother, teacher, and lifelong learner.</h2>
+        <p>
+          Hello, I'm Laura, the founder of Star Words. I previously taught Korean to
+          military intelligence students as an assistant professor at the Defense Language Institute.
+        </p>
+        <p>
+          I created Star Words with my two sons in mind, hoping to make learning and speaking
+          Korean fun for them. They are my stars and the inspiration behind this platform.
+          I hope it helps other families and learners find joy in Korean, too.
+        </p>
+        <video controls playsinline preload="metadata" aria-label="Laura introduces herself in Korean">
+          <source src="videos/laura-introduction.mp4" type="video/mp4">
+          <track kind="subtitles" src="videos/laura-introduction-ko.vtt" srclang="ko" label="Korean" default>
+          Your browser does not support video playback.
+        </video>
+        <p>Meet Laura in Korean. Korean subtitles are available in the video player.</p>
       </section>
 
       <section class="audiences">
