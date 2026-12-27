@@ -1096,6 +1096,7 @@ supportButton.addEventListener("click", async () => {
       : language === "zh"
       ? "games/mandarin-word-blaster/index.html"
       : "games/index.html";
+    document.getElementById("nav-activities").href = document.getElementById("footer-games").href;
   }
   document.addEventListener("starwords:coursechange", (event) => updateFooterGames(event.detail.language));
   updateFooterGames(document.getElementById("learning-language-select").value);
