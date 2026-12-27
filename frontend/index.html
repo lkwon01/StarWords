@@ -1008,7 +1008,8 @@ supportButton.addEventListener("click", async () => {
 <script>
   function updateFooterGames(language) {
     const speakingPages = {ko:"korean", zh:"mandarin", es:"spanish", fr:"french", ja:"japanese"};
-    document.getElementById("preview-speaking").href = `games/${speakingPages[language] || "korean"}-word-blaster/index.html`;
+    const previewSpeaking = document.getElementById("preview-speaking");
+    if (previewSpeaking) previewSpeaking.href = `games/${speakingPages[language] || "korean"}-word-blaster/index.html`;
     const grammarLink = document.getElementById("footer-grammar");
     grammarLink.href = language === "ja"
       ? "resources/japanese-sentence-basics.pdf"
