@@ -13,17 +13,17 @@ function fixture(saved,blocked=false){
   vm.runInNewContext(code,{document,localStorage,CustomEvent:class{constructor(type,options){this.type=type;this.detail=options.detail;}}});return {select,start,events,data};
 }
 test('Mandarin selection routes the one mission link and preserves display language',()=>{
-  const f=fixture();assert.equal(f.start.href,'games/korean-word-blaster/index.html');
-  f.select.value='zh';f.select.change();assert.equal(f.start.href,'games/mandarin-word-blaster/index.html');
+  const f=fixture();assert.equal(f.start.href,'quiz.html?lang=ko');
+  f.select.value='zh';f.select.change();assert.equal(f.start.href,'quiz.html?lang=zh');
   assert.equal(f.data.get('starwords-learning-language'),'zh');assert.equal(f.data.get('starwords-language'),'en');
   assert.equal(f.events.at(-1).type,'starwords:coursechange');assert.equal(f.events.at(-1).detail.language,'zh');
 });
 test('course selection restores on reload and invalid choices safely default to Korean',()=>{
-  assert.equal(fixture('zh').start.href,'games/mandarin-word-blaster/index.html');
+  assert.equal(fixture('zh').start.href,'quiz.html?lang=zh');
   assert.equal(fixture('unexpected').select.value,'ko');
 });
 test('course selection works when browser storage is unavailable',()=>{
-  const f=fixture(null,true);f.select.value='zh';f.select.change();assert.equal(f.start.href,'games/mandarin-word-blaster/index.html');
+  const f=fixture(null,true);f.select.value='zh';f.select.change();assert.equal(f.start.href,'quiz.html?lang=zh');
 });
 
 test('backstory follows the learning language in both website display languages',()=>{
