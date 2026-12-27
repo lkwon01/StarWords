@@ -56,7 +56,7 @@ jobs:
           SPEAKING_URL: ${{ vars.SPEAKING_API_URL_DEV }}
           SITE_DIR: ${{ runner.temp }}/starwords-dev-site
         run: |
-          node -e 'const fs=require("fs"),u=new URL(process.env.SPEAKING_URL);const suffix="/speaking/session";if(u.protocol!=="https:"||!u.pathname.endsWith(suffix))throw new Error("Configure SPEAKING_API_URL_DEV with the speaking session HTTPS endpoint");u.pathname=u.pathname.slice(0,-suffix.length)+"/onboarding/responses";u.search="";u.hash="";fs.writeFileSync(process.env.SITE_DIR+"/onboarding-config.js", "window.STARWORDS_ONBOARDING_API="+JSON.stringify(u.toString())+";\n")'
+          node -e 'const fs=require("fs");if(!process.env.SPEAKING_URL){fs.writeFileSync(process.env.SITE_DIR+"/onboarding-config.js","window.STARWORDS_ONBOARDING_API=\"\";\n");process.exit(0)}const u=new URL(process.env.SPEAKING_URL);const suffix="/speaking/session";if(u.protocol!=="https:"||!u.pathname.endsWith(suffix))throw new Error("Configure SPEAKING_API_URL_DEV with the speaking session HTTPS endpoint");u.pathname=u.pathname.slice(0,-suffix.length)+"/onboarding/responses";u.search="";u.hash="";fs.writeFileSync(process.env.SITE_DIR+"/onboarding-config.js", "window.STARWORDS_ONBOARDING_API="+JSON.stringify(u.toString())+";\n")'
 
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
