@@ -540,6 +540,22 @@ body::after { background-size: 600px 300px; opacity: .35; animation: stars-far 6
     50% { transform: translateY(-12px) rotate(1deg); }
   }
 }
+
+/* Primary navigation */
+.site-nav { grid-template-columns: auto minmax(150px, 360px) minmax(0, 1fr) auto; gap: 18px; }
+.primary-links { display: flex; align-items: center; justify-content: flex-end; gap: clamp(12px, 1.5vw, 24px); min-width: 0; }
+.primary-links a { color: #e5e7ef; font-size: .9rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.primary-links a:hover, .primary-links a:focus-visible { color: #feda4a; }
+.primary-links a:focus-visible { outline: 2px solid #feda4a; outline-offset: 4px; }
+@media (max-width: 1150px) {
+  .site-nav { grid-template-columns: auto minmax(180px, 1fr) auto; }
+  .primary-links { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; overflow-x: auto; padding: 4px 2px 8px; }
+}
+@media (max-width: 640px) {
+  .site-nav { grid-template-columns: 1fr auto; }
+  .course-search { grid-column: 1 / -1; grid-row: 2; }
+  .primary-links { grid-row: 3; }
+}
 </style>
 </head>
 <body>
@@ -550,6 +566,14 @@ body::after { background-size: 600px 300px; opacity: .35; animation: stars-far 6
       <input id="course-search-input" type="search" placeholder="Search lessons, topics, or missions..." data-i18n-placeholder="searchPlaceholder" autocomplete="off" aria-controls="search-results" aria-expanded="false">
       <span class="search-icon" aria-hidden="true">⌕</span>
       <div class="search-results" id="search-results" role="listbox" hidden></div>
+    </div>
+    <div class="primary-links" aria-label="Explore Star Words">
+      <a href="about.html">About</a>
+      <a href="korean-roadmap.html" title="Korean learning roadmap">Roadmap</a>
+      <a id="nav-youtube" href="https://www.youtube.com/playlist?list=PLz6aiCfrzdgeMVR4792kSTt0zG0U7vkG0">YouTube</a>
+      <a id="nav-speaking" href="games/korean-word-blaster/index.html">Speaking</a>
+      <a id="nav-grammar" href="resources/korean-sentence-basics.pdf" target="_blank" rel="noopener" title="Korean sentence basics (PDF, opens in a new tab)">Grammar</a>
+      <a id="nav-activities" href="games/index.html">Activities</a>
     </div>
     <div class="nav-actions">
       <div class="language-selector">
@@ -1048,6 +1072,17 @@ supportButton.addEventListener("click", async () => {
       : language === "zh"
       ? "Chinese sentence basics (PDF, opens in a new tab)"
       : "Korean sentence basics (PDF, opens in a new tab)";
+    document.getElementById("nav-speaking").href = `games/${speakingPages[language] || "korean"}-word-blaster/index.html`;
+    document.getElementById("nav-grammar").href = grammarLink.href;
+    document.getElementById("nav-grammar").title = grammarLink.title;
+    const playlists = {
+      ko: "https://www.youtube.com/playlist?list=PLz6aiCfrzdgeMVR4792kSTt0zG0U7vkG0",
+      zh: "https://www.youtube.com/playlist?list=PLc058msDGvDE",
+      es: "https://www.youtube.com/playlist?list=PLGa8L68AG9wQ"
+    };
+    const youtube = document.getElementById("nav-youtube");
+    youtube.href = playlists[language] || playlists.ko;
+    youtube.title = playlists[language] ? "YouTube lessons" : "Korean YouTube lessons";
     document.getElementById("footer-japanese-speaking-check").hidden = language !== "ja";
     document.getElementById("footer-french-speaking-check").hidden = language !== "fr";
     document.getElementById("footer-spanish-speaking-check").hidden = language !== "es";
