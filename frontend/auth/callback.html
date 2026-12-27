@@ -53,7 +53,9 @@
         "Sign-in succeeded. Returning to Star Words...";
 
       setTimeout(() => {
-        window.location.replace("/");
+        const quizReturn = sessionStorage.getItem("starwords-quiz-return") === "1";
+        sessionStorage.removeItem("starwords-quiz-return");
+        window.location.replace(quizReturn ? "/quiz.html" : "/");
       }, 1000);
 
     } catch (error) {
