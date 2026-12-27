@@ -490,7 +490,7 @@
   .footer-column .footer-extra-resource { margin-top: 20px; }
 
 /* StarWords preview homepage */
-body { background: #080f35; color: #fff8e8; }
+body { background: #080f35; color: #fff8e8; isolation: isolate; }
 .site-nav { background:#080f2e; border-color:#343b70; }
 .nav-brand { color:#fff8e8; font-size:1.25rem; letter-spacing:0; }
 body > header, .star-wars { display:none; }
@@ -509,6 +509,17 @@ body { background-image: radial-gradient(circle at 75% 25%,#3b2b79 0, transparen
 .preview-features a:hover, .preview-features a:focus-visible { background:#25346c; outline:2px solid #ffe870; }
 .site-footer { background:#090f2b; }
 @media(max-width:640px) { .star-preview { margin-top:30px; grid-template-columns:1fr; text-align:center; } .star-preview img { width:180px; grid-row:1; } .buttons { text-align:center; } .home-speaking-note { text-align:center; } .preview-features { grid-template-columns:1fr; } }
+
+
+/* A subtle moving star field, paused for reduced-motion preferences. */
+body::before, body::after {
+  content: ""; position: fixed; inset: -30px; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(2px 2px at 8% 18%, #fff 85%, transparent), radial-gradient(1.5px 1.5px at 24% 54%, #ffdf82 85%, transparent), radial-gradient(2px 2px at 43% 12%, #fff 85%, transparent), radial-gradient(1.5px 1.5px at 64% 76%, #fff 85%, transparent), radial-gradient(2px 2px at 82% 38%, #ffe5a3 85%, transparent), radial-gradient(1px 1px at 95% 85%, #fff 85%, transparent);
+  background-size: 420px 320px; opacity: .65; animation: star-drift 48s linear infinite;
+}
+body::after { background-size: 620px 480px; opacity: .32; animation-duration: 75s; animation-direction: reverse; }
+@keyframes star-drift { from { transform: translateY(0); } to { transform: translateY(40px); } }
+@media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none; } }
 
 </style>
 </head>
