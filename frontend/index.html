@@ -532,13 +532,38 @@ body::after { background-size: 600px 300px; opacity: .35; animation: stars-far 6
 @keyframes stars-far { from { background-position: 0 0; } to { background-position: -600px -300px; } }
 @media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none; } }
 
+/* Gently float Star, while respecting reduced-motion settings. */
+@media (prefers-reduced-motion: no-preference) {
+  .star-preview img { animation: star-mascot-float 4s ease-in-out infinite; }
+  @keyframes star-mascot-float {
+    0%, 100% { transform: translateY(0) rotate(-1deg); }
+    50% { transform: translateY(-12px) rotate(1deg); }
+  }
+}
 
+/* Primary navigation */
+.site-nav { grid-template-columns: auto minmax(150px, 360px) minmax(0, 1fr) auto; gap: 18px; }
+.primary-links { display: flex; align-items: center; justify-content: flex-end; gap: clamp(12px, 1.5vw, 24px); min-width: 0; }
+.primary-links a { color: #e5e7ef; font-size: .9rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.primary-links a:hover, .primary-links a:focus-visible { color: #feda4a; }
+.primary-links a:focus-visible { outline: 2px solid #feda4a; outline-offset: 4px; }
+@media (max-width: 1150px) {
+  .site-nav { grid-template-columns: auto minmax(180px, 1fr) auto; }
+  .primary-links { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; overflow-x: auto; padding: 4px 2px 8px; }
+}
+@media (max-width: 640px) {
+  .site-nav { grid-template-columns: 1fr auto; }
+  .course-search { grid-column: 1 / -1; grid-row: 2; }
+  .primary-links { grid-row: 3; }
+}
 .nav-brand { display:inline-flex; align-items:center; gap:10px; }
 .nav-mascot { width:48px; height:48px; border-radius:50%; object-fit:cover; flex:none; }
 .homepage-demo { margin:0; width:100%; justify-self:center; }
 .homepage-demo video { display:block; width:100%; aspect-ratio:16 / 9; border:1px solid #cdaa54; border-radius:18px; background:#080f35; box-shadow:0 0 55px #654ebf55; }
 .homepage-demo figcaption { color:#c8c9df; font-size:.85rem; margin-top:10px; text-align:center; }
 @media (max-width:640px) { .homepage-demo { grid-row:2; } .nav-mascot { width:36px; height:36px; } }
+
+@media (prefers-reduced-motion: no-preference) { .nav-mascot { animation: nav-star-float 4s ease-in-out infinite; } @keyframes nav-star-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } } }
 </style>
 </head>
 <body>
@@ -549,6 +574,14 @@ body::after { background-size: 600px 300px; opacity: .35; animation: stars-far 6
       <input id="course-search-input" type="search" placeholder="Search lessons, topics, or missions..." data-i18n-placeholder="searchPlaceholder" autocomplete="off" aria-controls="search-results" aria-expanded="false">
       <span class="search-icon" aria-hidden="true">⌕</span>
       <div class="search-results" id="search-results" role="listbox" hidden></div>
+    </div>
+    <div class="primary-links" aria-label="Explore Star Words">
+      <a href="about.html">About</a>
+      <a href="korean-roadmap.html" title="Korean learning roadmap">Roadmap</a>
+      <a id="nav-youtube" href="https://www.youtube.com/playlist?list=PLz6aiCfrzdgeMVR4792kSTt0zG0U7vkG0">YouTube</a>
+      <a id="nav-speaking" href="games/korean-word-blaster/index.html">Speaking</a>
+      <a id="nav-grammar" href="resources/korean-sentence-basics.pdf" target="_blank" rel="noopener" title="Korean sentence basics (PDF, opens in a new tab)">Grammar</a>
+      <a id="nav-activities" href="games/index.html">Activities</a>
     </div>
     <div class="nav-actions">
       <div class="language-selector">
@@ -1047,6 +1080,17 @@ supportButton.addEventListener("click", async () => {
       : language === "zh"
       ? "Chinese sentence basics (PDF, opens in a new tab)"
       : "Korean sentence basics (PDF, opens in a new tab)";
+    document.getElementById("nav-speaking").href = `games/${speakingPages[language] || "korean"}-word-blaster/index.html`;
+    document.getElementById("nav-grammar").href = grammarLink.href;
+    document.getElementById("nav-grammar").title = grammarLink.title;
+    const playlists = {
+      ko: "https://www.youtube.com/playlist?list=PLz6aiCfrzdgeMVR4792kSTt0zG0U7vkG0",
+      zh: "https://www.youtube.com/playlist?list=PLc058msDGvDE",
+      es: "https://www.youtube.com/playlist?list=PLGa8L68AG9wQ"
+    };
+    const youtube = document.getElementById("nav-youtube");
+    youtube.href = playlists[language] || playlists.ko;
+    youtube.title = playlists[language] ? "YouTube lessons" : "Korean YouTube lessons";
     document.getElementById("footer-japanese-speaking-check").hidden = language !== "ja";
     document.getElementById("footer-french-speaking-check").hidden = language !== "fr";
     document.getElementById("footer-spanish-speaking-check").hidden = language !== "es";
@@ -1060,6 +1104,7 @@ supportButton.addEventListener("click", async () => {
       : language === "zh"
       ? "games/mandarin-word-blaster/index.html"
       : "games/index.html";
+    document.getElementById("nav-activities").href = document.getElementById("footer-games").href;
   }
   document.addEventListener("starwords:coursechange", (event) => updateFooterGames(event.detail.language));
   updateFooterGames(document.getElementById("learning-language-select").value);
