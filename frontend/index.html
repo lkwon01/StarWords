@@ -1080,17 +1080,23 @@ supportButton.addEventListener("click", async () => {
       : language === "zh"
       ? "Chinese sentence basics (PDF, opens in a new tab)"
       : "Korean sentence basics (PDF, opens in a new tab)";
-    document.getElementById("nav-speaking").href = `games/${speakingPages[language] || "korean"}-word-blaster/index.html`;
-    document.getElementById("nav-grammar").href = grammarLink.href;
-    document.getElementById("nav-grammar").title = grammarLink.title;
+    const navSpeaking = document.getElementById("nav-speaking");
+    const navGrammar = document.getElementById("nav-grammar");
+    if (navSpeaking) navSpeaking.href = `games/${speakingPages[language] || "korean"}-word-blaster/index.html`;
+    if (navGrammar) {
+      navGrammar.href = grammarLink.href;
+      navGrammar.title = grammarLink.title;
+    }
     const playlists = {
       ko: "https://www.youtube.com/playlist?list=PLz6aiCfrzdgeMVR4792kSTt0zG0U7vkG0",
       zh: "https://www.youtube.com/playlist?list=PLc058msDGvDE",
       es: "https://www.youtube.com/playlist?list=PLGa8L68AG9wQ"
     };
     const youtube = document.getElementById("nav-youtube");
-    youtube.href = playlists[language] || playlists.ko;
-    youtube.title = playlists[language] ? "YouTube lessons" : "Korean YouTube lessons";
+    if (youtube) {
+      youtube.href = playlists[language] || playlists.ko;
+      youtube.title = playlists[language] ? "YouTube lessons" : "Korean YouTube lessons";
+    }
     document.getElementById("footer-japanese-speaking-check").hidden = language !== "ja";
     document.getElementById("footer-french-speaking-check").hidden = language !== "fr";
     document.getElementById("footer-spanish-speaking-check").hidden = language !== "es";
@@ -1104,7 +1110,8 @@ supportButton.addEventListener("click", async () => {
       : language === "zh"
       ? "games/mandarin-word-blaster/index.html"
       : "games/index.html";
-    document.getElementById("nav-activities").href = document.getElementById("footer-games").href;
+    const navActivities = document.getElementById("nav-activities");
+    if (navActivities) navActivities.href = document.getElementById("footer-games").href;
   }
   document.addEventListener("starwords:coursechange", (event) => updateFooterGames(event.detail.language));
   updateFooterGames(document.getElementById("learning-language-select").value);
