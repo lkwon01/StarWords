@@ -54,8 +54,10 @@
 
       setTimeout(() => {
         const quizReturn = sessionStorage.getItem("starwords-quiz-return") === "1";
+        const adminReturn = sessionStorage.getItem("starwords-admin-return") === "1";
         sessionStorage.removeItem("starwords-quiz-return");
-        window.location.replace(quizReturn ? "/quiz.html" : "/");
+        sessionStorage.removeItem("starwords-admin-return");
+        window.location.replace(adminReturn ? "/admin-insights.html" : quizReturn ? "/quiz.html" : "/");
       }, 1000);
 
     } catch (error) {

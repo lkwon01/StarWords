@@ -577,6 +577,7 @@ body::after { background-size: 600px 300px; opacity: .35; animation: stars-far 6
     </div>
     <div class="primary-links" aria-label="Explore Star Words">
       <a href="about.html">About</a>
+      <a id="nav-insights" href="admin-insights.html" hidden>Learner Insights</a>
       <a href="korean-roadmap.html" title="Korean learning roadmap">Roadmap</a>
       <a id="nav-youtube" href="https://www.youtube.com/playlist?list=PLz6aiCfrzdgeMVR4792kSTt0zG0U7vkG0">YouTube</a>
       <a id="nav-speaking" href="games/korean-word-blaster/index.html">Speaking</a>
@@ -735,6 +736,19 @@ body::after { background-size: 600px 300px; opacity: .35; animation: stars-far 6
 
   const signOutButton =
     document.getElementById("sign-out-button");
+  const insightsLink = document.getElementById("nav-insights");
+
+  // This only controls navigation visibility. The API enforces administrator access.
+  function hasAdminGroup(user) {
+    let groups = user?.profile?.["cognito:groups"];
+    if (!Array.isArray(groups)) {
+      try {
+        const payload = user.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+        groups = JSON.parse(atob(payload))["cognito:groups"];
+      } catch { return false; }
+    }
+    return Array.isArray(groups) && groups.includes("StarWordsAdmins");
+  }
 
   const courseSearchInput = document.getElementById("course-search-input");
   const searchResults = document.getElementById("search-results");
@@ -824,6 +838,7 @@ async function updateAuthenticationDisplay() {
     speakingSignInNote.hidden = false;
     welcomeMessage.hidden = true;
     signOutButton.hidden = true;
+    insightsLink.hidden = true;
     return;
   }
 
@@ -835,6 +850,7 @@ async function updateAuthenticationDisplay() {
     speakingSignInNote.hidden = isSignedIn;
     welcomeMessage.hidden = !isSignedIn;
     signOutButton.hidden = !isSignedIn;
+    insightsLink.hidden = !isSignedIn || !hasAdminGroup(user);
 
     if (isSignedIn) {
       const displayName =
@@ -878,6 +894,7 @@ async function updateAuthenticationDisplay() {
     speakingSignInNote.hidden = false;
     welcomeMessage.hidden = true;
     signOutButton.hidden = true;
+    insightsLink.hidden = true;
   }
 }
 
