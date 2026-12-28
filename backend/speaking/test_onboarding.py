@@ -21,6 +21,11 @@ class TestOnboarding(unittest.TestCase):
   data={'language':'ko','answers':[x[0] for x in m.OPTIONS]}; ev=self.event('POST',data)
   self.assertEqual(m.handle(ev,'account-a',{})[0],200);self.assertEqual(m.handle(ev,'account-a',{})[0],200);self.assertEqual(list(db.rows),['account-a'])
   data['userId']='victim';self.assertEqual(m.handle(self.event('POST',data),'account-a',{})[0],400)
+ def test_gateway_group_claim_formats_and_denial(self):
+  for group in (['StarWordsAdmins','Other'], '[StarWordsAdmins Other]', '[Other, StarWordsAdmins]', 'StarWordsAdmins,Other', 'StarWordsAdmins', '["Other", "StarWordsAdmins"]'):
+   self.assertTrue(m.is_admin({'cognito:groups':group}),group)
+  for group in ('[StarWordsAdminsImposter Other]', ['NotStarWordsAdmins'], [], None):
+   self.assertFalse(m.is_admin({'cognito:groups':group}),group)
  def test_invalid_answers_rejected(self):
   self.assertEqual(m.handle(self.event('POST',{'language':'ko','answers':['bad']*6}),'account-a',{})[0],400)
  def test_report_access_and_aggregates(self):
